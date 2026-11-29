@@ -110,3 +110,26 @@ def test_query_tersimpan_komentar_di_tengah_query_bukan_deskripsi(tmp_path, monk
     q = db.query_tersimpan()[0]
     assert q["judul"] == "Judul Contoh"
     assert q["deskripsi"] == "Penjelasan singkat"
+
+
+@pytest.mark.parametrize("sql", [
+    "SELECT * FROM read_csv('/etc/passwd')",
+    "SELECT * FROM read_csv_auto('data/x.csv')",
+    "SELECT * FROM parquet_scan('x.parquet')",
+    "SELECT * FROM 'data/parameter_asumsi.csv'",
+    "SELECT * FROM fasilitas JOIN 'x.csv' USING (id)",
+    "SELECT * FROM read_text('.env')",
+    "SELECT glob('*')",
+    "SELECT getenv('HOME')",
+])
+def test_sql_aman_menolak_pembacaan_file(sql):
+    assert db.sql_aman(sql) is False
+
+
+@pytest.mark.parametrize("sql", [
+    "SELECT nama, 'read_csv' AS catatan FROM fasilitas",
+    "SELECT * FROM fasilitas WHERE nama LIKE '%scan(%'",
+    "SELECT lokasi_id FROM fasilitas",
+])
+def test_sql_aman_tetap_menerima_select_biasa(sql):
+    assert db.sql_aman(sql) is True

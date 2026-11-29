@@ -29,6 +29,12 @@ _KATA_TERLARANG = re.compile(
     r"\b(INSERT|UPDATE|DELETE|DROP|CREATE|ALTER|ATTACH|COPY|EXPORT|IMPORT|INSTALL|LOAD|CALL|SET|RESET|TRUNCATE|VACUUM)\b",
     re.IGNORECASE,
 )
+# DuckDB bisa membaca file atau URL langsung dari SELECT: read_csv('/etc/passwd'), FROM 'rahasia.parquet'.
+# SQL Explorer dan API hanya boleh melihat tabel di database, bukan isi disk server.
+_BACA_FILE = re.compile(
+    r"\b(read_\w+|\w+_scan|sniff_csv|glob|getenv|current_setting)\s*\(|\b(FROM|JOIN)\s+'",
+    re.IGNORECASE,
+)
 
 
 def koneksi(path: Path | None = None) -> duckdb.DuckDBPyConnection:
@@ -63,7 +69,7 @@ def sql_aman(sql: str) -> bool:
     bersih = _tanpa_komentar(sql).rstrip(";").strip()
     if not bersih or ";" in bersih:
         return False  # kosong, atau lebih dari satu pernyataan
-    return bool(_POLA_AMAN.match(bersih)) and not _KATA_TERLARANG.search(bersih)
+    return bool(_POLA_AMAN.match(bersih)) and not _KATA_TERLARANG.search(bersih) and not _BACA_FILE.search(bersih)
 
 
 def jalankan(sql: str, params: list | None = None, kon: duckdb.DuckDBPyConnection | None = None) -> pd.DataFrame:
