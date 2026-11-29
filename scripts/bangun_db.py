@@ -46,6 +46,11 @@ def kunci_lokasi(lat: float, lon: float) -> str:
 def muat_tabel() -> dict[str, pd.DataFrame]:
     """Baca semua CSV, tambahkan kolom lokasi_id supaya bisa di-JOIN dengan tabel iklim."""
     fasilitas = pd.read_csv(DATA / "data_center_indonesia.csv")
+    # status/keyakinan disamakan dengan src/muat_data ("Beroperasi " -> "beroperasi"); kalau tidak,
+    # filter API `status = 'beroperasi'` dan GROUP BY status di SQL Explorer memecah satu nilai jadi dua.
+    for kolom in ("status", "keyakinan"):
+        if kolom in fasilitas:
+            fasilitas[kolom] = fasilitas[kolom].astype("string").str.strip().str.lower()
     fasilitas["lokasi_id"] = [kunci_lokasi(a, b) for a, b in zip(fasilitas["lat"], fasilitas["lon"])]
 
     lokasi_kampus = pd.read_csv(DATA / "lokasi_kampus.csv")
