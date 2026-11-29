@@ -232,3 +232,19 @@ def test_bangun_db_parameter_koma_dan_spasi_tetap_terhitung(tmp_path, monkeypatc
     assert nilai["pue"] == 1.5 and nilai["wue"] == 1.8
     listrik = kon.execute("SELECT SUM(listrik_gwh_tahun) FROM v_estimasi").fetchone()[0]
     assert listrik is not None and listrik > 0
+
+
+def test_bangun_db_status_dirapikan_huruf_dan_spasi(tmp_path, monkeypatch):
+    import duckdb
+
+    bangun_db, data = _salin_data(tmp_path, monkeypatch)
+    fas = pd.read_csv(data / "data_center_indonesia.csv")
+    fas.loc[fas.index[0], "status"] = "Beroperasi "
+    fas.loc[fas.index[1], "keyakinan"] = " TINGGI"
+    fas.to_csv(data / "data_center_indonesia.csv", index=False)
+    kon = duckdb.connect(":memory:")
+    bangun_db.bangun(kon, bangun_db.muat_tabel())
+    status = {s for (s,) in kon.execute("SELECT DISTINCT status FROM fasilitas WHERE status IS NOT NULL").fetchall()}
+    assert status <= {"beroperasi", "dibangun", "rencana"}
+    keyakinan = {k for (k,) in kon.execute("SELECT DISTINCT keyakinan FROM fasilitas WHERE keyakinan IS NOT NULL").fetchall()}
+    assert keyakinan <= {"tinggi", "sedang", "rendah"}
