@@ -51,9 +51,17 @@ def muat_tabel() -> dict[str, pd.DataFrame]:
     lokasi_kampus = pd.read_csv(DATA / "lokasi_kampus.csv")
     lokasi_kampus["lokasi_id"] = [kunci_lokasi(a, b) for a, b in zip(lokasi_kampus["lat"], lokasi_kampus["lon"])]
 
+    # Nama parameter dirapikan dan nilai "1,5" dibaca 1.5, sama seperti src/muat_data.muat_parameter;
+    # kalau tidak, VIEW v_estimasi menghitung dengan NULL (nama tak cocok) atau gagal mengalikan teks.
+    parameter = pd.read_csv(DATA / "parameter_asumsi.csv")
+    parameter["parameter"] = parameter["parameter"].fillna("").astype(str).str.strip().str.lower()
+    parameter = parameter[parameter["parameter"] != ""].copy()
+    nilai_teks = parameter["nilai"].astype(str).str.strip().str.replace(",", ".", regex=False)
+    parameter["nilai"] = pd.to_numeric(nilai_teks, errors="coerce").astype(float)
+
     tabel = {
         "fasilitas": fasilitas,
-        "parameter": pd.read_csv(DATA / "parameter_asumsi.csv"),
+        "parameter": parameter,
         "pue_google": pd.read_csv(DATA / "pue_google_kuartalan.csv"),
         "meta_situs": pd.read_csv(DATA / "meta_listrik_air_tahunan.csv"),
         "lokasi_kampus": lokasi_kampus,
