@@ -204,3 +204,31 @@ def test_validasi_tolak_id_fasilitas_duplikat(data_salinan):
     f.to_csv(data_salinan / "data_center_indonesia.csv", index=False)
     with pytest.raises(pipeline.DataTidakValid, match="id fasilitas"):
         pipeline.langkah_validasi()
+
+
+def _salin_data(tmp_path, monkeypatch):
+    import shutil
+
+    import bangun_db  # noqa: E402
+
+    tujuan = tmp_path / "data"
+    shutil.copytree(ROOT / "data", tujuan, ignore=shutil.ignore_patterns("*.duckdb"))
+    monkeypatch.setattr(bangun_db, "DATA", tujuan)
+    monkeypatch.setattr(bangun_db, "MODELS", tmp_path / "models_kosong")
+    return bangun_db, tujuan
+
+
+def test_bangun_db_parameter_koma_dan_spasi_tetap_terhitung(tmp_path, monkeypatch):
+    import duckdb
+
+    bangun_db, data = _salin_data(tmp_path, monkeypatch)
+    param = pd.read_csv(data / "parameter_asumsi.csv", dtype=str)
+    param.loc[param["parameter"] == "pue", "nilai"] = "1,5"
+    param.loc[param["parameter"] == "wue", "parameter"] = " WUE "
+    param.to_csv(data / "parameter_asumsi.csv", index=False)
+    kon = duckdb.connect(":memory:")
+    bangun_db.bangun(kon, bangun_db.muat_tabel())
+    nilai = dict(kon.execute("SELECT parameter, nilai FROM parameter").fetchall())
+    assert nilai["pue"] == 1.5 and nilai["wue"] == 1.8
+    listrik = kon.execute("SELECT SUM(listrik_gwh_tahun) FROM v_estimasi").fetchone()[0]
+    assert listrik is not None and listrik > 0
