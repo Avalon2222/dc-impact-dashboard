@@ -240,7 +240,7 @@ with tab_peta:
     fig_peta.update_traces(marker=dict(opacity=0.8))
     fig_peta.update_layout(height=520, margin=dict(l=0, r=0, t=0, b=0),
                            legend=dict(orientation="h", y=0.02, x=0.02, title=None, bgcolor="rgba(255,255,255,0.8)"))
-    st.plotly_chart(fig_peta, use_container_width=True)
+    st.plotly_chart(fig_peta, width="stretch")
 
     st.info(
         "💡 **Pola yang kelihatan:** hampir semua kapasitas menumpuk di **koridor Bekasi-Cikarang-Karawang** "
@@ -287,7 +287,7 @@ with tab_listrik:
         fig_bar.update_traces(textposition="outside", marker_line_width=0, width=0.7)
         ruang_label(fig_bar, top["listrik_gwh_tahun"].max())
         rapikan(fig_bar, 520)
-        st.plotly_chart(fig_bar, use_container_width=True)
+        st.plotly_chart(fig_bar, width="stretch")
 
     with kol_b:
         per_kota = (
@@ -306,7 +306,7 @@ with tab_listrik:
                                textposition="outside")
         ruang_label(fig_kota, per_kota["listrik_gwh_tahun"].max())
         rapikan(fig_kota, 520)
-        st.plotly_chart(fig_kota, use_container_width=True)
+        st.plotly_chart(fig_kota, width="stretch")
 
     # Perbandingan: kapasitas per status (beroperasi vs pipeline)
     st.subheader("Yang beroperasi vs yang masih datang")
@@ -326,7 +326,7 @@ with tab_listrik:
     fig_status.update_yaxes(showgrid=True, gridcolor="#e1e0d9")
     fig_status.update_xaxes(showgrid=False)
     rapikan(fig_status, 380)
-    st.plotly_chart(fig_status, use_container_width=True)
+    st.plotly_chart(fig_status, width="stretch")
 
     beroperasi_mw = per_status.loc[per_status["status"] == "beroperasi", "kapasitas_it_mw"].sum()
     rencana_mw = per_status.loc[per_status["status"] != "beroperasi", "kapasitas_it_mw"].sum()
@@ -384,7 +384,7 @@ with tab_air:
         fig_air.update_traces(textposition="outside", marker_line_width=0, width=0.7)
         ruang_label(fig_air, top_air["air_m3_tahun"].max())
         rapikan(fig_air, 520)
-        st.plotly_chart(fig_air, use_container_width=True)
+        st.plotly_chart(fig_air, width="stretch")
 
     with kol_b:
         # Skenario WUE: angka total air dengan 3 teknologi pendingin berbeda.
@@ -410,7 +410,7 @@ with tab_air:
         fig_sken.update_yaxes(showgrid=True, gridcolor="#e1e0d9", range=[0, skenario["air_m3"].max() * 1.35])
         fig_sken.update_xaxes(showgrid=False)
         rapikan(fig_sken, 520)
-        st.plotly_chart(fig_sken, use_container_width=True)
+        st.plotly_chart(fig_sken, width="stretch")
         st.caption("Setara kebutuhan harian: " + " · ".join(
             f"{r.Skenario.split(' (')[0]} ≈ {hitung.format_ringkas(r.orang)} orang" for r in skenario.itertuples()))
 
@@ -486,7 +486,7 @@ with tab_warga:
     fig_banding.update_traces(textposition="outside", marker_line_width=0, width=0.6)
     rapikan(fig_banding, 360)
     fig_banding.update_xaxes(range=[3, 9.6])  # sumbu log: 10^3 .. 10^9.6 kWh
-    st.plotly_chart(fig_banding, use_container_width=True)
+    st.plotly_chart(fig_banding, width="stretch")
     st.caption(
         "Sumbu X logaritmik: tiap garis grid = 10x lipat. Jumlah RT per RW/kelurahan/kecamatan hanya "
         "pembulatan kasar agar skalanya mudah dibayangkan."
@@ -512,7 +512,7 @@ with tab_warga:
     fig_garis.update_yaxes(showgrid=True, gridcolor="#e1e0d9")
     fig_garis.update_xaxes(showgrid=False, dtick=2)
     rapikan(fig_garis, 380)
-    st.plotly_chart(fig_garis, use_container_width=True)
+    st.plotly_chart(fig_garis, width="stretch")
 
     if mode_belajar:
         with st.expander("🎓 Mengambil satu baris & membuat tabel pembanding"):
@@ -574,7 +574,7 @@ with tab_ml:
             fig_oof.update_traces(marker=dict(size=7, opacity=0.7))
             fig_oof.update_yaxes(showgrid=True, gridcolor="#e1e0d9")
             rapikan(fig_oof, 460)
-            st.plotly_chart(fig_oof, use_container_width=True)
+            st.plotly_chart(fig_oof, width="stretch")
             st.caption("Prediksi *out-of-fold*: saat kampus X diuji, semua kuartal kampus X disembunyikan dari pelatihan. "
                        "Garis putus-putus = prediksi sempurna.")
 
@@ -584,7 +584,7 @@ with tab_ml:
             st.markdown("**Perbandingan kandidat model (PUE)**")
             st.dataframe(
                 tabel_ev[["model", "mae_cv", "rmse_cv", "r2_cv", "mae_waktu", "r2_waktu"]],
-                hide_index=True, use_container_width=True,
+                hide_index=True, width="stretch",
                 column_config={
                     "mae_cv": st.column_config.NumberColumn("MAE CV", format="%.4f"),
                     "rmse_cv": st.column_config.NumberColumn("RMSE CV", format="%.4f"),
@@ -601,7 +601,7 @@ with tab_ml:
                                  title="Fitur mana yang paling menentukan?")
             fig_penting.update_traces(marker_color=WARNA_STATUS["beroperasi"], marker_line_width=0)
             rapikan(fig_penting, 300)
-            st.plotly_chart(fig_penting, use_container_width=True)
+            st.plotly_chart(fig_penting, width="stretch")
 
         st.markdown("#### Diterapkan ke lokasi data center Indonesia")
         kol_c, kol_d = st.columns([3, 2])
@@ -627,7 +627,7 @@ with tab_ml:
             fig_lok.update_traces(textposition="outside", marker_line_width=0)
             fig_lok.update_xaxes(range=[per_lokasi["q_min"].min() - 0.02, per_lokasi["q_maks"].max() + 0.03])
             rapikan(fig_lok, 420)
-            st.plotly_chart(fig_lok, use_container_width=True)
+            st.plotly_chart(fig_lok, width="stretch")
             st.caption("Garis tipis = rentang prediksi antar kuartal (musim). Semua lokasi Indonesia panas-lembap sepanjang tahun, "
                        "jadi rentangnya sempit; bedanya ada pada kelembapan pesisir (Batam) vs pedalaman (Bekasi-Karawang).")
 
@@ -650,7 +650,7 @@ with tab_ml:
             fig_iklim.update_traces(marker=dict(size=10, opacity=0.85))
             fig_iklim.update_yaxes(showgrid=True, gridcolor="#e1e0d9")
             rapikan(fig_iklim, 420)
-            st.plotly_chart(fig_iklim, use_container_width=True)
+            st.plotly_chart(fig_iklim, width="stretch")
 
         st.info(
             f"💡 **Yang bisa disimpulkan:** model menebak PUE kelas hyperscale di Indonesia sekitar "
@@ -667,7 +667,7 @@ with tab_ml:
             tabel_wue = pd.DataFrame(ev_wue).T.reset_index().rename(columns={"index": "model"})
             tabel_wue["model"] = tabel_wue["model"].str.replace("_", " ")
             st.dataframe(
-                tabel_wue[["model", "mae_cv", "r2_cv"]], hide_index=True, use_container_width=True,
+                tabel_wue[["model", "mae_cv", "r2_cv"]], hide_index=True, width="stretch",
                 column_config={"mae_cv": st.column_config.NumberColumn("MAE CV (L/kWh)", format="%.3f"),
                                "r2_cv": st.column_config.NumberColumn("R² CV", format="%.2f")},
             )
@@ -695,7 +695,7 @@ with tab_ml:
             fig_meta.update_traces(textposition="outside", marker_line_width=0)
             ruang_label(fig_meta, meta_air["liter_per_kwh"].max(), 1.2)
             rapikan(fig_meta, 460)
-            st.plotly_chart(fig_meta, use_container_width=True)
+            st.plotly_chart(fig_meta, width="stretch")
             st.caption("Clonee (Irlandia) dan Odense (Denmark) memakai air paling banyak per kWh padahal iklimnya dingin. "
                        "Artinya **teknologi pendingin dan sumber air** yang menentukan, bukan cuaca. Itu sebabnya WUE di dashboard "
                        "ini tetap berupa skenario yang kamu pilih sendiri (slider), bukan hasil model.")
@@ -746,9 +746,9 @@ with tab_sql:
     with kol_s:
         st.markdown("**Tables & views**")
         tabel_df = db.daftar_tabel()
-        st.dataframe(tabel_df, hide_index=True, use_container_width=True, height=250)
+        st.dataframe(tabel_df, hide_index=True, width="stretch", height=250)
         tabel_pilih = st.selectbox("Columns of", options=tabel_df["tabel"].tolist(), index=int((tabel_df["tabel"] == "fasilitas").idxmax()))
-        st.dataframe(db.skema(tabel_pilih), hide_index=True, use_container_width=True, height=220)
+        st.dataframe(db.skema(tabel_pilih), hide_index=True, width="stretch", height=220)
 
     sql_jalan = sql_teks if jalankan_btn else q_terpilih["sql"]
     if not db.sql_aman(sql_jalan):
@@ -761,7 +761,7 @@ with tab_sql:
             hasil_sql = pd.DataFrame()
         if not hasil_sql.empty:
             st.markdown(f"**{len(hasil_sql)} baris**")
-            st.dataframe(hasil_sql, hide_index=True, use_container_width=True)
+            st.dataframe(hasil_sql, hide_index=True, width="stretch")
             kolom_angka = hasil_sql.select_dtypes("number").columns.tolist()
             kolom_teks = [k for k in hasil_sql.columns if k not in kolom_angka]
             if kolom_angka and kolom_teks and len(hasil_sql) <= 60:
@@ -773,7 +773,7 @@ with tab_sql:
                                      labels={sumbu_x: sumbu_x, sumbu_y: ""})
                     fig_sql.update_traces(marker_color=WARNA_STATUS["beroperasi"], marker_line_width=0)
                     rapikan(fig_sql, min(600, 120 + 24 * len(hasil_sql)))
-                    st.plotly_chart(fig_sql, use_container_width=True)
+                    st.plotly_chart(fig_sql, width="stretch")
             st.download_button("⬇️ Download hasil (CSV)", data=hasil_sql.to_csv(index=False).encode("utf-8"),
                                file_name="hasil_query.csv", mime="text/csv")
 
@@ -818,7 +818,7 @@ with tab_api:
         ("GET", "/sql/tersimpan", "Query SQL siap pakai"),
         ("POST", "/sql", "Jalankan SELECT bebas (hanya-baca)"),
     ], columns=["Metode", "Path", "Keterangan"])
-    st.dataframe(endpoint_info, hide_index=True, use_container_width=True)
+    st.dataframe(endpoint_info, hide_index=True, width="stretch")
 
     kol_t, kol_h = st.columns([2, 3])
     with kol_t:
@@ -905,7 +905,7 @@ with tab_data:
                     "keyakinan", "sumber", "url_sumber", "catatan"]
     st.dataframe(
         df[kolom_tampil].sort_values("kapasitas_it_mw", ascending=False),
-        use_container_width=True, hide_index=True,
+        width="stretch", hide_index=True,
         column_config={
             "url_sumber": st.column_config.LinkColumn("Sumber (URL)", display_text="buka"),
             "kapasitas_it_mw": st.column_config.NumberColumn("MW", format="%.1f"),
@@ -923,7 +923,7 @@ with tab_data:
 
     st.markdown("#### Parameter & asumsi")
     st.dataframe(
-        df_param, use_container_width=True, hide_index=True,
+        df_param, width="stretch", hide_index=True,
         column_config={"url_sumber": st.column_config.LinkColumn("Sumber (URL)", display_text="buka")},
     )
 
