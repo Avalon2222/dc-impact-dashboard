@@ -419,3 +419,18 @@ def test_muat_data_center_id_ganda_ditolak(tmp_path):
     )
     with pytest.raises(ValueError, match="DC Kembar"):
         muat_data_center(csv)
+
+
+def test_per_operator_menjumlahkan_dan_mengurutkan():
+    df = pd.DataFrame({
+        "operator": ["DCI", "NTT ", "DCI", None],
+        "kapasitas_it_mw": [10.0, 30.0, 5.0, 1.0],
+        "listrik_gwh_tahun": [80.0, 200.0, 40.0, 0.0],
+        "air_m3_tahun": [1.0, 2.0, 3.0, 4.0],
+    })
+    hasil = hitung.per_operator(df)
+    assert list(hasil["operator"]) == ["NTT", "DCI", "Tidak diketahui"]
+    dci = hasil[hasil["operator"] == "DCI"].iloc[0]
+    assert dci["fasilitas"] == 2 and dci["kapasitas_it_mw"] == 15.0 and dci["air_m3_tahun"] == 4.0
+    assert hasil["porsi_listrik_persen"].sum() == pytest.approx(100.0)
+    assert hitung.per_operator(df.iloc[0:0]).empty

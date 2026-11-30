@@ -164,3 +164,24 @@ def format_ringkas(x: float) -> str:
         if abs(round(x / batas, 1)) >= 1 and (batas > 1_000 or abs(round(x)) >= 10_000):
             return format_angka(x / batas, 1) + akhiran
     return format_angka(x, 0)
+
+
+def per_operator(df: pd.DataFrame) -> pd.DataFrame:
+    """Agregat per operator: jumlah fasilitas, kapasitas IT, listrik, dan air; urut dari listrik terbesar.
+
+    Butuh kolom hasil ``tambah_kolom_estimasi``. Operator kosong digabung sebagai "Tidak diketahui".
+    """
+    kolom = ["operator", "fasilitas", "kapasitas_it_mw", "listrik_gwh_tahun", "air_m3_tahun", "porsi_listrik_persen"]
+    if df.empty:
+        return pd.DataFrame(columns=kolom)
+    nama = df["operator"].fillna("").astype(str).str.strip().replace("", "Tidak diketahui")
+    hasil = (
+        df.assign(operator=nama)
+        .groupby("operator", as_index=False)
+        .agg(fasilitas=("operator", "size"), kapasitas_it_mw=("kapasitas_it_mw", "sum"),
+             listrik_gwh_tahun=("listrik_gwh_tahun", "sum"), air_m3_tahun=("air_m3_tahun", "sum"))
+    )
+    total = hasil["listrik_gwh_tahun"].sum()
+    hasil["porsi_listrik_persen"] = hasil["listrik_gwh_tahun"] / total * 100 if total else 0.0
+    hasil = hasil.sort_values(["listrik_gwh_tahun", "operator"], ascending=[False, True], kind="mergesort")
+    return hasil.reset_index(drop=True)[kolom]
