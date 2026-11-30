@@ -185,3 +185,18 @@ def per_operator(df: pd.DataFrame) -> pd.DataFrame:
     hasil["porsi_listrik_persen"] = hasil["listrik_gwh_tahun"] / total * 100 if total else 0.0
     hasil = hasil.sort_values(["listrik_gwh_tahun", "operator"], ascending=[False, True], kind="mergesort")
     return hasil.reset_index(drop=True)[kolom]
+
+
+# Intensitas karbon jaringan listrik Indonesia, perkiraan kasar: ~0,7 kg CO2 per kWh
+# (didominasi PLTU batu bara; kisaran publik sekitar 0,65-0,85 tergantung tahun dan sistem).
+FAKTOR_EMISI_KG_PER_KWH = 0.7
+
+
+def emisi_ton_co2(listrik_gwh: float, faktor_kg_per_kwh: float = FAKTOR_EMISI_KG_PER_KWH) -> float:
+    """Emisi CO2 (ton/tahun) dari konsumsi listrik: GWh x 1.000.000 kWh x kg/kWh / 1.000.
+
+    Contoh: 100 GWh dengan 0,7 kg/kWh -> 70.000 ton CO2. Faktor negatif/inf/NaN ditolak.
+    """
+    if not (faktor_kg_per_kwh >= 0 and np.isfinite(faktor_kg_per_kwh)):
+        raise ValueError("faktor_kg_per_kwh harus 0 atau lebih dan terhingga")
+    return listrik_gwh * 1_000_000 * faktor_kg_per_kwh / 1000

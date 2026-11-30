@@ -308,6 +308,17 @@ with tab_listrik:
         rapikan(fig_kota, 520)
         st.plotly_chart(fig_kota, width="stretch")
 
+    st.markdown("#### Jejak karbon")
+    faktor_emisi = st.slider(
+        "Intensitas karbon jaringan (kg CO₂ per kWh)", 0.3, 1.1, hitung.FAKTOR_EMISI_KG_PER_KWH, 0.05,
+        help="Perkiraan kasar listrik PLN yang masih didominasi batu bara. Turunkan untuk skenario PPA energi terbarukan.",
+    )
+    ton_co2 = hitung.emisi_ton_co2(total_gwh, faktor_emisi)
+    j1, j2 = st.columns(2)
+    j1.metric("Emisi CO₂ / tahun", f"{hitung.format_ringkas(ton_co2)} ton")
+    j2.metric("Setara mobil bensin setahun", hitung.format_ringkas(ton_co2 / 2.0),
+              help="Asumsi kasar ±2 ton CO₂ per mobil penumpang per tahun di Indonesia.")
+
     with st.expander("🏢 Total per operator"):
         op = hitung.per_operator(df)
         st.dataframe(

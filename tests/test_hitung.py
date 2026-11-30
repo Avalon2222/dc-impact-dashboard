@@ -434,3 +434,16 @@ def test_per_operator_menjumlahkan_dan_mengurutkan():
     assert dci["fasilitas"] == 2 and dci["kapasitas_it_mw"] == 15.0 and dci["air_m3_tahun"] == 4.0
     assert hasil["porsi_listrik_persen"].sum() == pytest.approx(100.0)
     assert hitung.per_operator(df.iloc[0:0]).empty
+
+
+def test_emisi_ton_co2_contoh_docstring():
+    assert hitung.emisi_ton_co2(100, 0.7) == pytest.approx(70_000)
+    assert hitung.emisi_ton_co2(100, 0) == 0
+    seri = hitung.emisi_ton_co2(pd.Series([1.0, 2.0]), 1.0)
+    assert list(seri) == [1000.0, 2000.0]
+
+
+@pytest.mark.parametrize("faktor", [-0.1, float("inf"), float("nan")])
+def test_emisi_ton_co2_menolak_faktor_aneh(faktor):
+    with pytest.raises(ValueError):
+        hitung.emisi_ton_co2(10, faktor)
