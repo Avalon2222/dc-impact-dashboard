@@ -221,3 +221,33 @@ def per_provinsi(df: pd.DataFrame) -> pd.DataFrame:
     hasil["porsi_listrik_persen"] = hasil["listrik_gwh_tahun"] / total * 100 if total else 0.0
     hasil = hasil.sort_values(["listrik_gwh_tahun", "provinsi"], ascending=[False, True], kind="mergesort")
     return hasil.reset_index(drop=True)[kolom]
+
+
+def bandingkan_fasilitas(df: pd.DataFrame, nama_a: str, nama_b: str) -> pd.DataFrame:
+    """Dua fasilitas berdampingan: operator, status, kapasitas, listrik, air, dan setara orang.
+
+    Kolom ``rasio`` = nilai A dibagi nilai B untuk baris angka (kosong bila B nol atau baris teks).
+    Nama yang tidak ada di data ditolak dengan ValueError.
+    """
+    baris = {}
+    for nama in (nama_a, nama_b):
+        cocok = df[df["nama"] == nama]
+        if cocok.empty:
+            raise ValueError(f"Fasilitas {nama!r} tidak ada di data.")
+        baris[nama] = cocok.iloc[0]
+    a, b = baris[nama_a], baris[nama_b]
+    metrik = [
+        ("Operator", "operator", False), ("Status", "status", False),
+        ("Kapasitas IT (MW)", "kapasitas_it_mw", True), ("Listrik (GWh/tahun)", "listrik_gwh_tahun", True),
+        ("Air (m³/tahun)", "air_m3_tahun", True), ("Setara orang (listrik)", "setara_orang_listrik", True),
+        ("Setara orang (air)", "setara_orang_air", True),
+    ]
+    hasil = []
+    for label, kolom, angka in metrik:
+        nilai_a, nilai_b = a.get(kolom), b.get(kolom)
+        if angka:
+            rasio = float(nilai_a) / float(nilai_b) if nilai_b and np.isfinite(nilai_b) else float("nan")
+            hasil.append({"metrik": label, "a": format_ringkas(nilai_a), "b": format_ringkas(nilai_b), "rasio": rasio})
+        else:
+            hasil.append({"metrik": label, "a": str(nilai_a), "b": str(nilai_b), "rasio": float("nan")})
+    return pd.DataFrame(hasil, columns=["metrik", "a", "b", "rasio"])

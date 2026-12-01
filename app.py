@@ -531,6 +531,19 @@ with tab_warga:
         "pembulatan kasar agar skalanya mudah dibayangkan."
     )
 
+    st.markdown("#### Bandingkan dengan fasilitas lain")
+    daftar_nama = list(df.sort_values("kapasitas_it_mw", ascending=False)["nama"])
+    lain = [n for n in daftar_nama if n != pilihan] or daftar_nama
+    pembanding = st.selectbox("Pembanding", lain, key="pembanding_fasilitas")
+    tabel_banding = hitung.bandingkan_fasilitas(df, pilihan, pembanding)
+    st.dataframe(
+        # Nama kolom harus unik; kalau hanya ada satu fasilitas, ia dibandingkan dengan dirinya sendiri.
+        tabel_banding.rename(columns={"metrik": "", "a": pilihan[:40],
+                                      "b": pembanding[:40] if pembanding != pilihan else f"{pembanding[:36]} (2)"}),
+        hide_index=True, width="stretch",
+        column_config={"rasio": st.column_config.NumberColumn("Kali lipat", format="%.1fx")},
+    )
+
     st.markdown("#### Pertumbuhan kapasitas dari waktu ke waktu")
     garis = (
         df_mentah.dropna(subset=["tahun"])
