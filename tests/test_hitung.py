@@ -465,3 +465,18 @@ def test_per_provinsi_menjumlahkan_dan_porsi():
 
 def test_per_provinsi_kosong():
     assert hitung.per_provinsi(pd.DataFrame(columns=["provinsi"])).empty
+
+
+def test_bandingkan_fasilitas_rasio_dan_teks():
+    df = pd.DataFrame({
+        "nama": ["Besar", "Kecil"], "operator": ["Op A", "Op B"], "status": ["beroperasi", "rencana"],
+        "kapasitas_it_mw": [100.0, 25.0], "listrik_gwh_tahun": [800.0, 200.0], "air_m3_tahun": [1e6, 0.0],
+        "setara_orang_listrik": [5e5, 1.25e5], "setara_orang_air": [2e4, 0.0],
+    })
+    hasil = hitung.bandingkan_fasilitas(df, "Besar", "Kecil").set_index("metrik")
+    assert hasil.loc["Operator", "a"] == "Op A" and pd.isna(hasil.loc["Operator", "rasio"])
+    assert hasil.loc["Kapasitas IT (MW)", "rasio"] == pytest.approx(4.0)
+    # Air fasilitas B nol: rasio tidak terdefinisi, bukan inf.
+    assert pd.isna(hasil.loc["Air (m³/tahun)", "rasio"])
+    with pytest.raises(ValueError, match="tidak ada"):
+        hitung.bandingkan_fasilitas(df, "Besar", "Fiktif")
