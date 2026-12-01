@@ -447,3 +447,21 @@ def test_emisi_ton_co2_contoh_docstring():
 def test_emisi_ton_co2_menolak_faktor_aneh(faktor):
     with pytest.raises(ValueError):
         hitung.emisi_ton_co2(10, faktor)
+
+
+def test_per_provinsi_menjumlahkan_dan_porsi():
+    df = pd.DataFrame({
+        "provinsi": ["Jawa Barat", "Jawa Barat", "Batam ", None],
+        "kapasitas_it_mw": [10.0, 20.0, 5.0, 5.0],
+        "listrik_gwh_tahun": [60.0, 120.0, 15.0, 5.0],
+        "air_m3_tahun": [1.0, 2.0, 3.0, 4.0],
+    })
+    hasil = hitung.per_provinsi(df)
+    assert list(hasil["provinsi"]) == ["Jawa Barat", "Batam", "Tidak diketahui"]
+    assert hasil.loc[0, "fasilitas"] == 2
+    assert hasil.loc[0, "porsi_listrik_persen"] == pytest.approx(90.0)
+    assert hasil["porsi_listrik_persen"].sum() == pytest.approx(100.0)
+
+
+def test_per_provinsi_kosong():
+    assert hitung.per_provinsi(pd.DataFrame(columns=["provinsi"])).empty

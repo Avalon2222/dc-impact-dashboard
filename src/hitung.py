@@ -200,3 +200,24 @@ def emisi_ton_co2(listrik_gwh: float, faktor_kg_per_kwh: float = FAKTOR_EMISI_KG
     if not (faktor_kg_per_kwh >= 0 and np.isfinite(faktor_kg_per_kwh)):
         raise ValueError("faktor_kg_per_kwh harus 0 atau lebih dan terhingga")
     return listrik_gwh * 1_000_000 * faktor_kg_per_kwh / 1000
+
+
+def per_provinsi(df: pd.DataFrame) -> pd.DataFrame:
+    """Agregat per provinsi: fasilitas, kapasitas IT, listrik, air, dan porsi listrik nasional; urut dari listrik terbesar.
+
+    Butuh kolom hasil ``tambah_kolom_estimasi``. Provinsi kosong digabung sebagai "Tidak diketahui".
+    """
+    kolom = ["provinsi", "fasilitas", "kapasitas_it_mw", "listrik_gwh_tahun", "air_m3_tahun", "porsi_listrik_persen"]
+    if df.empty:
+        return pd.DataFrame(columns=kolom)
+    nama = df["provinsi"].fillna("").astype(str).str.strip().replace("", "Tidak diketahui")
+    hasil = (
+        df.assign(provinsi=nama)
+        .groupby("provinsi", as_index=False)
+        .agg(fasilitas=("provinsi", "size"), kapasitas_it_mw=("kapasitas_it_mw", "sum"),
+             listrik_gwh_tahun=("listrik_gwh_tahun", "sum"), air_m3_tahun=("air_m3_tahun", "sum"))
+    )
+    total = hasil["listrik_gwh_tahun"].sum()
+    hasil["porsi_listrik_persen"] = hasil["listrik_gwh_tahun"] / total * 100 if total else 0.0
+    hasil = hasil.sort_values(["listrik_gwh_tahun", "provinsi"], ascending=[False, True], kind="mergesort")
+    return hasil.reset_index(drop=True)[kolom]

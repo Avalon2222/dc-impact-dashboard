@@ -333,6 +333,20 @@ with tab_listrik:
             },
         )
 
+    with st.expander("🗺️ Total per provinsi"):
+        prov = hitung.per_provinsi(df)
+        st.dataframe(
+            prov, hide_index=True, width="stretch",
+            column_config={
+                "provinsi": "Provinsi",
+                "fasilitas": st.column_config.NumberColumn("Fasilitas"),
+                "kapasitas_it_mw": st.column_config.NumberColumn("Kapasitas IT (MW)", format="%.1f"),
+                "listrik_gwh_tahun": st.column_config.NumberColumn("Listrik (GWh/thn)", format="%.0f"),
+                "air_m3_tahun": st.column_config.NumberColumn("Air (m³/thn)", format="%.0f"),
+                "porsi_listrik_persen": st.column_config.ProgressColumn("Porsi listrik", format="%.1f%%", min_value=0, max_value=100),
+            },
+        )
+
     # Perbandingan: kapasitas per status (beroperasi vs pipeline)
     st.subheader("Yang beroperasi vs yang masih datang")
     per_status = (
