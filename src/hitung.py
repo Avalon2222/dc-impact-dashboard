@@ -251,3 +251,27 @@ def bandingkan_fasilitas(df: pd.DataFrame, nama_a: str, nama_b: str) -> pd.DataF
         else:
             hasil.append({"metrik": label, "a": str(nilai_a), "b": str(nilai_b), "rasio": float("nan")})
     return pd.DataFrame(hasil, columns=["metrik", "a", "b", "rasio"])
+
+
+def temuan_cepat(df: pd.DataFrame) -> list[str]:
+    """Kalimat temuan singkat: konsentrasi provinsi, fasilitas terbesar, porsi pipeline (dibangun + rencana).
+
+    Butuh kolom hasil ``tambah_kolom_estimasi``. Data kosong menghasilkan list kosong.
+    """
+    if df.empty:
+        return []
+    kalimat = []
+    prov = per_provinsi(df)
+    if len(prov) and prov["listrik_gwh_tahun"].sum() > 0:
+        kalimat.append(f"{prov.loc[0, 'provinsi']} menyerap {prov.loc[0, 'porsi_listrik_persen']:.0f}% "
+                       f"estimasi listrik data center ({prov.loc[0, 'fasilitas']} fasilitas).")
+    mw = pd.to_numeric(df["kapasitas_it_mw"], errors="coerce")
+    if mw.notna().any():
+        terbesar = df.loc[mw.idxmax()]
+        kalimat.append(f"Fasilitas terbesar: {terbesar['nama']} ({format_angka(mw.max())} MW).")
+    total_mw = mw.sum()
+    if total_mw > 0 and "status" in df.columns:
+        pipeline = mw[df["status"].isin(["dibangun", "rencana"])].sum()
+        kalimat.append(f"{pipeline / total_mw * 100:.0f}% kapasitas masih dibangun atau direncanakan; "
+                       "beban listrik dan air akan naik saat semuanya beroperasi.")
+    return kalimat
