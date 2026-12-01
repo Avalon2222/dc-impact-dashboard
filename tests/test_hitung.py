@@ -480,3 +480,17 @@ def test_bandingkan_fasilitas_rasio_dan_teks():
     assert pd.isna(hasil.loc["Air (m³/tahun)", "rasio"])
     with pytest.raises(ValueError, match="tidak ada"):
         hitung.bandingkan_fasilitas(df, "Besar", "Fiktif")
+
+
+def test_temuan_cepat_konsentrasi_dan_pipeline():
+    df = pd.DataFrame({
+        "nama": ["A", "B", "C"], "provinsi": ["Jawa Barat", "Jawa Barat", "Banten"],
+        "status": ["beroperasi", "dibangun", "rencana"],
+        "kapasitas_it_mw": [50.0, 30.0, 20.0],
+        "listrik_gwh_tahun": [300.0, 180.0, 120.0], "air_m3_tahun": [1.0, 1.0, 1.0],
+    })
+    kalimat = hitung.temuan_cepat(df)
+    assert kalimat[0] == "Jawa Barat menyerap 80% estimasi listrik data center (2 fasilitas)."
+    assert kalimat[1] == "Fasilitas terbesar: A (50 MW)."
+    assert kalimat[2].startswith("50% kapasitas masih dibangun atau direncanakan")
+    assert hitung.temuan_cepat(df.iloc[0:0]) == []

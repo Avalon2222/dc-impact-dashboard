@@ -212,6 +212,9 @@ tab_peta, tab_listrik, tab_air, tab_warga, tab_ml, tab_sql, tab_api, tab_data, t
 # TAB 1: PETA
 # ----------------------------------------------------------------------------
 with tab_peta:
+    temuan = hitung.temuan_cepat(df)
+    if temuan:
+        st.markdown("**Temuan cepat:**\n" + "\n".join(f"- {k}" for k in temuan))
     st.subheader("Di mana data center Indonesia berada?")
     st.caption("Ukuran lingkaran = kapasitas IT (MW). Warna = status. Arahkan kursor untuk detail.")
 
