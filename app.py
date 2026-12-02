@@ -19,7 +19,7 @@ import plotly.express as px
 import plotly.graph_objects as go
 import streamlit as st
 
-from src import db, hitung
+from src import db, hitung, laporan
 from src.model import muat_metrik
 from src.muat_data import muat_data_center, muat_parameter, muat_parameter_lengkap
 
@@ -975,6 +975,10 @@ with tab_data:
         data=df.to_csv(index=False).encode("utf-8"),
         file_name="estimasi_data_center_indonesia.csv", mime="text/csv",
     )
+    with st.expander("🩺 Cek kualitas data (sesuai filter)"):
+        st.caption("Pemeriksaan otomatis: ID ganda, koordinat di luar Indonesia, kapasitas kosong, tahun atau tingkat keyakinan "
+                   "yang tidak wajar. Baris berstatus *perhatian* perlu dicek sebelum angka dikutip.")
+        st.dataframe(laporan.cek_kualitas(df), width="stretch", hide_index=True)
 
     st.markdown("#### Parameter & asumsi")
     st.dataframe(
