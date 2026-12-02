@@ -50,3 +50,36 @@ def cek_kualitas(df: pd.DataFrame) -> pd.DataFrame:
     catat("Keyakinan tinggi tanpa URL sumber", tinggi_tanpa_url, tinggi_tanpa_url > 0)
 
     return pd.DataFrame(baris, columns=["pemeriksaan", "nilai", "status"])
+
+
+def laporan_markdown(df: pd.DataFrame, utilisasi: float, pue: float | pd.Series, wue: float, n_teratas: int = 5) -> str:
+    """Laporan Markdown: asumsi, total estimasi, provinsi dan operator teratas (butuh kolom hasil tambah_kolom_estimasi)."""
+    pue_teks = f"{float(pue):.2f}" if not isinstance(pue, pd.Series) else f"{pue.mean():.2f} (rata-rata model per lokasi)"
+    baris = [
+        "# Data Center Impact: estimasi listrik dan air",
+        "",
+        f"Asumsi: utilisasi {utilisasi:.0%}, PUE {pue_teks}, WUE {wue:.2f} L/kWh.",
+        "",
+    ]
+    if df.empty:
+        baris.append("_Tidak ada fasilitas yang cocok dengan filter._")
+        return "\n".join(baris)
+    baris += [
+        f"- Fasilitas: **{len(df)}** dengan kapasitas IT **{hitung.format_angka(df['kapasitas_it_mw'].sum())} MW**",
+        f"- Estimasi listrik: **{hitung.format_angka(df['listrik_gwh_tahun'].sum())} GWh/tahun** "
+        f"(setara {hitung.format_ringkas(df['setara_orang_listrik'].sum())} orang)",
+        f"- Estimasi air: **{hitung.format_ringkas(df['air_m3_tahun'].sum())} m³/tahun** "
+        f"(setara {hitung.format_ringkas(df['setara_orang_air'].sum())} orang)",
+    ]
+    for kalimat in hitung.temuan_cepat(df):
+        baris.append(f"- {kalimat}")
+    prov = hitung.per_provinsi(df).head(n_teratas)
+    baris += ["", "## Provinsi dengan estimasi listrik terbesar", "", "| Provinsi | Fasilitas | MW | GWh/tahun | Porsi |", "|---|---|---|---|---|"]
+    baris += [f"| {r.provinsi} | {r.fasilitas} | {hitung.format_angka(r.kapasitas_it_mw)} | "
+              f"{hitung.format_angka(r.listrik_gwh_tahun)} | {r.porsi_listrik_persen:.0f}% |" for r in prov.itertuples()]
+    oper = hitung.per_operator(df).head(n_teratas)
+    baris += ["", "## Operator teratas", "", "| Operator | Fasilitas | MW | GWh/tahun |", "|---|---|---|---|"]
+    baris += [f"| {r.operator} | {r.fasilitas} | {hitung.format_angka(r.kapasitas_it_mw)} | {hitung.format_angka(r.listrik_gwh_tahun)} |"
+              for r in oper.itertuples()]
+    baris += ["", "_Estimasi dari kapasitas IT yang dipublikasikan; bukan pengukuran. Diolah di Data Center Impact Dashboard._"]
+    return "\n".join(baris)

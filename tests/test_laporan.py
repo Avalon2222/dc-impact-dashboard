@@ -43,3 +43,20 @@ def test_cek_kualitas_menangkap_masalah():
 def test_cek_kualitas_kosong():
     hasil = laporan.cek_kualitas(muat_data_center().iloc[0:0])
     assert len(hasil) == 1 and hasil.iloc[0]["status"] == "perhatian"
+
+
+def test_laporan_markdown_lengkap():
+    df = _estimasi(muat_data_center())
+    teks = laporan.laporan_markdown(df, 0.6, 1.5, 1.8)
+    assert teks.startswith("# Data Center Impact: estimasi listrik dan air")
+    assert "Asumsi: utilisasi 60%, PUE 1.50, WUE 1.80 L/kWh." in teks
+    assert f"Fasilitas: **{len(df)}**" in teks
+    assert "## Provinsi dengan estimasi listrik terbesar" in teks and "| Jawa Barat |" in teks
+    assert "## Operator teratas" in teks
+
+
+def test_laporan_markdown_pue_per_lokasi_dan_kosong():
+    df = _estimasi(muat_data_center())
+    teks = laporan.laporan_markdown(df, 0.6, pd.Series([1.4, 1.6]), 1.8)
+    assert "PUE 1.50 (rata-rata model per lokasi)" in teks
+    assert "Tidak ada fasilitas" in laporan.laporan_markdown(df.iloc[0:0], 0.6, 1.5, 1.8)
