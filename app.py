@@ -975,6 +975,12 @@ with tab_data:
         data=df.to_csv(index=False).encode("utf-8"),
         file_name="estimasi_data_center_indonesia.csv", mime="text/csv",
     )
+    st.download_button(
+        "📝 Unduh laporan Markdown",
+        data=laporan.laporan_markdown(df, utilisasi, pue_efektif, wue).encode("utf-8"),
+        file_name="laporan_data_center.md", mime="text/markdown",
+        help="Asumsi, total estimasi, provinsi dan operator teratas sesuai filter dalam format Markdown.",
+    )
     with st.expander("🩺 Cek kualitas data (sesuai filter)"):
         st.caption("Pemeriksaan otomatis: ID ganda, koordinat di luar Indonesia, kapasitas kosong, tahun atau tingkat keyakinan "
                    "yang tidak wajar. Baris berstatus *perhatian* perlu dicek sebelum angka dikutip.")
