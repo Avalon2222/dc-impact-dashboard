@@ -83,3 +83,21 @@ def laporan_markdown(df: pd.DataFrame, utilisasi: float, pue: float | pd.Series,
               for r in oper.itertuples()]
     baris += ["", "_Estimasi dari kapasitas IT yang dipublikasikan; bukan pengukuran. Diolah di Data Center Impact Dashboard._"]
     return "\n".join(baris)
+
+
+def teks_bagikan(df: pd.DataFrame, batas: int = 280) -> str:
+    """Satu paragraf pendek (maks. `batas` karakter) yang merangkum estimasi saat ini, siap ditempel ke media sosial."""
+    if df.empty:
+        return "Data Center Impact: tidak ada fasilitas yang cocok dengan filter saat ini."
+    prov = hitung.per_provinsi(df)
+    teks = (
+        f"Data Center Impact: {len(df)} data center ({hitung.format_angka(df['kapasitas_it_mw'].sum())} MW IT) diperkirakan "
+        f"memakai {hitung.format_angka(df['listrik_gwh_tahun'].sum())} GWh listrik/tahun, setara "
+        f"{hitung.format_ringkas(df['setara_orang_listrik'].sum())} orang. "
+    )
+    if not prov.empty:
+        teks += f"{prov.iloc[0]['provinsi']} menyerap {prov.iloc[0]['porsi_listrik_persen']:.0f}%. "
+    teks += "#DataCenter #Energi"
+    if len(teks) > batas:
+        teks = teks[: batas - 1].rstrip() + "…"
+    return teks

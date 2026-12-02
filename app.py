@@ -981,6 +981,9 @@ with tab_data:
         file_name="laporan_data_center.md", mime="text/markdown",
         help="Asumsi, total estimasi, provinsi dan operator teratas sesuai filter dalam format Markdown.",
     )
+    with st.expander("📣 Teks ringkas untuk dibagikan"):
+        st.caption("Satu paragraf (maks. 280 karakter) yang merangkum estimasi saat ini. Salin dari kotak di bawah.")
+        st.code(laporan.teks_bagikan(df), language=None)
     with st.expander("🩺 Cek kualitas data (sesuai filter)"):
         st.caption("Pemeriksaan otomatis: ID ganda, koordinat di luar Indonesia, kapasitas kosong, tahun atau tingkat keyakinan "
                    "yang tidak wajar. Baris berstatus *perhatian* perlu dicek sebelum angka dikutip.")

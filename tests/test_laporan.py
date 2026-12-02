@@ -60,3 +60,18 @@ def test_laporan_markdown_pue_per_lokasi_dan_kosong():
     teks = laporan.laporan_markdown(df, 0.6, pd.Series([1.4, 1.6]), 1.8)
     assert "PUE 1.50 (rata-rata model per lokasi)" in teks
     assert "Tidak ada fasilitas" in laporan.laporan_markdown(df.iloc[0:0], 0.6, 1.5, 1.8)
+
+
+def test_teks_bagikan_lengkap_dan_dipotong():
+    df = _estimasi(muat_data_center())
+    teks = laporan.teks_bagikan(df)
+    assert teks.startswith(f"Data Center Impact: {len(df)} data center (")
+    prov_teratas = hitung.per_provinsi(df).iloc[0]["provinsi"]
+    assert "GWh listrik/tahun, setara" in teks and f"{prov_teratas} menyerap" in teks
+    assert teks.endswith("#DataCenter #Energi") and len(teks) <= 280
+    pendek = laporan.teks_bagikan(df, batas=40)
+    assert len(pendek) <= 40 and pendek.endswith("…")
+
+
+def test_teks_bagikan_kosong():
+    assert "tidak ada fasilitas" in laporan.teks_bagikan(_estimasi(muat_data_center()).iloc[0:0])
