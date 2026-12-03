@@ -142,6 +142,14 @@ with st.sidebar:
     wue = st.slider("WUE (liters of water per server kWh)", 0.0, 4.0,
                     tautan.baca_angka(params_url, "wue", 0.0, 4.0, float(PARAM["wue"])), 0.1,
                     help="0 = pendingin tanpa air. Rata-rata industri ~1,8. Hyperscaler efisien 0,2-0,6.")
+    # APA: filter aktif ditulis ke URL. MENGAPA: alamat halaman bisa disalin untuk membagikan tampilan ini;
+    # nilai bawaan tidak ditulis supaya tautan tetap pendek.
+    nilai_url = {"status": pilih_status, "provinsi": pilih_provinsi, "utilisasi": utilisasi, "pue": pue, "wue": wue}
+    bawaan_url = {"status": ["beroperasi", "dibangun"], "provinsi": sorted(df_mentah["provinsi"].unique()),
+                  "utilisasi": float(PARAM["utilisasi"]), "pue": float(PARAM["pue"]), "wue": float(PARAM["wue"])}
+    tautan.terapkan(st.query_params, tautan.buat_params(nilai_url, bawaan_url), list(bawaan_url))
+    st.caption("🔗 Filter tersimpan di alamat halaman. Salin URL untuk membagikan tampilan ini.")
+
     kwh_per_kapita = st.number_input("Electricity per capita (kWh/person/year)",
                                      value=int(PARAM["listrik_per_kapita_kwh_tahun"]), step=50,
                                      help="ESDM 2024: 1.411 kWh/kapita.")
