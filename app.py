@@ -19,7 +19,7 @@ import plotly.express as px
 import plotly.graph_objects as go
 import streamlit as st
 
-from src import db, glosarium, hitung, laporan
+from src import db, glosarium, hitung, laporan, tautan
 from src.model import muat_metrik
 from src.muat_data import muat_data_center, muat_parameter, muat_parameter_lengkap
 
@@ -98,6 +98,12 @@ ADA_MODEL = METRIK is not None and not df_prediksi.empty
 # 2. SIDEBAR: filter + asumsi
 # ----------------------------------------------------------------------------
 with st.sidebar:
+    # APA: nilai awal filter bisa datang dari URL, dibaca sekali per sesi. MENGAPA: tautan yang dibagikan
+    # membuka tampilan yang sama, dan URL rusak cukup diabaikan.
+    if "params_awal" not in st.session_state:
+        st.session_state.params_awal = st.query_params.to_dict()
+    params_url = st.session_state.params_awal
+
     st.title("🏭 Dampak Data Center")
     st.caption("Dashboard estimasi konsumsi listrik & air data center di Indonesia.")
 
@@ -108,12 +114,13 @@ with st.sidebar:
     pilih_status = st.multiselect(
         "Status fasilitas",
         options=list(LABEL_STATUS.keys()),
-        default=["beroperasi", "dibangun"],
+        default=tautan.baca_daftar(params_url, "status", list(LABEL_STATUS.keys()), ["beroperasi", "dibangun"]),
         format_func=lambda s: LABEL_STATUS[s],
     )
     pilih_provinsi = st.multiselect(
         "Provinsi", options=sorted(df_mentah["provinsi"].unique()),
-        default=sorted(df_mentah["provinsi"].unique()),
+        default=tautan.baca_daftar(params_url, "provinsi", sorted(df_mentah["provinsi"].unique()),
+                                   sorted(df_mentah["provinsi"].unique())),
     )
     pilih_keyakinan = st.multiselect(
         "Tingkat keyakinan data",
@@ -122,15 +129,18 @@ with st.sidebar:
     )
 
     st.subheader("Assumptions (slide to test scenarios)")
-    utilisasi = st.slider("Server utilization", 0.1, 1.0, float(PARAM["utilisasi"]), 0.05,
+    utilisasi = st.slider("Server utilization", 0.1, 1.0,
+                          tautan.baca_angka(params_url, "utilisasi", 0.1, 1.0, float(PARAM["utilisasi"])), 0.05,
                           help="Seberapa penuh kapasitas IT terpakai rata-rata. 0,6 = 60%.")
     pakai_model = st.toggle(
         "🤖 PUE from climate model", value=False, disabled=not ADA_MODEL,
         help="Ganti PUE tunggal dengan PUE hasil model per lokasi (kelas hyperscale, dari iklim). Lihat tab ML Prediction.",
     )
-    pue = st.slider("PUE (power efficiency)", 1.1, 2.5, float(PARAM["pue"]), 0.05, disabled=pakai_model,
+    pue = st.slider("PUE (power efficiency)", 1.1, 2.5, tautan.baca_angka(params_url, "pue", 1.1, 2.5, float(PARAM["pue"])),
+                    0.05, disabled=pakai_model,
                     help="Listrik total / listrik server. Makin dekat 1 makin efisien.")
-    wue = st.slider("WUE (liters of water per server kWh)", 0.0, 4.0, float(PARAM["wue"]), 0.1,
+    wue = st.slider("WUE (liters of water per server kWh)", 0.0, 4.0,
+                    tautan.baca_angka(params_url, "wue", 0.0, 4.0, float(PARAM["wue"])), 0.1,
                     help="0 = pendingin tanpa air. Rata-rata industri ~1,8. Hyperscaler efisien 0,2-0,6.")
     kwh_per_kapita = st.number_input("Electricity per capita (kWh/person/year)",
                                      value=int(PARAM["listrik_per_kapita_kwh_tahun"]), step=50,
