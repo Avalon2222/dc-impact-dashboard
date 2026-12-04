@@ -19,7 +19,7 @@ import plotly.express as px
 import plotly.graph_objects as go
 import streamlit as st
 
-from src import db, glosarium, hitung, laporan, tautan
+from src import aksesibel, db, glosarium, hitung, laporan, tautan
 from src.model import muat_metrik
 from src.muat_data import muat_data_center, muat_parameter, muat_parameter_lengkap
 
@@ -261,7 +261,7 @@ with tab_peta:
     fig_peta.update_traces(marker=dict(opacity=0.8))
     fig_peta.update_layout(height=520, margin=dict(l=0, r=0, t=0, b=0),
                            legend=dict(orientation="h", y=0.02, x=0.02, title=None, bgcolor="rgba(255,255,255,0.8)"))
-    st.plotly_chart(fig_peta, width="stretch")
+    aksesibel.tampilkan_grafik(st, "g1", fig_peta, width="stretch")
 
     st.info(
         "💡 **Pola yang kelihatan:** hampir semua kapasitas menumpuk di **koridor Bekasi-Cikarang-Karawang** "
@@ -308,7 +308,7 @@ with tab_listrik:
         fig_bar.update_traces(textposition="outside", marker_line_width=0, width=0.7)
         ruang_label(fig_bar, top["listrik_gwh_tahun"].max())
         rapikan(fig_bar, 520)
-        st.plotly_chart(fig_bar, width="stretch")
+        aksesibel.tampilkan_grafik(st, "g2", fig_bar, width="stretch")
 
     with kol_b:
         per_kota = (
@@ -327,7 +327,7 @@ with tab_listrik:
                                textposition="outside")
         ruang_label(fig_kota, per_kota["listrik_gwh_tahun"].max())
         rapikan(fig_kota, 520)
-        st.plotly_chart(fig_kota, width="stretch")
+        aksesibel.tampilkan_grafik(st, "g3", fig_kota, width="stretch")
 
     st.markdown("#### Jejak karbon")
     faktor_emisi = st.slider(
@@ -386,7 +386,7 @@ with tab_listrik:
     fig_status.update_yaxes(showgrid=True, gridcolor="#e1e0d9")
     fig_status.update_xaxes(showgrid=False)
     rapikan(fig_status, 380)
-    st.plotly_chart(fig_status, width="stretch")
+    aksesibel.tampilkan_grafik(st, "g4", fig_status, width="stretch")
 
     beroperasi_mw = per_status.loc[per_status["status"] == "beroperasi", "kapasitas_it_mw"].sum()
     rencana_mw = per_status.loc[per_status["status"] != "beroperasi", "kapasitas_it_mw"].sum()
@@ -444,7 +444,7 @@ with tab_air:
         fig_air.update_traces(textposition="outside", marker_line_width=0, width=0.7)
         ruang_label(fig_air, top_air["air_m3_tahun"].max())
         rapikan(fig_air, 520)
-        st.plotly_chart(fig_air, width="stretch")
+        aksesibel.tampilkan_grafik(st, "g5", fig_air, width="stretch")
 
     with kol_b:
         # Skenario WUE: angka total air dengan 3 teknologi pendingin berbeda.
@@ -470,7 +470,7 @@ with tab_air:
         fig_sken.update_yaxes(showgrid=True, gridcolor="#e1e0d9", range=[0, skenario["air_m3"].max() * 1.35])
         fig_sken.update_xaxes(showgrid=False)
         rapikan(fig_sken, 520)
-        st.plotly_chart(fig_sken, width="stretch")
+        aksesibel.tampilkan_grafik(st, "g6", fig_sken, width="stretch")
         st.caption("Setara kebutuhan harian: " + " · ".join(
             f"{r.Skenario.split(' (')[0]} ≈ {hitung.format_ringkas(r.orang)} orang" for r in skenario.itertuples()))
 
@@ -546,7 +546,7 @@ with tab_warga:
     fig_banding.update_traces(textposition="outside", marker_line_width=0, width=0.6)
     rapikan(fig_banding, 360)
     fig_banding.update_xaxes(range=[3, 9.6])  # sumbu log: 10^3 .. 10^9.6 kWh
-    st.plotly_chart(fig_banding, width="stretch")
+    aksesibel.tampilkan_grafik(st, "g7", fig_banding, width="stretch")
     st.caption(
         "Sumbu X logaritmik: tiap garis grid = 10x lipat. Jumlah RT per RW/kelurahan/kecamatan hanya "
         "pembulatan kasar agar skalanya mudah dibayangkan."
@@ -585,7 +585,7 @@ with tab_warga:
     fig_garis.update_yaxes(showgrid=True, gridcolor="#e1e0d9")
     fig_garis.update_xaxes(showgrid=False, dtick=2)
     rapikan(fig_garis, 380)
-    st.plotly_chart(fig_garis, width="stretch")
+    aksesibel.tampilkan_grafik(st, "g8", fig_garis, width="stretch")
 
     if mode_belajar:
         with st.expander("🎓 Mengambil satu baris & membuat tabel pembanding"):
@@ -647,7 +647,7 @@ with tab_ml:
             fig_oof.update_traces(marker=dict(size=7, opacity=0.7))
             fig_oof.update_yaxes(showgrid=True, gridcolor="#e1e0d9")
             rapikan(fig_oof, 460)
-            st.plotly_chart(fig_oof, width="stretch")
+            aksesibel.tampilkan_grafik(st, "g9", fig_oof, width="stretch")
             st.caption("Prediksi *out-of-fold*: saat kampus X diuji, semua kuartal kampus X disembunyikan dari pelatihan. "
                        "Garis putus-putus = prediksi sempurna.")
 
@@ -674,7 +674,7 @@ with tab_ml:
                                  title="Fitur mana yang paling menentukan?")
             fig_penting.update_traces(marker_color=WARNA_STATUS["beroperasi"], marker_line_width=0)
             rapikan(fig_penting, 300)
-            st.plotly_chart(fig_penting, width="stretch")
+            aksesibel.tampilkan_grafik(st, "g10", fig_penting, width="stretch")
 
         st.markdown("#### Diterapkan ke lokasi data center Indonesia")
         kol_c, kol_d = st.columns([3, 2])
@@ -700,7 +700,7 @@ with tab_ml:
             fig_lok.update_traces(textposition="outside", marker_line_width=0)
             fig_lok.update_xaxes(range=[per_lokasi["q_min"].min() - 0.02, per_lokasi["q_maks"].max() + 0.03])
             rapikan(fig_lok, 420)
-            st.plotly_chart(fig_lok, width="stretch")
+            aksesibel.tampilkan_grafik(st, "g11", fig_lok, width="stretch")
             st.caption("Garis tipis = rentang prediksi antar kuartal (musim). Semua lokasi Indonesia panas-lembap sepanjang tahun, "
                        "jadi rentangnya sempit; bedanya ada pada kelembapan pesisir (Batam) vs pedalaman (Bekasi-Karawang).")
 
@@ -723,7 +723,7 @@ with tab_ml:
             fig_iklim.update_traces(marker=dict(size=10, opacity=0.85))
             fig_iklim.update_yaxes(showgrid=True, gridcolor="#e1e0d9")
             rapikan(fig_iklim, 420)
-            st.plotly_chart(fig_iklim, width="stretch")
+            aksesibel.tampilkan_grafik(st, "g12", fig_iklim, width="stretch")
 
         st.info(
             f"💡 **Yang bisa disimpulkan:** model menebak PUE kelas hyperscale di Indonesia sekitar "
@@ -768,7 +768,7 @@ with tab_ml:
             fig_meta.update_traces(textposition="outside", marker_line_width=0)
             ruang_label(fig_meta, meta_air["liter_per_kwh"].max(), 1.2)
             rapikan(fig_meta, 460)
-            st.plotly_chart(fig_meta, width="stretch")
+            aksesibel.tampilkan_grafik(st, "g13", fig_meta, width="stretch")
             st.caption("Clonee (Irlandia) dan Odense (Denmark) memakai air paling banyak per kWh padahal iklimnya dingin. "
                        "Artinya **teknologi pendingin dan sumber air** yang menentukan, bukan cuaca. Itu sebabnya WUE di dashboard "
                        "ini tetap berupa skenario yang kamu pilih sendiri (slider), bukan hasil model.")
@@ -846,7 +846,7 @@ with tab_sql:
                                      labels={sumbu_x: sumbu_x, sumbu_y: ""})
                     fig_sql.update_traces(marker_color=WARNA_STATUS["beroperasi"], marker_line_width=0)
                     rapikan(fig_sql, min(600, 120 + 24 * len(hasil_sql)))
-                    st.plotly_chart(fig_sql, width="stretch")
+                    aksesibel.tampilkan_grafik(st, "g14", fig_sql, width="stretch")
             st.download_button("⬇️ Download hasil (CSV)", data=hasil_sql.to_csv(index=False).encode("utf-8"),
                                file_name="hasil_query.csv", mime="text/csv")
 
