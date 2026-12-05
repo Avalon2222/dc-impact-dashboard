@@ -19,7 +19,7 @@ import plotly.express as px
 import plotly.graph_objects as go
 import streamlit as st
 
-from src import aksesibel, db, glosarium, hitung, laporan, tautan
+from src import aksesibel, db, glosarium, hitung, kesegaran, laporan, tautan
 from src.model import muat_metrik
 from src.muat_data import muat_data_center, muat_parameter, muat_parameter_lengkap
 
@@ -220,6 +220,21 @@ st.caption(
     f"({liter_per_orang} L/orang/hari). Data: {len(df_mentah)} fasilitas dari sumber publik; "
     f"{(df_mentah['keyakinan'] == 'rendah').sum()} di antaranya kapasitasnya estimasi kasar."
 )
+
+def _kuartal(tabel: str) -> pd.Series:
+    """Kolom tahun + kuartal sebuah tabel DuckDB menjadi teks "2026Q3"."""
+    df = jalankan_sql_cache(f"SELECT tahun, kuartal FROM {tabel}")
+    return df["tahun"].astype(str) + "Q" + df["kuartal"].astype(str)
+
+# APA: tanggal terakhir tiap dataset + umurnya, ringkasannya tampil di sidebar.
+# MENGAPA: pembaca langsung tahu seberapa baru data yang dilihat, dan pipeline pembaruan
+# yang macet cepat terlihat.
+KESEGARAN = [
+    kesegaran.ringkas_dataset("Iklim kuartalan (NASA POWER)", _kuartal("iklim"), "kuartalan", jenis="kuartal"),
+    kesegaran.ringkas_dataset("PUE Google kuartalan", _kuartal("pue_google"), "kuartalan", jenis="kuartal"),
+    kesegaran.ringkas_dataset("Listrik & air Meta", jalankan_sql_cache("SELECT tahun FROM meta_situs")["tahun"], "tahunan", jenis="tahun"),
+]
+st.sidebar.caption(kesegaran.teks_lencana(KESEGARAN[0]))
 
 tab_peta, tab_listrik, tab_air, tab_warga, tab_ml, tab_sql, tab_api, tab_data, tab_cara = st.tabs(
     ["🗺️ Map", "⚡ Electricity", "💧 Water", "🏘️ Impact on Residents",
