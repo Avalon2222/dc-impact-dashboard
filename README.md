@@ -46,6 +46,16 @@ Project ini lahir dari rasa penasaran pribadi setelah membaca berita investasi d
 Versi pertamanya hanya peta + rumus. Versi sekarang menambahkan database, pipeline otomatis, model prediksi,
 dan API, supaya angkanya bisa ditanya dengan SQL, diperbarui sendiri tiap minggu, dan dipakai program lain.
 
+## 🚀 Mulai dari sini
+
+**Berapa listrik dan air yang dipakai data center di Indonesia, dan apa artinya bagi warga?** Buka aplikasinya, lalu coba tiga langkah ini:
+
+1. **🗺️ Map**: Lihat sebaran data center, lalu atur PUE dan WUE di sidebar. Semua angka ikut dihitung ulang.
+2. **💧 Water**: Lihat perkiraan pemakaian air pendingin setiap fasilitas beserta cara menghitungnya.
+3. **🏘️ Impact on Residents**: Pilih satu fasilitas untuk melihat pemakaian listrik dan airnya dalam ukuran sehari-hari.
+
+Langkah yang sama juga tampil di aplikasi, di expander **🚀 Mulai dari sini** di atas deretan tab.
+
 ## Fitur
 
 | Tab | Isi |
