@@ -19,7 +19,7 @@ import plotly.express as px
 import plotly.graph_objects as go
 import streamlit as st
 
-from src import aksesibel, db, glosarium, hitung, kesegaran, laporan, tautan
+from src import aksesibel, db, glosarium, hitung, kesegaran, laporan, panduan, tautan
 from src.model import muat_metrik
 from src.muat_data import muat_data_center, muat_parameter, muat_parameter_lengkap
 
@@ -235,16 +235,26 @@ KESEGARAN = [
     kesegaran.ringkas_dataset("Listrik & air Meta", jalankan_sql_cache("SELECT tahun FROM meta_situs")["tahun"], "tahunan", jenis="tahun"),
 ]
 st.sidebar.caption(kesegaran.teks_lencana(KESEGARAN[0]))
+tampil_tips = st.sidebar.toggle("💡 Tips per tab", value=True,
+                                 help="Satu tips singkat di atas setiap tab, berganti setiap hari.")
 
-tab_peta, tab_listrik, tab_air, tab_warga, tab_ml, tab_sql, tab_api, tab_data, tab_cara = st.tabs(
-    ["🗺️ Map", "⚡ Electricity", "💧 Water", "🏘️ Impact on Residents",
-     "🤖 ML Prediction", "🗄️ SQL Explorer", "🔌 API", "📋 Data & Sources", "🧭 How it works"]
-)
+
+def tampilkan_tip(label: str) -> None:
+    """Satu tips singkat di atas tab, berganti setiap hari (lihat src/panduan.py)."""
+    tip = panduan.tip_hari_ini(label) if tampil_tips else None
+    if tip:
+        st.caption(panduan.teks_tip(tip))
+
+
+LABEL_TAB = ["🗺️ Map", "⚡ Electricity", "💧 Water", "🏘️ Impact on Residents", "🤖 ML Prediction",
+             "🗄️ SQL Explorer", "🔌 API", "📋 Data & Sources", "🧭 How it works"]
+tab_peta, tab_listrik, tab_air, tab_warga, tab_ml, tab_sql, tab_api, tab_data, tab_cara = st.tabs(LABEL_TAB)
 
 # ----------------------------------------------------------------------------
 # TAB 1: PETA
 # ----------------------------------------------------------------------------
 with tab_peta:
+    tampilkan_tip(LABEL_TAB[0])
     temuan = hitung.temuan_cepat(df)
     if temuan:
         st.markdown("**Temuan cepat:**\n" + "\n".join(f"- {k}" for k in temuan))
@@ -305,6 +315,7 @@ with tab_peta:
 # TAB 2: LISTRIK
 # ----------------------------------------------------------------------------
 with tab_listrik:
+    tampilkan_tip(LABEL_TAB[1])
     st.subheader("Siapa yang paling banyak menyedot listrik?")
 
     kol_a, kol_b = st.columns([3, 2])
@@ -438,6 +449,7 @@ with tab_listrik:
 # TAB 3: AIR
 # ----------------------------------------------------------------------------
 with tab_air:
+    tampilkan_tip(LABEL_TAB[2])
     st.subheader("Berapa banyak air yang dipakai untuk mendinginkan server?")
     st.caption(
         "Air dipakai terutama untuk **pendingin evaporatif** (menguapkan air membuang panas). "
@@ -516,6 +528,7 @@ with tab_air:
 # TAB 4: DAMPAK KE WARGA
 # ----------------------------------------------------------------------------
 with tab_warga:
+    tampilkan_tip(LABEL_TAB[3])
     st.subheader("Kalau satu data center dibanding satu kampung, seperti apa?")
 
     pilihan = st.selectbox("Select facility", options=df.sort_values("kapasitas_it_mw", ascending=False)["nama"])
@@ -621,6 +634,7 @@ with tab_warga:
 # TAB 5: PREDIKSI ML (PUE & WUE dari iklim)
 # ----------------------------------------------------------------------------
 with tab_ml:
+    tampilkan_tip(LABEL_TAB[4])
     st.subheader("Bisakah iklim lokasi menebak seberapa boros pendingin data center?")
     st.caption(
         "Model dilatih dari **data nyata**: PUE kuartalan tiap kampus Google (2016-sekarang) dan "
@@ -815,6 +829,7 @@ with tab_ml:
 # TAB 6: SQL EXPLORER (DuckDB)
 # ----------------------------------------------------------------------------
 with tab_sql:
+    tampilkan_tip(LABEL_TAB[5])
     st.subheader("Tanya datanya langsung dengan SQL")
     st.caption(
         "Semua data dashboard ini tersimpan di satu file database **DuckDB** (`data/dc_impact.duckdb`), "
@@ -888,6 +903,7 @@ with tab_sql:
 # TAB 7: API (FastAPI)
 # ----------------------------------------------------------------------------
 with tab_api:
+    tampilkan_tip(LABEL_TAB[6])
     st.subheader("Angka yang sama, lewat HTTP")
     st.caption(
         "Folder `api/` berisi layanan **FastAPI** di atas database dan model yang sama. Program lain "
@@ -980,6 +996,7 @@ with tab_api:
 # TAB 8: DATA & SUMBER
 # ----------------------------------------------------------------------------
 with tab_data:
+    tampilkan_tip(LABEL_TAB[7])
     st.subheader("Data mentah, sumber, dan kejujuran soal estimasi")
     st.markdown(
         "- **tinggi** = angka dari operator / liputan langsung yang kami temukan URL-nya.\n"
@@ -1043,6 +1060,7 @@ with tab_data:
 # TAB 9: CARA KERJA (diagram alur)
 # ----------------------------------------------------------------------------
 with tab_cara:
+    tampilkan_tip(LABEL_TAB[8])
     # APA: cakupan dan umur setiap dataset. MENGAPA: rincian dari lencana 🕒 di sidebar.
     with st.expander("📅 Cakupan & kesegaran data"):
         st.caption("Tanggal terakhir tiap dataset dibanding hari ini. Status mengikuti jadwal pembaruan sumbernya: "
