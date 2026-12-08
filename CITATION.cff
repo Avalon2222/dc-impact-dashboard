@@ -1,0 +1,43 @@
+cff-version: 1.2.0
+message: "If you use this app, its code, or its numbers, please cite it as below and credit the original data sources listed in references."
+type: software
+title: "Dashboard Dampak Data Center Indonesia"
+abstract: "The machines are thirsty. Peta interaktif listrik & air yang ditelan data center Indonesia, dibandingkan jatah warga di sekitarnya. Python · Plotly · Streamlit"
+authors:
+  - alias: "Avalon2222"
+repository-code: "https://github.com/Avalon2222/dc-impact-dashboard"
+url: "https://dc-impact-dashboard.streamlit.app"
+license: MIT
+date-released: "2026-10-31"
+keywords:
+  - "dashboard"
+  - "data-center"
+  - "data-visualization"
+  - "energy"
+  - "indonesia"
+  - "open-data"
+  - "pandas"
+  - "plotly"
+references:
+  - type: data
+    title: "Data center Indonesia: kapasitas, lokasi, dan tingkat keyakinan"
+    authors:
+      - name: "Avalon2222"
+    url: "https://github.com/Avalon2222/dc-impact-dashboard/blob/main/data/SUMBER_DATA.md"
+    year: 2026
+  - type: data
+    title: "Google Data Center Efficiency (PUE)"
+    authors:
+      - name: "Google"
+    url: "https://www.google.com/about/datacenters/efficiency/"
+  - type: data
+    title: "2025 Environmental Data Index"
+    authors:
+      - name: "Meta"
+    url: "https://sustainability.atmeta.com/"
+    year: 2025
+  - type: data
+    title: "NASA POWER Daily API"
+    authors:
+      - name: "NASA Langley Research Center"
+    url: "https://power.larc.nasa.gov/"
