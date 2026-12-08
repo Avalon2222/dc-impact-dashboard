@@ -264,6 +264,21 @@ Nyalakan **Mode belajar** di sidebar supaya tiap grafik menunjukkan kode di bali
 - [ ] Cari data WUE per situs dari operator lain (Microsoft, Equinix) supaya model air punya cukup data.
 - [ ] Deploy API ke layanan gratis (Render/Fly) dan hubungkan ke chatbot talk-to-the-data.
 
+## 📚 Cara mengutip
+
+Kalau angka, grafik, atau kode dari proyek ini kamu pakai di tulisan, presentasi, atau laporan, kutip seperti ini (gaya APA):
+
+> Avalon2222. (2026). Dashboard Dampak Data Center Indonesia [Perangkat lunak]. GitHub. https://github.com/Avalon2222/dc-impact-dashboard. Aplikasi web: https://dc-impact-dashboard.streamlit.app.
+
+Versi BibTeX, kutipan untuk setiap sumber data, dan tombol unduh `.bib` ada di aplikasi, bagian **📚 Cara mengutip** (satu tempat dengan glosarium). GitHub juga membaca [`CITATION.cff`](CITATION.cff), jadi tombol **Cite this repository** di sidebar repo langsung memberi format APA dan BibTeX.
+
+Yang paling penting tetap sumber aslinya. Sebutkan juga:
+
+- [Data center Indonesia: kapasitas, lokasi, dan tingkat keyakinan](https://github.com/Avalon2222/dc-impact-dashboard/blob/main/data/SUMBER_DATA.md), Avalon2222. Lisensi: MIT
+- [Google Data Center Efficiency (PUE)](https://www.google.com/about/datacenters/efficiency/), Google
+- [2025 Environmental Data Index](https://sustainability.atmeta.com/), Meta
+- [NASA POWER Daily API](https://power.larc.nasa.gov/), NASA Langley Research Center. Lisensi: Domain publik
+
 ## Lisensi
 
 Kode: MIT. Data: kompilasi dari sumber publik yang disebutkan; gunakan dengan menyebut sumber aslinya.
