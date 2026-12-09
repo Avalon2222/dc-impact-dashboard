@@ -264,6 +264,21 @@ Nyalakan **Mode belajar** di sidebar supaya tiap grafik menunjukkan kode di bali
 - [ ] Cari data WUE per situs dari operator lain (Microsoft, Equinix) supaya model air punya cukup data.
 - [ ] Deploy API ke layanan gratis (Render/Fly) dan hubungkan ke chatbot talk-to-the-data.
 
+## 🔄 Apa yang berubah sejak cuplikan terakhir
+
+Berkas di `data/` bisa berubah tanpa terasa, apalagi yang diperbarui otomatis. `data/cuplikan_data.json`
+menyimpan cuplikan setiap berkas data pada satu titik waktu: jumlah baris, daftar kolom, ukuran, dan sidik
+SHA-256 isinya. Bagian **🔄 Apa yang berubah sejak cuplikan terakhir** di tab penjelasan membandingkan data
+yang sedang dipakai aplikasi dengan cuplikan itu, lalu menandai berkas yang baru, hilang, bertambah atau
+berkurang baris, dan kolom yang berubah.
+
+Setelah data baru diperiksa, perbarui cuplikannya:
+
+```bash
+python -m src.cuplikan          # tulis cuplikan baru
+python -m src.cuplikan --cek    # hanya tampilkan perbedaan (keluar 1 kalau ada yang berubah)
+```
+
 ## 📚 Cara mengutip
 
 Kalau angka, grafik, atau kode dari proyek ini kamu pakai di tulisan, presentasi, atau laporan, kutip seperti ini (gaya APA):
