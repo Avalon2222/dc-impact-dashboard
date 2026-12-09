@@ -1,0 +1,166 @@
+{
+  "dibuat": "2026-12-09T13:15:27+07:00",
+  "berkas": {
+    "data_center_indonesia.csv": {
+      "nama": "data_center_indonesia.csv",
+      "ukuran": 9127,
+      "baris": 27,
+      "kolom": [
+        "id",
+        "nama",
+        "operator",
+        "lokasi",
+        "kabupaten_kota",
+        "provinsi",
+        "lat",
+        "lon",
+        "kapasitas_it_mw",
+        "status",
+        "tahun",
+        "tipe",
+        "keyakinan",
+        "sumber",
+        "url_sumber",
+        "catatan"
+      ],
+      "sidik": "a725098b47e8"
+    },
+    "dc_impact.duckdb": {
+      "nama": "dc_impact.duckdb",
+      "ukuran": 2371584,
+      "baris": null,
+      "kolom": null,
+      "sidik": "f91594042672"
+    },
+    "evaluasi_pue_oof.csv": {
+      "nama": "evaluasi_pue_oof.csv",
+      "ukuran": 57359,
+      "baris": 868,
+      "kolom": [
+        "kampus",
+        "negara",
+        "tahun",
+        "kuartal",
+        "pue_kuartalan",
+        "pue_prediksi_oof",
+        "bola_basah_rata",
+        "umur_kuartal"
+      ],
+      "sidik": "e2465c1ae7f5"
+    },
+    "evaluasi_wue_oof.csv": {
+      "nama": "evaluasi_wue_oof.csv",
+      "ukuran": 3978,
+      "baris": 71,
+      "kolom": [
+        "situs",
+        "negara",
+        "tahun",
+        "liter_per_kwh",
+        "wue_prediksi_oof",
+        "bola_basah_rata"
+      ],
+      "sidik": "be67d3ffba87"
+    },
+    "iklim_kuartalan.csv": {
+      "nama": "iklim_kuartalan.csv",
+      "ukuran": 347931,
+      "baris": 3816,
+      "kolom": [
+        "lokasi_id",
+        "lat",
+        "lon",
+        "tahun",
+        "kuartal",
+        "suhu_rata",
+        "suhu_maks_rata",
+        "rh_rata",
+        "titik_embun_rata",
+        "bola_basah_rata",
+        "bola_basah_p90",
+        "hari_panas_lembap",
+        "cdd18",
+        "jumlah_hari"
+      ],
+      "sidik": "e38b4947a3d7"
+    },
+    "lokasi_kampus.csv": {
+      "nama": "lokasi_kampus.csv",
+      "ukuran": 3325,
+      "baris": 53,
+      "kolom": [
+        "perusahaan",
+        "kampus",
+        "negara",
+        "lat",
+        "lon",
+        "catatan"
+      ],
+      "sidik": "d09a9767fcce"
+    },
+    "meta_listrik_air_tahunan.csv": {
+      "nama": "meta_listrik_air_tahunan.csv",
+      "ukuran": 2430,
+      "baris": 77,
+      "kolom": [
+        "situs",
+        "tahun",
+        "listrik_mwh",
+        "air_megaliter"
+      ],
+      "sidik": "41279c5a3fa6"
+    },
+    "parameter_asumsi.csv": {
+      "nama": "parameter_asumsi.csv",
+      "ukuran": 2226,
+      "baris": 10,
+      "kolom": [
+        "parameter",
+        "nilai",
+        "satuan",
+        "sumber",
+        "url_sumber",
+        "catatan"
+      ],
+      "sidik": "c56c01084e78"
+    },
+    "prediksi_lokasi.csv": {
+      "nama": "prediksi_lokasi.csv",
+      "ukuran": 3700,
+      "baris": 26,
+      "kolom": [
+        "lokasi_id",
+        "lat",
+        "lon",
+        "kabupaten_kota",
+        "provinsi",
+        "pue_q1",
+        "pue_q2",
+        "pue_q3",
+        "pue_q4",
+        "pue_prediksi",
+        "wue_prediksi",
+        "suhu_rata",
+        "rh_rata",
+        "bola_basah_rata",
+        "hari_panas_lembap",
+        "cdd18",
+        "tahun_iklim"
+      ],
+      "sidik": "a7486660937e"
+    },
+    "pue_google_kuartalan.csv": {
+      "nama": "pue_google_kuartalan.csv",
+      "ukuran": 37674,
+      "baris": 940,
+      "kolom": [
+        "kampus",
+        "tahun",
+        "kuartal",
+        "pue_kuartalan",
+        "pue_ttm"
+      ],
+      "sidik": "85a2afe6eaea"
+    }
+  }
+}
