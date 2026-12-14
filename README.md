@@ -366,6 +366,26 @@ Yang paling penting tetap sumber aslinya. Sebutkan juga:
 - [2025 Environmental Data Index](https://sustainability.atmeta.com/), Meta
 - [NASA POWER Daily API](https://power.larc.nasa.gov/), NASA Langley Research Center. Lisensi: Domain publik
 
+## 🔢 Format angka ringkas
+
+Angka besar lebih enak dibaca dalam bentuk ringkas. Modul `src/angka_singkat.py` menyediakan helper kecil
+yang bisa dipakai di mana saja:
+
+| Fungsi | Contoh | Hasil |
+|---|---|---|
+| `singkat(nilai)` | `singkat(2_500_000)` | `2,5 jt` |
+| `ribuan(nilai, desimal)` | `ribuan(1234.5, 2)` | `1.234,50` |
+| `persen_dari(bagian, total)` | `persen_dari(25, 200)` | `12,5%` |
+| `format_tabel(df)` | semua kolom angka | teks siap tampil |
+
+Satuan yang dipakai: `rb` (ribu), `jt` (juta), `M` (miliar), `T` (triliun). Nilai kosong ditampilkan sebagai `–`.
+Coba langsung dari terminal:
+
+```bash
+python -m src.angka_singkat 1234567
+# 1,2 jt	1.234.567
+```
+
 ## Lisensi
 
 Kode: MIT. Data: kompilasi dari sumber publik yang disebutkan; gunakan dengan menyebut sumber aslinya.
