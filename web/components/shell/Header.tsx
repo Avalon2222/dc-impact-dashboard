@@ -3,6 +3,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { useT } from "@/lib/i18n";
+import { toTop } from "@/lib/top";
 import { useApp, type ThemePref } from "@/lib/store";
 import { Auto, Chat, Close, Mark, Menu, Moon, Search, Sun } from "../icons";
 import css from "./shell.module.css";
@@ -41,13 +42,13 @@ export function Header() {
 
   return (
     <header className={css.head}>
-      <Link href="/" className={css.brand} aria-label="Aquarius" onClick={() => setOpen(false)}>
+      <Link href="/" className={css.brand} aria-label="Aquarius" onClick={(e) => (setOpen(false), toTop(e, path, "/"))}>
         <Mark />
         <span>Aquarius</span>
       </Link>
       <nav className={css.nav} aria-label={t("Main", "Utama")}>
         {NAV.map((n) => (
-          <Link key={n.href} href={n.href} prefetch={false} aria-current={active(n.href)}>
+          <Link key={n.href} href={n.href} prefetch={false} aria-current={active(n.href)} onClick={n.href === path ? (e) => window.scrollY > 0 && toTop(e, path, n.href) : undefined}>
             {t(n.en, n.id)}
             {n.href === "/compare" && compare > 0 && <span className={css.count}>{compare}</span>}
           </Link>

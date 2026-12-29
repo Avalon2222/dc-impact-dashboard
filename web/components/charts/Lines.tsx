@@ -25,7 +25,7 @@ type Props = {
 
 export function Lines({ title, series, x, y, ticks, height = 190, zero, step, area, now, line, xName }: Props) {
   const t = useT();
-  const [ref, W] = useWidth<HTMLDivElement>();
+  const [ref, W, wait] = useWidth<HTMLDivElement>();
   const [at, setAt] = useState<number | null>(null);
   const all = series.flatMap((s) => s.pts);
   const xs = useMemo(() => [...new Set(series.flatMap((s) => s.pts.map((p) => p[0])))].sort((a, b) => a - b), [series]);
@@ -67,7 +67,7 @@ export function Lines({ title, series, x, y, ticks, height = 190, zero, step, ar
         </ul>
       )}
       <div ref={ref} className={css.plot}>
-        <svg width={W} height={height} onPointerMove={move} onPointerDown={move} onPointerLeave={() => setAt(null)} role="img" aria-label={t(title)}>
+        <svg data-wait={wait || undefined} viewBox={`0 0 ${W} ${height}`} width={W} height={height} onPointerMove={move} onPointerDown={move} onPointerLeave={() => setAt(null)} role="img" aria-label={t(title)}>
           {now && now.at < x1 && (
             <defs>
               <clipPath id={`p-${series[0].id}`}>

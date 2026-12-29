@@ -166,3 +166,5 @@
   .ask { width: 40px; height: 40px; padding: 0; justify-content: center; background: none; border: 0; color: var(--ink); }
   .askText, .ask kbd, .lang, .tools .light { display: none; }
 }
+
+@media print { .skip, .head, .toast { display: none !important; } }

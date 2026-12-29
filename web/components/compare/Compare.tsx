@@ -176,7 +176,9 @@ export function Compare() {
         <div className={css.scroll}>
           <div className={css.grid} style={{ "--n": Math.max(N + waiting, 1) } as React.CSSProperties} role="table" aria-label={t("Comparison", "Perbandingan")}>
             <div className={css.row} data-head="" role="row">
-              <span role="columnheader" className={css.label} />
+              <span role="columnheader" className={css.label}>
+                <span className="sr">{t("Measure", "Ukuran")}</span>
+              </span>
               {mine.map((id) => {
                 const d = got[id];
                 if (d === "gone") return null;
@@ -210,8 +212,12 @@ export function Compare() {
               </div>
             )}
             {GROUPS.map((g) => (
-              <div key={en(g.name)} className={css.group} role="rowgroup">
-                <h2>{t(g.name)}</h2>
+              <div key={en(g.name)} className={css.group} role="rowgroup" aria-label={t(g.name)}>
+                <div role="row">
+                  <div role="rowheader">
+                    <h2>{t(g.name)}</h2>
+                  </div>
+                </div>
                 {g.rows.map((r) => {
                   const vals = list.map(r.v), known = vals.filter((v): v is number => v !== null);
                   if (!known.length) return null;

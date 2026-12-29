@@ -322,7 +322,7 @@ function Reports({ list, name }: { list: Report[]; name: string }) {
   return (
     <Section id="reported" title={{ en: "What it reports itself", id: "Yang dilaporkannya sendiri" }}>
       <Table
-        head={[t("Site or region", "Lokasi atau wilayah"), t("Year", "Tahun"), "PUE", t("Water, L/kWh", "Air, L/kWh"), t("Withdrawn", "Air diambil"), ""]}
+        head={[t("Site or region", "Lokasi atau wilayah"), t("Year", "Tahun"), "PUE", t("Water, L/kWh", "Air, L/kWh"), t("Withdrawn", "Air diambil"), t("Source", "Sumber")]}
         rows={latest.slice(0, more ? 200 : 10).map((r) => [r.label.replace(new RegExp(`^${name}\\s+`), ""), r.y, r.pue === null ? "" : fixed(r.pue, 2, lang), r.wue === null ? "" : fixed(r.wue, 2, lang), r.draw === null ? "" : join(water(r.draw, lang)), <a key="u" href={r.url} target="_blank" rel="noreferrer" aria-label={t("Open the source", "Buka sumbernya")}><Out size={16} /></a>])}
       />
       {list.length > 10 && (

@@ -1,10 +1,13 @@
 "use client";
 import { useLayoutEffect, useRef, useState } from "react";
 
-/** Lebar wadah dalam piksel, supaya teks di grafik tidak ikut melar. */
+/**
+ * Lebar wadah dalam piksel, supaya teks di grafik tidak ikut melar. Nilai ketiga benar selama wadahnya
+ * belum diukur: gambar dari server memakai lebar tebakan dan harus dipotong supaya layar ponsel tidak melebar.
+ */
 export function useWidth<T extends HTMLElement>(start = 560) {
   const ref = useRef<T>(null);
-  const [w, setW] = useState(start);
+  const [w, setW] = useState(0);
   useLayoutEffect(() => {
     const el = ref.current;
     if (!el) return;
@@ -14,7 +17,7 @@ export function useWidth<T extends HTMLElement>(start = 560) {
     o.observe(el);
     return () => o.disconnect();
   }, []);
-  return [ref, w] as const;
+  return [ref, w || start, w === 0] as const;
 }
 
 /** Batas sumbu yang enak dibaca: 0, 50, 100 dan seterusnya. */

@@ -11,7 +11,8 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "predev": "node scripts/vendor.mjs",
-    "prebuild": "node scripts/vendor.mjs"
+    "prebuild": "node scripts/vendor.mjs",
+    "e2e": "playwright test"
   },
   "dependencies": {
     "@fontsource-variable/mona-sans": "^6.0.1",
@@ -27,6 +28,7 @@
     "zustand": "^5.1.1"
   },
   "devDependencies": {
+    "@playwright/test": "^1.63.0",
     "@types/node": "^22",
     "@types/pngjs": "^6.0.5",
     "@types/react": "^19",

@@ -10,7 +10,7 @@ import css from "./charts.module.css";
 export function Plan({ buildings }: { buildings: Building[] }) {
   const t = useT();
   const lang = useLang();
-  const [ref, W] = useWidth<HTMLDivElement>();
+  const [ref, W, wait] = useWidth<HTMLDivElement>();
   const [on, setOn] = useState<number | null>(null);
   const g = useMemo(() => {
     const pts = buildings.flatMap((b) => b.r[0]);
@@ -29,7 +29,7 @@ export function Plan({ buildings }: { buildings: Building[] }) {
   const b = on === null ? null : buildings[on];
   return (
     <div ref={ref} className={css.plan}>
-      <svg width={W} height={H} role="img" aria-label={t(`Plan of ${buildings.length} buildings`, `Denah ${buildings.length} bangunan`)} onPointerLeave={() => setOn(null)}>
+      <svg data-wait={wait || undefined} viewBox={`0 0 ${W} ${H}`} width={W} height={H} role="img" aria-label={t(`Plan of ${buildings.length} buildings`, `Denah ${buildings.length} bangunan`)} onPointerLeave={() => setOn(null)}>
         {buildings.map((x, i) => (
           <path key={x.osm} d={x.r.map((r) => `M${r.map(X).join("L")}Z`).join("")} fillRule="evenodd" className={css.bldg} data-on={on === i || undefined} data-soon={x.st !== "operating" || undefined} onPointerEnter={() => setOn(i)} onPointerDown={() => setOn(i)} />
         ))}

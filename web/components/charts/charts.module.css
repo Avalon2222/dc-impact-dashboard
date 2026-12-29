@@ -5,6 +5,7 @@
 .keys i { width: 14px; height: 3px; border-radius: 2px; }
 .plot { position: relative; margin-top: 10px; }
 .plot svg { overflow: visible; touch-action: pan-y; }
+.plot svg[data-wait], .plan svg[data-wait] { max-width: 100%; overflow: hidden; }
 .grid { stroke: var(--line); stroke-width: 1; }
 .grid[data-base] { stroke: var(--line-2); }
 .tick { fill: var(--ink-3); font-size: 12px; }
@@ -48,7 +49,7 @@
 .mixKeys { display: grid; gap: 5px 28px; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); font-size: 13.5px; color: var(--ink-2); }
 .mixKeys li { display: flex; align-items: baseline; gap: 8px; }
 .mixKeys li[data-off] { color: var(--ink-3); }
-.mixKeys i { align-self: center; width: 9px; height: 9px; border-radius: 2px; flex: none; }
+.mixKeys i { align-self: flex-start; margin-top: 0.42em; width: 9px; height: 9px; border-radius: 2px; flex: none; }
 .mixKeys strong { margin-left: auto; font-weight: 580; color: var(--ink); }
 
 .plan { border-radius: 12px; background: var(--panel-2); overflow: hidden; }
@@ -60,4 +61,5 @@
 
 @media print {
   .table { display: none; }
+  .plot svg, .plan svg { width: 100%; height: auto; }
 }

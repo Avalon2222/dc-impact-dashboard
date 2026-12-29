@@ -5,6 +5,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } fro
 import { dateText, fixed, int, join, num, power } from "@/lib/format";
 import { km } from "@/lib/geo";
 import { getEngine, type View } from "@/lib/globe/engine";
+import { TO_TOP } from "@/lib/top";
 import { useLang, useT, type Text } from "@/lib/i18n";
 import type { LensId } from "@/lib/lenses";
 import { useLive } from "@/lib/live";
@@ -92,7 +93,7 @@ export function Home({ f }: { f: StoryFacts }) {
 
   useEffect(() => {
     const e = getEngine(), hero = f.hero;
-    let raf = 0, dead = false, p = -1, spin = 0, last = performance.now(), key = "", lens = -1, shown = true, scrim = -1, faded = "";
+    let raf = 0, dead = false, p = -1, spin = 0, last = performance.now(), key = "", lens = -1, shown = true, scrim = -1, faded = "", warm = 0;
     useApp.getState().setFilter({});
     const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -115,6 +116,8 @@ export function Home({ f }: { f: StoryFacts }) {
     const frame = (now: number) => {
       if (dead) return;
       raf = requestAnimationFrame(frame);
+      // Saat pindah halaman, bagian-bagiannya lepas lebih dulu daripada gambar terakhir ini.
+      if (!story.current || seen.current.some((el) => !el)) return;
       const dt = Math.min(80, now - last) / 1000;
       last = now;
       const H = window.innerHeight, W = window.innerWidth, wide = W >= 900 || (W > H && H < 560);
@@ -150,7 +153,7 @@ export function Home({ f }: { f: StoryFacts }) {
 
       const map = e.map;
       if (!map || !e.isUp) return;
-      const on = story.current!.getBoundingClientRect().bottom > 40;
+      const on = story.current.getBoundingClientRect().bottom > 40;
       if (on !== shown) {
         shown = on;
         e.setLive(on);
@@ -181,6 +184,11 @@ export function Home({ f }: { f: StoryFacts }) {
         top.style.opacity = wide ? "" : String(1 - Number(gone));
       }
       const all = poses(W >= 900, zoomFor(r, room, 22)), i = Math.min(all.length - 2, Math.floor(p)), v = between(all[i], all[i + 1], p - i);
+      const next = Math.min(all.length - 1, Math.floor(p + 0.04) + 1);
+      if (p > 0.04 && next > warm) {
+        warm = next;
+        e.warm(all[next]);
+      }
       const pad = mixPad(pad0, wide ? { left: Math.min(560, W * (W >= 900 ? 0.4 : 0.5)), right: 0, top: 0, bottom: 0 } : { left: 0, right: 0, top: 0, bottom: H * 0.42 }, Math.min(1, p));
       const k = `${v.center[0].toFixed(5)},${v.center[1].toFixed(5)},${v.zoom.toFixed(4)},${v.pitch.toFixed(2)},${Math.round(pad.left)},${Math.round(pad.bottom)},${W},${H}`;
       if (k !== key) {
@@ -195,7 +203,11 @@ export function Home({ f }: { f: StoryFacts }) {
       e.handle({ hover: () => {}, open: (id) => router.push(`/site/${id}`), moved: () => {}, background: () => {}, event: () => {} });
     });
     raf = requestAnimationFrame(frame);
+    // Lompat ke atas lewat logo: kamera ikut langsung, tidak memutar ulang semua adegan.
+    const snap = () => (p = -1);
+    window.addEventListener(TO_TOP, snap);
     return () => {
+      window.removeEventListener(TO_TOP, snap);
       dead = true;
       cancelAnimationFrame(raf);
       e.setLive(true);

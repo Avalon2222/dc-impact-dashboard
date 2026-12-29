@@ -33,6 +33,7 @@ export class Engine {
   private resolve!: () => void;
   private cablesLoaded = false;
   private footprintsLoaded = false;
+  private warmed = new Set<string>();
   private spin = 0;
   private spinFrame = 0;
   private around = false;
@@ -62,6 +63,31 @@ export class Engine {
       look();
       setTimeout(done, max);
     });
+  }
+
+  /** Petak untuk pemandangan berikutnya diambil lebih dulu, supaya sudah ada di tembolok saat kamera tiba. */
+  warm(v: View) {
+    const net = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
+    if (!this.map || net?.saveData) return;
+    const box = this.map.getContainer();
+    const [lon, lat] = v.center, s = Math.sin((lat * Math.PI) / 180);
+    const fx = lon / 360 + 0.5, fy = 0.5 - Math.log((1 + s) / (1 - s)) / (4 * Math.PI);
+    const take = (url: string | undefined, z: number, px: number) => {
+      if (!url) return;
+      const n = 2 ** z, w = Math.min(2, box.clientWidth / px / 2), h = Math.min(2, box.clientHeight / px / 2);
+      for (let y = Math.max(0, Math.floor(fy * n - h)); y <= Math.min(n - 1, Math.floor(fy * n + h)); y++)
+        for (let x = Math.floor(fx * n - w); x <= Math.floor(fx * n + w); x++) {
+          const at = url.replace("{z}", String(z)).replace("{y}", String(y)).replace("{x}", String(((x % n) + n) % n));
+          if (this.warmed.has(at)) continue;
+          this.warmed.add(at);
+          fetch(at, { priority: "low" }).then((r) => r.arrayBuffer()).catch(() => {});
+        }
+    };
+    const tiles = (id: string) => (this.map!.getSource(id) as { tiles?: string[] } | undefined)?.tiles?.[0];
+    const z = v.zoom;
+    if (z > 3) take(tiles("dem"), Math.min(12, Math.round(z + 1)), 256);
+    take(tiles("osm"), Math.max(0, Math.min(14, Math.floor(z))), 512);
+    if (z > 11) take(tiles("sat"), Math.min(18, Math.round(z + 1)), 256);
   }
 
   whenReady() {

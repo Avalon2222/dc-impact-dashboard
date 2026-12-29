@@ -157,9 +157,9 @@
 }
 
 @media print {
-  .stageTools, .core, .tabs, .actions, .askLine { display: none !important; }
-  .page { padding: 0 !important; }
-  .panel { width: 100%; padding: 0; border: 0; background: none; }
-  .section { padding-top: 26px; break-inside: avoid; }
-  .meter { display: none; }
+  .stageTools, .core, .tabs, .actions, .askLine, .meter { display: none !important; }
+  .page, .panel { display: block; width: 100%; min-height: 0; margin: 0; padding: 0 !important; border: 0; background: none; box-shadow: none; }
+  .section { display: block; padding-top: 24px; }
+  .section > * + * { margin-top: 14px; }
+  .future { break-inside: avoid; }
 }

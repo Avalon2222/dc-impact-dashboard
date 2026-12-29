@@ -3,8 +3,14 @@ import Link from "next/link";
 import { dateText } from "@/lib/format";
 import { useLang, useT } from "@/lib/i18n";
 import { AUTHOR, REPO_URL } from "@/lib/site";
+import type { Text } from "@/lib/text";
 import { Mark } from "../icons";
 import css from "./footer.module.css";
+
+export const CAUTION: Text = {
+  en: "Map data © OpenStreetMap contributors. Figures marked with a diamond are estimates and should not be used on their own for investment or safety decisions.",
+  id: "Data peta © kontributor OpenStreetMap. Angka bertanda belah ketupat adalah perkiraan, jadi jangan dipakai sendirian untuk keputusan investasi atau keselamatan.",
+};
 
 export function Footer({ asOf }: { asOf?: string }) {
   const t = useT();
@@ -27,8 +33,8 @@ export function Footer({ asOf }: { asOf?: string }) {
           <a className="link" href={AUTHOR.url} target="_blank" rel="noreferrer">
             {AUTHOR.name}
           </a>
-          {asOf && t(`. Site list updated ${dateText(asOf, lang)}.`, `. Daftar lokasi diperbarui ${dateText(asOf, lang)}.`)}{" "}
-          {t("Map data © OpenStreetMap contributors. Figures marked with a diamond are estimates and should not be used on their own for investment or safety decisions.", "Data peta © kontributor OpenStreetMap. Angka bertanda belah ketupat adalah perkiraan, jadi jangan dipakai sendirian untuk keputusan investasi atau keselamatan.")}
+          {asOf ? t(`. Site list updated ${dateText(asOf, lang)}.`, `. Daftar lokasi diperbarui ${dateText(asOf, lang)}.`) : "."}{" "}
+          {t(CAUTION)}
         </p>
       </div>
     </footer>
