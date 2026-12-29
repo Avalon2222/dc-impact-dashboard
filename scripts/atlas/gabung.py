@@ -554,12 +554,32 @@ def alamat_lama() -> list[tuple[str, float, float]]:
     return [(r[i], r[la], r[lo]) for r in d["rows"]]
 
 
+UMUM = re.compile(r"(data ?cent(er|re)|dc|server room|(building|gedung) \w+)", re.I)
+
+
+def nama_jelas(k: dict) -> str:
+    """Nama seperti "2", "MT2", atau "Data Centre" tidak berarti apa-apa di luar gerbangnya, jadi diberi operator dan kota."""
+    n = (k["nama"] or "").strip()
+    op = k["op"] or ""
+    if len(n) > 3 and not UMUM.fullmatch(n) or not n.isascii() and not op or len(op) > 34:
+        return k["nama"]
+    if not n.isascii():
+        n = op
+    elif op:
+        n = n if n and op.lower().startswith(n.lower()) else f"{op} {n}".strip()
+    elif not re.search(r"data ?cent(er|re)", n, re.I):
+        n = f"Data center {n}".strip()
+    return f"{n}, {k['kota']}" if k["kota"] and k["kota"].lower() not in n.lower() else n
+
+
 def beri_slug(kampus: list[dict], lama: list[tuple[str, float, float]]) -> None:
     """Slug unik. Nama kembar dibedakan dengan kota, lalu nomor urut menurut luas.
 
     Kampus yang sudah punya alamat di versi sebelumnya memakai alamat itu lagi, supaya
     tautan yang sudah dibagikan tidak pindah ke gedung lain saat datanya disegarkan.
     """
+    for k in kampus:
+        k["nama"] = nama_jelas(k)
     hitung = collections.Counter(k["nama"].lower() for k in kampus)
     urut = sorted(kampus, key=lambda x: (-(x.get("epoch") is not None), -sum(g["luas"] for g in x["gedung"]), x["lat"]))
     dasar = []

@@ -462,9 +462,9 @@ NeutraDC (Telkom) Singapore,NeutraDC (Telkom),kolokasi,beroperasi,Singapore,Sout
 "Unnamed facility, Lenoir",,perusahaan/publik,beroperasi,United States,North Carolina,Lenoir,35.89268,-81.54675,,35,perkiraan,,300,28.0,350,49,59,D,https://aquarius.adammucoffa.com/site/unnamed-facility-lenoir
 Aligned DC - PDX-01,Aligned,kolokasi,beroperasi,United States,Oregon,Hillsboro,45.55406,-122.94925,,34,perkiraan,,260,19.0,200,33,0,C,https://aquarius.adammucoffa.com/site/aligned-dc-pdx-01
 Databank LGA3,DataBank,kolokasi,beroperasi,United States,New York,Orangeburg,41.03983,-73.98971,,34,perkiraan,,260,17.0,268,42,40,B,https://aquarius.adammucoffa.com/site/databank-lga3
+"Equinix ST1, Maipú",Equinix,kolokasi,beroperasi,Chile,Santiago,Maipú,-33.44793,-70.85148,,34,perkiraan,,260,26.0,291,75,100,B,https://aquarius.adammucoffa.com/site/st1
 Microsoft MEL11,Microsoft,cloud,beroperasi,Australia,Victoria,Truganina,-37.80932,144.72247,,34,perkiraan,,240,46.0,518,47,68,C,https://aquarius.adammucoffa.com/site/microsoft-mel11
 RagingWire CA3,NTT Global Data Centers,kolokasi,beroperasi,United States,California,Sacramento,38.64424,-121.49876,,34,perkiraan,,270,34.0,189,42,51,B,https://aquarius.adammucoffa.com/site/ragingwire-ca3
-ST1,Equinix,kolokasi,beroperasi,Chile,Santiago,Maipú,-33.44793,-70.85148,,34,perkiraan,,260,26.0,291,75,100,B,https://aquarius.adammucoffa.com/site/st1
 "Unnamed facility, Lohja",,perusahaan/publik,beroperasi,Finland,Uusimaa,Lohja,60.17662,24.00081,,34,perkiraan,,280,7.4,59,42,24,D,https://aquarius.adammucoffa.com/site/unnamed-facility-lohja
 "Unnamed facility, Sant Cugat del Vallès",,perusahaan/publik,beroperasi,Spain,Barcelona,Sant Cugat del Vallès,41.48383,2.10519,,34,perkiraan,,300,36.0,154,62,91,D,https://aquarius.adammucoffa.com/site/unnamed-facility-sant-cugat-del-valles
 AirTrunk Sydney North,AirTrunk,kolokasi,beroperasi,Australia,New South Wales,Lane Cove North,-33.80775,151.14473,,33,perkiraan,,260,47.0,518,58,73,B,https://aquarius.adammucoffa.com/site/airtrunk-sydney-north
@@ -508,10 +508,10 @@ Teraco JB2 Bredell Campus,Digital Realty,kolokasi,beroperasi,South Africa,Gauten
 "Unnamed facility, Zhenzhou",,perusahaan/publik,beroperasi,China,Jiangsu,Zhenzhou,32.2694,119.24814,,30,perkiraan,,260,36.0,528,59,0,D,https://aquarius.adammucoffa.com/site/unnamed-facility-zhenzhou
 "Unnamed facility, Zhenzhou 2",,perusahaan/publik,beroperasi,China,Jiangsu,Zhenzhou,32.27176,119.24809,,30,perkiraan,,260,36.0,528,59,0,D,https://aquarius.adammucoffa.com/site/unnamed-facility-zhenzhou-2
 Amazon Web Services Linton Hall,Amazon Web Services,cloud,beroperasi,United States,Virginia,Linton Hall,38.78942,-77.58083,,29,perkiraan,,180,9.5,357,53,72,C,https://aquarius.adammucoffa.com/site/amazon-web-services-linton-hall
-B,NTT Global Data Centers,kolokasi,beroperasi,Austria,Vienna,Meidling,48.15929,16.34174,,29,perkiraan,,220,13.0,117,32,0,B,https://aquarius.adammucoffa.com/site/b
 "Digital Realty Data Center, Atlanta",Digital Realty,kolokasi,beroperasi,United States,Georgia,Atlanta,33.65701,-84.41522,,29,perkiraan,,230,35.0,352,44,23,C,https://aquarius.adammucoffa.com/site/digital-realty-data-center-atlanta
 Digital Realty Silicon Valley SJC34,Digital Realty,kolokasi,beroperasi,United States,California,Santa Clara,37.37241,-121.97365,,29,perkiraan,,230,29.0,189,50,35,C,https://aquarius.adammucoffa.com/site/digital-realty-silicon-valley-sjc34
 KIO Data Centers BOG1,KIO,kolokasi,beroperasi,Colombia,Bogotá,Kennedy,4.6749,-74.15509,,29,perkiraan,,230,28.0,185,27,0,C,https://aquarius.adammucoffa.com/site/kio-data-centers-bog1
+"NTT Global Data Centers B, Meidling",NTT Global Data Centers,kolokasi,beroperasi,Austria,Vienna,Meidling,48.15929,16.34174,,29,perkiraan,,220,13.0,117,32,0,B,https://aquarius.adammucoffa.com/site/b
 "Unnamed facility, Norwalk",,perusahaan/publik,beroperasi,United States,Iowa,Norwalk,41.51437,-93.72115,,29,perkiraan,,250,12.0,313,38,12,D,https://aquarius.adammucoffa.com/site/unnamed-facility-norwalk
 "Unnamed facility, Ulanqab 2",,perusahaan/publik,beroperasi,China,Inner Mongolia,Ulanqab,40.98325,113.2428,,29,perkiraan,,240,4.2,528,69,100,D,https://aquarius.adammucoffa.com/site/unnamed-facility-ulanqab-2
 Vantage Mittenwalde,Vantage,kolokasi,beroperasi,Germany,Brandenburg,Mittenwalde,52.26335,13.57387,,29,perkiraan,,220,12.0,334,54,77,C,https://aquarius.adammucoffa.com/site/vantage-mittenwalde
@@ -957,11 +957,11 @@ Travelers Insurance,Travelers Insurance,perusahaan/publik,beroperasi,United Stat
 中国联通衡阳大数据中心,China Unicom,telekomunikasi,beroperasi,China,Hunan,Hengyang,26.87737,112.54851,,12,perkiraan,,110,25.0,528,60,42,C,https://aquarius.adammucoffa.com/site/dc-hengyang
 华为四川大数据中心,Huawei,cloud,beroperasi,China,Sichuan,Luzhou,28.86283,105.49318,,12,perkiraan,,82,23.0,528,55,0,C,https://aquarius.adammucoffa.com/site/dc-luzhou
 成都智算中心,,perusahaan/publik,beroperasi,China,Sichuan,Chengdu,30.78956,103.84078,,12,perkiraan,,110,16.0,528,65,69,D,https://aquarius.adammucoffa.com/site/dc-chengdu
-1B,,perusahaan/publik,beroperasi,China,Inner Mongolia,Dongsheng,39.72198,109.92387,,11,perkiraan,,91,2.0,528,69,100,D,https://aquarius.adammucoffa.com/site/1b
 "Amazon Web Services, Padre Hurtado",Amazon Web Services,cloud,beroperasi,Chile,Santiago,Padre Hurtado,-33.55657,-70.81282,,11,perkiraan,,72,10.0,291,76,100,C,https://aquarius.adammucoffa.com/site/amazon-web-services-padre-hurtado
 "CapitaLand Data Center, Ambattur",CapitaLand Group,perusahaan/publik,beroperasi,India,Tamil Nadu,Ambattur,13.11145,80.16034,,11,perkiraan,,100,99.0,666,83,99,B,https://aquarius.adammucoffa.com/site/capitaland-data-center-ambattur
 Centro de Datos - Banco Nacional,Banco Nacional,perusahaan/publik,beroperasi,Costa Rica,Heredia,San Vicente,9.97496,-84.0592,,11,perkiraan,,100,34.0,25,62,22,C,https://aquarius.adammucoffa.com/site/centro-de-datos-banco-nacional
 CyrusOne Sterling 4,CyrusOne,kolokasi,beroperasi,United States,Virginia,Sterling,38.98487,-77.42567,,11.0,peta,,85,7.3,357,36,3,C,https://aquarius.adammucoffa.com/site/cyrusone-sterling-4
+"Data center 1B, Dongsheng",,perusahaan/publik,beroperasi,China,Inner Mongolia,Dongsheng,39.72198,109.92387,,11,perkiraan,,91,2.0,528,69,100,D,https://aquarius.adammucoffa.com/site/1b
 DataBank Piscataway EWR2,DataBank,kolokasi,beroperasi,United States,New Jersey,Middlesex,40.54921,-74.45821,,11,perkiraan,,84,5.9,265,54,77,C,https://aquarius.adammucoffa.com/site/databank-piscataway-ewr2
 Equinix OT1,Equinix,kolokasi,beroperasi,Canada,Quebec,Gatineau,45.57467,-75.39841,,11,perkiraan,,81,2.3,192,32,0,B,https://aquarius.adammucoffa.com/site/equinix-ot1
 Equinix Singapore SG5,Equinix,kolokasi,beroperasi,Singapore,South West Community Development Council,Singapore,1.31726,103.70152,2021,11,perkiraan,,94,110.0,497,53,0,B,https://aquarius.adammucoffa.com/site/equinix-singapore-sg5
@@ -1052,10 +1052,10 @@ Lincoln Rackhouse Maryland,Lincoln Rackhouse,perusahaan/publik,beroperasi,United
 "Unnamed facility, Temple",,perusahaan/publik,beroperasi,United States,Texas,Temple,31.05752,-97.2983,,9.4,perkiraan,,84,17.0,379,53,46,D,https://aquarius.adammucoffa.com/site/unnamed-facility-temple
 BB&T Data Center,,perusahaan/publik,beroperasi,United States,North Carolina,Wendell,35.83934,-78.32814,,9.3,perkiraan,,82,9.3,350,57,80,D,https://aquarius.adammucoffa.com/site/bb-t-data-center
 BNP Paribas Centre de Traitement Informatique (CTI) Marne Nord,BNP Paribas,perusahaan/publik,beroperasi,France,Seine-et-Marne,Bussy-Saint-Georges,48.83028,2.72947,,9.2,perkiraan,,79,5.0,41,47,52,C,https://aquarius.adammucoffa.com/site/bnp-paribas-centre-de-traitement-informatique-cti-marne-nord
-"Data Center, Ben Guerir",OCP/UM6P,perusahaan/publik,beroperasi,Morocco,Marrakesh-Tensift-El Haouz,Ben Guerir,32.22259,-7.92999,,9.2,perkiraan,,81,11.0,577,78,100,C,https://aquarius.adammucoffa.com/site/data-center-ben-guerir
 FKQ I Data Center,Winthrop Technologies Ltd.,perusahaan/publik,beroperasi,Germany,Hesse,Frankfurt am Main,50.09552,8.5844,,9.2,perkiraan,,79,4.4,334,50,69,C,https://aquarius.adammucoffa.com/site/fkq-i-data-center
 Galaxy Data Centers Redhill,Galaxy Data Centers,perusahaan/publik,beroperasi,United Kingdom,Surrey,Redhill,51.24785,-0.15789,,9.2,perkiraan,,79,4.5,218,48,68,C,https://aquarius.adammucoffa.com/site/galaxy-data-centers-redhill
 "Greenfield, Mainvilliers",Crédit Agricole,perusahaan/publik,beroperasi,France,Eure-et-Loir,Mainvilliers,48.47056,1.32684,,9.2,perkiraan,,79,4.9,41,38,1,C,https://aquarius.adammucoffa.com/site/greenfield-mainvilliers
+"OCP/UM6P Data Center, Ben Guerir",OCP/UM6P,perusahaan/publik,beroperasi,Morocco,Marrakesh-Tensift-El Haouz,Ben Guerir,32.22259,-7.92999,,9.2,perkiraan,,81,11.0,577,78,100,C,https://aquarius.adammucoffa.com/site/data-center-ben-guerir
 Santander Narborough,Santander,perusahaan/publik,beroperasi,United Kingdom,Leicestershire,Narborough,52.5808,-1.20845,,9.2,perkiraan,,79,4.3,218,39,27,C,https://aquarius.adammucoffa.com/site/santander-narborough
 "Unnamed facility, Badaling 5",,perusahaan/publik,beroperasi,China,Hebei,Badaling,40.49026,115.56719,,9.2,perkiraan,,77,2.6,528,64,85,D,https://aquarius.adammucoffa.com/site/unnamed-facility-badaling-5
 "Unnamed facility, Coppell",,perusahaan/publik,beroperasi,United States,Texas,Coppell,32.89476,-96.98194,,9.2,perkiraan,,82,15.0,379,58,66,D,https://aquarius.adammucoffa.com/site/unnamed-facility-coppell
@@ -1175,8 +1175,8 @@ Trung tâm dữ liệu An Khánh,,perusahaan/publik,beroperasi,Vietnam,Hanoi,Vin
 "Unnamed facility, Ulanqab 37",,perusahaan/publik,beroperasi,China,Inner Mongolia,Ulanqab,40.98574,113.24218,,6.3,perkiraan,,52,0.9,528,69,100,D,https://aquarius.adammucoffa.com/site/unnamed-facility-ulanqab-37
 Verizon Freehold Data Center,Verizon,telekomunikasi,beroperasi,United States,New Jersey,West Freehold,40.23923,-74.31954,,6.3,perkiraan,,54,3.6,265,49,51,C,https://aquarius.adammucoffa.com/site/verizon-freehold-data-center
 数字北京,,perusahaan/publik,beroperasi,China,Beijing,Beijing,39.994,116.38184,,6.3,perkiraan,,54,3.2,528,70,89,D,https://aquarius.adammucoffa.com/site/dc-beijing
-1A,,perusahaan/publik,beroperasi,China,Inner Mongolia,Dongsheng,39.72293,109.92275,,6.2,perkiraan,,51,1.1,528,69,100,D,https://aquarius.adammucoffa.com/site/1a
 "Barclays Datacenter, Cranford",Barclays,perusahaan/publik,beroperasi,United States,New Jersey,Cranford,40.64379,-74.28545,,6.2,perkiraan,,53,3.5,265,56,80,C,https://aquarius.adammucoffa.com/site/barclays-datacenter-cranford
+"Data center 1A, Dongsheng",,perusahaan/publik,beroperasi,China,Inner Mongolia,Dongsheng,39.72293,109.92275,,6.2,perkiraan,,51,1.1,528,69,100,D,https://aquarius.adammucoffa.com/site/1a
 "Fujitsu Data Centre, West Thurrock",,perusahaan/publik,beroperasi,United Kingdom,Thurrock,West Thurrock,51.48114,0.2701,,6.2,perkiraan,,53,3.3,218,49,68,D,https://aquarius.adammucoffa.com/site/fujitsu-data-centre-west-thurrock
 Greenidge Power Plant and Data Center,Greenidge Generation Holdings Inc.,perusahaan/publik,beroperasi,United States,New York,Penn Yan,42.67936,-76.94858,,6.2,perkiraan,,52,2.3,268,30,0,C,https://aquarius.adammucoffa.com/site/greenidge-power-plant-and-data-center
 Time Warner Datacenter,,perusahaan/publik,beroperasi,United States,Colorado,Centennial,39.59959,-104.86024,,6.2,perkiraan,,52,1.8,400,64,100,D,https://aquarius.adammucoffa.com/site/time-warner-datacenter
@@ -1313,11 +1313,11 @@ NTT Data BKK3,NTT Global Data Centers,kolokasi,beroperasi,Thailand,Chon Buri,Pha
 NorthC Biel data center,NorthC,kolokasi,beroperasi,Switzerland,Bern,Biel/Bienne,47.15577,7.27915,,4.7,perkiraan,,36,1.9,39,24,0,B,https://aquarius.adammucoffa.com/site/northc-biel-data-center
 "Unnamed facility, Eybens",,perusahaan/publik,beroperasi,France,Isère,Eybens,45.15533,5.74076,,4.7,perkiraan,,40,2.3,41,37,27,D,https://aquarius.adammucoffa.com/site/unnamed-facility-eybens
 Vantage Warsaw WAW1,Vantage,kolokasi,beroperasi,Poland,Masovian Voivodeship,Warszawa,52.29317,20.92173,,4.7,perkiraan,,35,1.7,591,37,0,C,https://aquarius.adammucoffa.com/site/vantage-warsaw-waw1
-2,,perusahaan/publik,beroperasi,China,Inner Mongolia,Dongsheng,39.72048,109.92381,,4.6,perkiraan,,38,0.8,528,69,100,D,https://aquarius.adammucoffa.com/site/2
 @Tokyo Chuo Center (CC1 & CC2),,perusahaan/publik,beroperasi,Japan,Tokyo,Toyosu,35.64852,139.7927,,4.6,perkiraan,,40,4.9,474,78,52,D,https://aquarius.adammucoffa.com/site/tokyo-chuo-center-cc1-cc2
 "Albiréo, Labruguière",Albiant IT,perusahaan/publik,beroperasi,France,Tarn,Labruguière,43.56479,2.26789,,4.6,perkiraan,,40,3.4,41,46,61,C,https://aquarius.adammucoffa.com/site/albireo-labruguiere
 British Telecom Computer Centre,BT,telekomunikasi,beroperasi,United Kingdom,Hillingdon,West Drayton,51.48562,-0.4831,,4.6,perkiraan,,39,2.5,218,49,68,C,https://aquarius.adammucoffa.com/site/british-telecom-computer-centre
 CapitalLand - Croyden,CapitaLand Ascendas REIT,perusahaan/publik,beroperasi,United Kingdom,Merton,Croydon,51.38456,-0.1374,,4.6,perkiraan,,39,2.5,218,49,68,C,https://aquarius.adammucoffa.com/site/capitalland-croyden
+"Data center 2, Dongsheng",,perusahaan/publik,beroperasi,China,Inner Mongolia,Dongsheng,39.72048,109.92381,,4.6,perkiraan,,38,0.8,528,69,100,D,https://aquarius.adammucoffa.com/site/2
 Equinix DB2,Equinix,kolokasi,beroperasi,Ireland,South Dublin,Clondalkin,53.31849,-6.44098,,4.6,perkiraan,,35,2.1,261,35,21,B,https://aquarius.adammucoffa.com/site/equinix-db2
 "Equinix, Inzai",Equinix,kolokasi,beroperasi,Japan,Chiba Prefecture,Inzai,35.80696,140.12621,,4.6,perkiraan,,36,4.6,474,76,60,B,https://aquarius.adammucoffa.com/site/equinix-inzai
 Flexential Louisville - East,Flexential,kolokasi,beroperasi,United States,Kentucky,Louisville,38.27719,-85.50724,,4.6,perkiraan,,36,3.3,769,37,0,C,https://aquarius.adammucoffa.com/site/flexential-louisville-east
@@ -1515,16 +1515,16 @@ T-Mobile Everglades MSO Data Center,,perusahaan/publik,beroperasi,United States,
 "TierPoint, Saint Louis",TierPoint,kolokasi,beroperasi,United States,Illinois,Saint Louis,38.62976,-90.19642,,3.2,perkiraan,,25,2.3,247,39,0,B,https://aquarius.adammucoffa.com/site/tierpoint-saint-louis
 "Unnamed facility, Nottingham",,perusahaan/publik,beroperasi,United Kingdom,Nottinghamshire,Nottingham,53.00649,-1.21452,,3.2,perkiraan,,27,1.4,218,39,27,D,https://aquarius.adammucoffa.com/site/unnamed-facility-nottingham
 atNorth Hafnarfjörður,atNorth,kolokasi,beroperasi,Iceland,Reykjavík,Hafnarfjörður,64.04951,-21.99347,2006,3.2,perkiraan,,24,0.6,28,37,0,C,https://aquarius.adammucoffa.com/site/atnorth-hafnarfjorur
-3,,perusahaan/publik,beroperasi,China,Inner Mongolia,Dongsheng,39.71923,109.9251,,3.1,perkiraan,,26,0.6,528,69,100,D,https://aquarius.adammucoffa.com/site/3
 Allianz Élancourt,Allianz,perusahaan/publik,beroperasi,France,Yvelines,Élancourt,48.79536,1.95249,,3.1,perkiraan,,27,1.7,41,37,1,C,https://aquarius.adammucoffa.com/site/allianz-elancourt
 DXN Data Centre,,perusahaan/publik,beroperasi,Australia,New South Wales,Concord West,-33.84521,151.07365,,3.1,perkiraan,,28,4.8,518,59,73,D,https://aquarius.adammucoffa.com/site/dxn-data-centre
+"Data center 3, Dongsheng",,perusahaan/publik,beroperasi,China,Inner Mongolia,Dongsheng,39.71923,109.9251,,3.1,perkiraan,,26,0.6,528,69,100,D,https://aquarius.adammucoffa.com/site/3
 DataBank IAD2,DataBank,kolokasi,beroperasi,United States,Virginia,McLean,38.91991,-77.21358,,3.1,perkiraan,,24,2.1,357,36,3,C,https://aquarius.adammucoffa.com/site/databank-iad2
 Epic / Mayo Data Center,,perusahaan/publik,beroperasi,United States,Minnesota,Rochester,44.0708,-92.52213,,3.1,perkiraan,,26,0.8,344,34,20,D,https://aquarius.adammucoffa.com/site/epic-mayo-data-center
 Free Pro - Datacenter Marseille (MAR02),Free Pro (Ex. Jaguar Network - DCForData),perusahaan/publik,beroperasi,France,Bouches-du-Rhône,Marseille 16,43.3612,5.33793,,3.1,perkiraan,,27,2.6,41,49,66,C,https://aquarius.adammucoffa.com/site/free-pro-datacenter-marseille-mar02
 NSA Rechenzentrum,,perusahaan/publik,beroperasi,Germany,Hesse,Griesheim,49.84403,8.58481,,3.1,perkiraan,,27,1.5,334,29,0,D,https://aquarius.adammucoffa.com/site/nsa-rechenzentrum
 Pewaukee Data Center,WE Energies,perusahaan/publik,beroperasi,United States,Wisconsin,Waukesha,43.05137,-88.2167,,3.1,perkiraan,,26,1.0,530,57,80,C,https://aquarius.adammucoffa.com/site/pewaukee-data-center
 SAP COS02,SAP,perusahaan/publik,beroperasi,United States,Colorado,Air Force Academy,38.98892,-104.78633,,3.1,perkiraan,,26,0.7,400,61,93,C,https://aquarius.adammucoffa.com/site/sap-cos02
-SCC,SCC,perusahaan/publik,beroperasi,United Kingdom,Hampshire,Titchfield,50.86839,-1.24718,,3.1,perkiraan,,27,1.7,218,49,48,C,https://aquarius.adammucoffa.com/site/scc
+"SCC, Titchfield",SCC,perusahaan/publik,beroperasi,United Kingdom,Hampshire,Titchfield,50.86839,-1.24718,,3.1,perkiraan,,27,1.7,218,49,48,C,https://aquarius.adammucoffa.com/site/scc
 SK Broadband IDC,SK브로드밴드,perusahaan/publik,beroperasi,South Korea,Seoul,Gwangmyeong,37.47579,126.88783,2021,3.1,perkiraan,,27,1.7,418,49,45,B,https://aquarius.adammucoffa.com/site/sk-broadband-idc
 TPG Telecom Limited Newington,TPG Telecom Limited,perusahaan/publik,beroperasi,Australia,New South Wales,Newington,-33.83274,151.05752,,3.1,perkiraan,,28,4.4,518,58,73,C,https://aquarius.adammucoffa.com/site/tpg-telecom-limited-newington
 "Telus, East York",,perusahaan/publik,beroperasi,Canada,Ontario,East York,43.70501,-79.36053,,3.1,perkiraan,,26,1.0,192,61,75,D,https://aquarius.adammucoffa.com/site/telus-east-york
@@ -1605,11 +1605,11 @@ Vodafone İstanbul Data Center,Vodafone,telekomunikasi,beroperasi,Turkey,Istanbu
 江南农村商业银行数据中心,,perusahaan/publik,beroperasi,China,Jiangsu,Hutang,31.72363,119.5865,,2.7,perkiraan,,24,3.4,528,73,80,D,https://aquarius.adammucoffa.com/site/dc-hutang
 ARSAT Ingeniero Pablo Nogués,ARSAT,perusahaan/publik,beroperasi,Argentina,Buenos Aires,Ingeniero Pablo Nogués,-34.41037,-58.7198,,2.6,perkiraan,,23,3.9,345,44,0,C,https://aquarius.adammucoffa.com/site/arsat-ingeniero-pablo-nogues
 Big Data Exchange Singapore Data Center SIN1,BDx,kolokasi,beroperasi,Singapore,South East Community Development Council,Singapore,1.32394,103.89167,,2.6,perkiraan,,22,26.0,497,53,0,B,https://aquarius.adammucoffa.com/site/big-data-exchange-singapore-data-center-sin1
-Building 2,,perusahaan/publik,beroperasi,France,Bas-Rhin,Durmersheim,48.95519,8.18056,,2.6,perkiraan,,22,1.3,41,34,12,D,https://aquarius.adammucoffa.com/site/building-2
 CTC Kobe,CTC,perusahaan/publik,beroperasi,Japan,Hyōgo Prefecture,Sandachō,34.86425,135.2144,,2.6,perkiraan,,23,2.2,474,61,40,C,https://aquarius.adammucoffa.com/site/ctc-kobe
 CapitaLand Ascendas REIT High Wycombe,CapitaLand Ascendas REIT,perusahaan/publik,beroperasi,United Kingdom,Buckinghamshire,High Wycombe,51.6199,-0.77903,,2.6,perkiraan,,22,1.3,218,49,68,C,https://aquarius.adammucoffa.com/site/capitaland-ascendas-reit-high-wycombe
 Carfax,,perusahaan/publik,beroperasi,United States,Missouri,Columbia,38.92352,-92.28861,,2.6,perkiraan,,22,1.6,674,37,0,D,https://aquarius.adammucoffa.com/site/carfax
 Cirion Centro de Datos LIM2,,perusahaan/publik,beroperasi,Peru,Lima,Villa Poeta José Gálvez Barrenechea,-12.25807,-76.82584,,2.6,perkiraan,,23,5.7,235,82,100,D,https://aquarius.adammucoffa.com/site/cirion-centro-de-datos-lim2
+"Data center Building 2, Durmersheim",,perusahaan/publik,beroperasi,France,Bas-Rhin,Durmersheim,48.95519,8.18056,,2.6,perkiraan,,22,1.3,41,34,12,D,https://aquarius.adammucoffa.com/site/building-2
 Datové centrum Kokura,,perusahaan/publik,beroperasi,Czech Republic,Prague,Černý Most,50.11726,14.5929,2015,2.6,perkiraan,,22,1.0,401,41,38,D,https://aquarius.adammucoffa.com/site/datove-centrum-kokura
 DigiPlex Copenhagen,DigiPlex,perusahaan/publik,beroperasi,Denmark,Denmark,Copenhagen,55.66806,12.62217,2002,2.6,perkiraan,,22,1.0,112,43,22,C,https://aquarius.adammucoffa.com/site/digiplex-copenhagen
 Digital Realty Tysons,Digital Realty,kolokasi,beroperasi,United States,Virginia,Tysons,38.9137,-77.22583,,2.6,perkiraan,,20,1.7,357,36,3,C,https://aquarius.adammucoffa.com/site/digital-realty-tysons
@@ -1672,9 +1672,9 @@ Australian Data Centres Franklin,Australian Data Centres,perusahaan/publik,berop
 Centrum Technologii ICM UW,,perusahaan/publik,beroperasi,Poland,Masovian Voivodeship,Warszawa,52.32073,21.01668,,2.3,perkiraan,,19,0.8,591,37,0,D,https://aquarius.adammucoffa.com/site/centrum-technologii-icm-uw
 Csquare: LHR2 Docklands Data Center Campus,Centersquare,kolokasi,beroperasi,United Kingdom,Tower Hamlets,London,51.49478,-0.01917,,2.3,perkiraan,,18,1.2,218,49,68,C,https://aquarius.adammucoffa.com/site/csquare-lhr2-docklands-data-center-campus
 "DXC Technology, Mitcheldean",,perusahaan/publik,beroperasi,United Kingdom,Gloucestershire,Mitcheldean,51.87153,-2.4858,1997,2.3,perkiraan,,20,1.2,218,36,0,D,https://aquarius.adammucoffa.com/site/dxc-technology-mitcheldean
-Data Centre,,perusahaan/publik,beroperasi,New Zealand,Auckland,Otara,-36.94807,174.90229,,2.3,perkiraan,,20,2.7,96,39,0,D,https://aquarius.adammucoffa.com/site/data-centre
+"Data Centre, Otara",,perusahaan/publik,beroperasi,New Zealand,Auckland,Otara,-36.94807,174.90229,,2.3,perkiraan,,20,2.7,96,39,0,D,https://aquarius.adammucoffa.com/site/data-centre
+Datacenter,SOCIETE TECHNOLOGIE EXPLOITATION INFORMATIQUE,perusahaan/publik,beroperasi,France,Yvelines,Voisins-le-Bretonneux,48.76548,2.05709,,2.3,perkiraan,,20,1.3,41,40,28,C,https://aquarius.adammucoffa.com/site/datacenter-voisins-le-bretonneux
 Datacenter Completel,Completel,perusahaan/publik,beroperasi,France,Seine-Saint-Denis,Aubervilliers,48.91015,2.39523,,2.3,perkiraan,,20,1.4,41,41,28,C,https://aquarius.adammucoffa.com/site/datacenter-completel
-"Datacenter, Voisins-le-Bretonneux",SOCIETE TECHNOLOGIE EXPLOITATION INFORMATIQUE,perusahaan/publik,beroperasi,France,Yvelines,Voisins-le-Bretonneux,48.76548,2.05709,,2.3,perkiraan,,20,1.3,41,40,28,C,https://aquarius.adammucoffa.com/site/datacenter-voisins-le-bretonneux
 Equinix CA1,Equinix,kolokasi,beroperasi,Australia,Australian Capital Territory,Franklin,-35.20797,149.13472,,2.3,perkiraan,,18,1.7,518,34,48,B,https://aquarius.adammucoffa.com/site/equinix-ca1
 Equinix LS1,Equinix,kolokasi,beroperasi,Portugal,Lisbon,Prior Velho,38.78791,-9.12333,,2.3,perkiraan,,18,3.3,128,60,84,B,https://aquarius.adammucoffa.com/site/equinix-ls1
 Equinix PE2,Equinix,kolokasi,beroperasi,Australia,Western Australia,Claremont,-31.95594,115.79802,,2.3,perkiraan,,18,3.5,518,37,47,B,https://aquarius.adammucoffa.com/site/equinix-pe2
@@ -1817,7 +1817,6 @@ Cogent Dijon,Cogent,telekomunikasi,beroperasi,France,Côte-d’Or,Dijon,47.30883
 Colovore,Colovore,perusahaan/publik,beroperasi,United States,California,Santa Clara,37.37672,-121.95314,,1.6,perkiraan,,14,1.6,189,50,35,B,https://aquarius.adammucoffa.com/site/colovore
 DARZ - Darmstädter Rechenzentrum,,perusahaan/publik,beroperasi,Germany,Hesse,Darmstadt,49.87689,8.64268,,1.6,perkiraan,,14,0.8,334,29,0,D,https://aquarius.adammucoffa.com/site/darz-darmstadter-rechenzentrum
 DartPoints Spartanburg,DartPoints,kolokasi,beroperasi,United States,South Carolina,Spartanburg,34.99658,-82.03484,,1.6,perkiraan,,13,1.6,288,55,75,C,https://aquarius.adammucoffa.com/site/dartpoints-spartanburg
-"Data Center, Rockcreek",Oregon Health & Science University,perusahaan/publik,beroperasi,United States,Oregon,Rockcreek,45.52668,-122.8755,,1.6,perkiraan,,14,0.9,200,33,0,C,https://aquarius.adammucoffa.com/site/data-center-rockcreek
 Datacenter Claro,Claro Argentina,perusahaan/publik,beroperasi,Argentina,Buenos Aires,Colegiales,-34.57379,-58.44541,,1.6,perkiraan,,14,2.4,345,44,0,C,https://aquarius.adammucoffa.com/site/datacenter-claro
 Datahouse,,perusahaan/publik,beroperasi,Russia,Moscow,Presnenskiy,55.76973,37.5245,,1.6,perkiraan,,13,0.3,447,61,91,D,https://aquarius.adammucoffa.com/site/datahouse
 Datum Datacentres (MCR2),Datum Datacentres Limited,perusahaan/publik,beroperasi,United Kingdom,Manchester,Hale Barns,53.37864,-2.25852,,1.6,perkiraan,,14,0.8,218,38,37,B,https://aquarius.adammucoffa.com/site/datum-datacentres-mcr2
@@ -1836,6 +1835,7 @@ Genome Data Center,Washington University in St. Louis,perusahaan/publik,beropera
 "Lumen, Spokane",Lumen,telekomunikasi,beroperasi,United States,Washington,Spokane,47.65423,-117.42,,1.6,perkiraan,,13,0.5,135,30,42,C,https://aquarius.adammucoffa.com/site/lumen-spokane
 "NTT, Machida",NTT Global Data Centers,kolokasi,beroperasi,Japan,Tokyo,Machida,35.52936,139.42918,,1.6,perkiraan,,13,1.5,474,77,52,C,https://aquarius.adammucoffa.com/site/ntt-machida
 Old Main,Clarkson University,perusahaan/publik,beroperasi,United States,New York,Potsdam,44.66811,-74.98058,,1.6,perkiraan,,13,0.4,268,31,0,C,https://aquarius.adammucoffa.com/site/old-main
+"Oregon Health & Science University Data Center, Rockcreek",Oregon Health & Science University,perusahaan/publik,beroperasi,United States,Oregon,Rockcreek,45.52668,-122.8755,,1.6,perkiraan,,14,0.9,200,33,0,C,https://aquarius.adammucoffa.com/site/data-center-rockcreek
 Overheidsdatacenter Rijswijk,SSC-ICT,perusahaan/publik,beroperasi,Netherlands,South Holland,Rijswijk,52.03828,4.33539,,1.6,perkiraan,,14,0.8,254,34,12,C,https://aquarius.adammucoffa.com/site/overheidsdatacenter-rijswijk
 Prévessin Data Centre,CERN,perusahaan/publik,beroperasi,France,Ain,Meyrin,46.25541,6.05642,,1.6,perkiraan,,14,0.7,41,29,11,C,https://aquarius.adammucoffa.com/site/prevessin-data-centre
 Rechenzentrum Albis,Organisation und Informatik der Stadt Zürich,perusahaan/publik,beroperasi,Switzerland,Zürich,Zürich (Kreis 9) / Albisrieden,47.37753,8.49488,,1.6,perkiraan,,14,0.7,39,25,0,C,https://aquarius.adammucoffa.com/site/rechenzentrum-albis
@@ -1877,7 +1877,7 @@ Verizon Warrington,Verizion,perusahaan/publik,beroperasi,United Kingdom,Warringt
 Visa London,,perusahaan/publik,beroperasi,United Kingdom,Westminster,London,51.51898,-0.18034,,1.5,perkiraan,,13,0.8,218,49,68,D,https://aquarius.adammucoffa.com/site/visa-london
 Wallonie Data Center (WDC),,perusahaan/publik,beroperasi,Belgium,Liège,Villers-le-Bouillet,50.58062,5.26174,,1.5,perkiraan,,13,0.7,151,53,75,D,https://aquarius.adammucoffa.com/site/wallonie-data-center-wdc
 Zone 41,,perusahaan/publik,beroperasi,Azerbaijan,Baku,Baku,40.37709,49.88671,,1.5,perkiraan,,13,1.3,631,77,100,D,https://aquarius.adammucoffa.com/site/zone-41
-B4,Air France,perusahaan/publik,beroperasi,France,Alpes-Maritimes,Sophia Antipolis,43.627,7.03254,,1.4,perkiraan,,12,1.4,41,49,66,C,https://aquarius.adammucoffa.com/site/b4
+"Air France B4, Sophia Antipolis",Air France,perusahaan/publik,beroperasi,France,Alpes-Maritimes,Sophia Antipolis,43.627,7.03254,,1.4,perkiraan,,12,1.4,41,49,66,C,https://aquarius.adammucoffa.com/site/b4
 BT Application Hosting,BT,telekomunikasi,beroperasi,Ireland,South Dublin,Citywest,53.29204,-6.4155,,1.4,perkiraan,,12,0.6,261,35,21,C,https://aquarius.adammucoffa.com/site/bt-application-hosting
 BT Blue,BT,telekomunikasi,beroperasi,France,Ille-et-Vilaine,Châteaubourg,48.10067,-1.40395,,1.4,perkiraan,,12,0.9,41,46,42,C,https://aquarius.adammucoffa.com/site/bt-blue
 Blockfusion Niagra Falls,,perusahaan/publik,beroperasi,United States,New York,Niagara Falls,43.08281,-79.00336,,1.4,perkiraan,,12,0.5,268,30,0,D,https://aquarius.adammucoffa.com/site/blockfusion-niagra-falls
@@ -1919,6 +1919,7 @@ CTI Biopharma,,perusahaan/publik,beroperasi,United States,Washington,Seattle,47.
 Central telefônica de Itapetininga,Vivo,perusahaan/publik,beroperasi,Brazil,São Paulo,Itapetininga,-23.5785,-48.03013,,1.3,perkiraan,,12,3.1,109,35,0,C,https://aquarius.adammucoffa.com/site/central-telefonica-de-itapetininga
 DC North,Ilkari,perusahaan/publik,beroperasi,Croatia,Varaždin,Varaždin,46.28196,16.3603,,1.3,perkiraan,,11,0.7,159,31,0,B,https://aquarius.adammucoffa.com/site/dc-north
 Data Center KIO Murcia,KIO,kolokasi,beroperasi,Spain,Murcia,Murcia,38.02464,-1.17084,,1.3,perkiraan,,10,1.7,154,75,100,C,https://aquarius.adammucoffa.com/site/data-center-kio-murcia
+"Data center S10, Gent",,perusahaan/publik,beroperasi,Belgium,East Flanders,Gent,51.02373,3.71226,,1.3,perkiraan,,11,0.7,151,69,100,D,https://aquarius.adammucoffa.com/site/s10
 Datacenter des Douanes,Direction des douanes,perusahaan/publik,beroperasi,France,Val-d'Oise,Cergy-Pontoise,49.05416,2.06681,,1.3,perkiraan,,11,0.7,41,48,59,C,https://aquarius.adammucoffa.com/site/datacenter-des-douanes
 EWE NETZ GmbH,EWE Netz GmbH,perusahaan/publik,beroperasi,Germany,Lower Saxony,Oldenburg,53.11192,8.20977,,1.3,perkiraan,,11,0.6,334,42,57,C,https://aquarius.adammucoffa.com/site/ewe-netz-gmbh
 Emtel Data Center Arsenal,Emtel,perusahaan/publik,beroperasi,Mauritius,Pamplemousses,Pamplemousses,-20.10365,57.54327,,1.3,perkiraan,,12,6.4,630,60,,C,https://aquarius.adammucoffa.com/site/emtel-data-center-arsenal
@@ -1934,7 +1935,6 @@ NTT武蔵村山電話交換局 2,NTT Global Data Centers,kolokasi,beroperasi,Jap
 Plus Ultra Groningen,,perusahaan/publik,beroperasi,Netherlands,Groningen,Groningen,53.2452,6.52919,2023,1.3,perkiraan,,11,0.6,254,36,25,D,https://aquarius.adammucoffa.com/site/plus-ultra-groningen
 Qu Data Centres Calgary,Qu Data Centres,perusahaan/publik,beroperasi,Canada,Alberta,Calgary,51.04387,-114.09216,,1.3,perkiraan,,11,0.2,192,47,69,C,https://aquarius.adammucoffa.com/site/qu-data-centres-calgary
 Racks Central Singapore,Racks Central,perusahaan/publik,beroperasi,Singapore,South East Community Development Council,Singapore,1.33695,103.89329,,1.3,perkiraan,,12,13.0,497,53,0,C,https://aquarius.adammucoffa.com/site/racks-central-singapore
-S10,,perusahaan/publik,beroperasi,Belgium,East Flanders,Gent,51.02373,3.71226,,1.3,perkiraan,,11,0.7,151,69,100,D,https://aquarius.adammucoffa.com/site/s10
 SFR Saint-Herblain,SFR,telekomunikasi,beroperasi,France,Loire-Atlantique,Saint-Herblain,47.22429,-1.63491,,1.3,perkiraan,,11,0.9,41,39,0,C,https://aquarius.adammucoffa.com/site/sfr-saint-herblain
 "SFR, Val-de-Reuil",SFR,telekomunikasi,beroperasi,France,Eure,Val-de-Reuil,49.25317,1.17753,,1.3,perkiraan,,11,0.7,41,38,1,C,https://aquarius.adammucoffa.com/site/sfr-val-de-reuil
 StrongMind,,perusahaan/publik,beroperasi,United States,Arizona,Chandler,33.34261,-111.84096,,1.3,perkiraan,,11,1.6,311,66,100,D,https://aquarius.adammucoffa.com/site/strongmind
@@ -1942,9 +1942,9 @@ StrongMind,,perusahaan/publik,beroperasi,United States,Arizona,Chandler,33.34261
 "Unnamed facility, Ma‘mūlān",,perusahaan/publik,beroperasi,Iran,Lorestan,Ma‘mūlān,33.43828,48.0089,,1.3,perkiraan,,11,0.9,656,78,97,D,https://aquarius.adammucoffa.com/site/unnamed-facility-mamulan
 Vidéotron Rosemont–La Petite-Patrie,Vidéotron,perusahaan/publik,beroperasi,Canada,Quebec,Rosemont–La Petite-Patrie,45.52862,-73.61065,,1.3,perkiraan,,11,0.3,192,31,0,C,https://aquarius.adammucoffa.com/site/videotron-rosemontla-petite-patrie
 Xneelo Samrand Campus,Xneelo,perusahaan/publik,beroperasi,South Africa,Gauteng,Midrand,-25.92729,28.14193,,1.3,perkiraan,,11,1.4,699,70,100,C,https://aquarius.adammucoffa.com/site/xneelo-samrand-campus
-CGI,,perusahaan/publik,beroperasi,Canada,Ontario,Mississauga,43.60132,-79.74629,,1.2,perkiraan,,10,0.4,192,61,75,D,https://aquarius.adammucoffa.com/site/cgi
 CGI Datacenter,CGI,perusahaan/publik,beroperasi,United Kingdom,Bridgend,Bridgend,51.49183,-3.58071,,1.2,perkiraan,,10,0.7,218,37,2,C,https://aquarius.adammucoffa.com/site/cgi-datacenter
 DC Chodov,O2 Czech Republic a.s.,perusahaan/publik,beroperasi,Czech Republic,Prague,Chodov,50.02522,14.50345,2007,1.2,perkiraan,,10,0.5,401,32,0,C,https://aquarius.adammucoffa.com/site/dc-chodov
+"Data center CGI, Mississauga",,perusahaan/publik,beroperasi,Canada,Ontario,Mississauga,43.60132,-79.74629,,1.2,perkiraan,,10,0.4,192,61,75,D,https://aquarius.adammucoffa.com/site/cgi
 "Datacenter IBM, Bussy-Saint-Georges",IBM,cloud,beroperasi,France,Seine-et-Marne,Bussy-Saint-Georges,48.83258,2.69293,,1.2,perkiraan,,7.7,0.7,41,47,52,C,https://aquarius.adammucoffa.com/site/datacenter-ibm-bussy-saint-georges
 Datacenter Mutualisé Lorrain,CNRS,perusahaan/publik,beroperasi,France,Meurthe-et-Moselle,Vandœuvre-lès-Nancy,48.65597,6.15056,,1.2,perkiraan,,10,0.5,41,43,56,C,https://aquarius.adammucoffa.com/site/datacenter-mutualise-lorrain
 Digital Realty ORD11,Digital Realty,kolokasi,beroperasi,United States,Illinois,Chicago,41.8743,-87.62994,,1.2,perkiraan,,9.1,0.5,247,53,69,C,https://aquarius.adammucoffa.com/site/digital-realty-ord11
@@ -2063,11 +2063,11 @@ GRASS-MERKUR GmbH & Co. KG Hannover,GRASS-MERKUR GmbH & Co. KG,perusahaan/publik
 Castle IT,,perusahaan/publik,beroperasi,France,Indre-et-Loire,Saint-Avertin,47.34922,0.76929,,0.91,perkiraan,,7.8,0.6,41,38,9,D,https://aquarius.adammucoffa.com/site/castle-it
 Free Pro - Datacenter Rock (LYO03),Free Pro (Ex. Jaguar Network - DCforDATA),perusahaan/publik,beroperasi,France,Rhône,Bron,45.73858,4.88987,,0.91,perkiraan,,7.8,0.6,41,29,0,C,https://aquarius.adammucoffa.com/site/free-pro-datacenter-rock-lyo03
 Data Beheer Groep Goes,Data Beheer Groep,perusahaan/publik,beroperasi,Netherlands,Zeeland,Goes,51.50215,3.9071,,0.9,perkiraan,,7.7,0.5,254,36,12,C,https://aquarius.adammucoffa.com/site/data-beheer-groep-goes
+"Data center Sky, London",,perusahaan/publik,beroperasi,United Kingdom,Hackney,London,51.51738,-0.07104,,0.9,perkiraan,,7.7,0.5,218,49,68,D,https://aquarius.adammucoffa.com/site/sky
 Datové centrum Nagoja,Seznam.cz,perusahaan/publik,beroperasi,Czech Republic,Central Bohemian,Benátky nad Jizerou,50.26819,14.85388,2023,0.9,perkiraan,,7.6,0.4,401,41,38,C,https://aquarius.adammucoffa.com/site/datove-centrum-nagoja
 DigiCo ADL2,DigiCo,perusahaan/publik,beroperasi,Australia,South Australia,Adelaide,-34.96848,138.60834,,0.9,perkiraan,,7.9,0.9,518,62,93,C,https://aquarius.adammucoffa.com/site/digico-adl2
 LEITWERK Rechenzentrum Appenweier,Leitwerk Rechenzentren Appenweier/Lahr GmbH,perusahaan/publik,beroperasi,Germany,Baden-Württemberg,Appenweier,48.54997,7.97345,,0.9,perkiraan,,7.7,0.5,334,34,12,C,https://aquarius.adammucoffa.com/site/leitwerk-rechenzentrum-appenweier
 RZ5 Dortmund-Huckarde,DOKOM Gesellschaft für Telekommunikation mbH,perusahaan/publik,beroperasi,Germany,North Rhine-Westphalia,Dortmund,51.53503,7.41828,,0.9,perkiraan,,7.7,0.4,334,36,12,C,https://aquarius.adammucoffa.com/site/rz5-dortmund-huckarde
-Sky,,perusahaan/publik,beroperasi,United Kingdom,Hackney,London,51.51738,-0.07104,,0.9,perkiraan,,7.7,0.5,218,49,68,D,https://aquarius.adammucoffa.com/site/sky
 Trung tâm dữ liệu FPT Fornix,FPT,perusahaan/publik,beroperasi,Vietnam,Hanoi,Yên Hòa,21.02715,105.78937,,0.9,perkiraan,,8.3,4.9,459,69,29,C,https://aquarius.adammucoffa.com/site/trung-tam-du-lieu-fpt-fornix
 VocaLink,,perusahaan/publik,beroperasi,United Kingdom,North Yorkshire,Harrogate,53.97581,-1.569,,0.9,perkiraan,,7.7,0.4,218,37,20,D,https://aquarius.adammucoffa.com/site/vocalink
 Conova Communications,,perusahaan/publik,beroperasi,Austria,Salzburg,Hallein,47.70622,13.0828,,0.89,perkiraan,,7.5,0.3,117,23,0,D,https://aquarius.adammucoffa.com/site/conova-communications
@@ -2091,8 +2091,8 @@ Lumen Minneapolis 3,Lumen,telekomunikasi,beroperasi,United States,Minnesota,Minn
 Selectel Berzarina,Selectel,perusahaan/publik,beroperasi,Russia,Moscow,Khoroshëvo-Mnevniki,55.79107,37.46702,,0.87,perkiraan,,7.2,0.2,447,61,91,C,https://aquarius.adammucoffa.com/site/selectel-berzarina
 Unicom Data Center of Qiqihar,,perusahaan/publik,beroperasi,China,Heilongjiang,Qiqihar,47.34024,123.94847,,0.87,perkiraan,,7.1,0.1,528,39,21,D,https://aquarius.adammucoffa.com/site/unicom-data-center-of-qiqihar
 "Unnamed facility, Yonkers",,perusahaan/publik,beroperasi,United States,New York,Yonkers,40.95127,-73.8979,,0.87,perkiraan,,7.5,0.5,268,34,0,D,https://aquarius.adammucoffa.com/site/unnamed-facility-yonkers
+"Data center Oi, Paranaguá",,perusahaan/publik,beroperasi,Brazil,Paraná,Paranaguá,-25.54938,-48.54699,,0.86,perkiraan,,7.8,2.7,109,51,0,D,https://aquarius.adammucoffa.com/site/oi
 Datacenter France Travail,France Travail,perusahaan/publik,beroperasi,France,Hérault,Castelnau-le-Lez,43.62627,3.90928,,0.86,perkiraan,,7.5,0.8,41,39,0,C,https://aquarius.adammucoffa.com/site/datacenter-france-travail
-Oi,,perusahaan/publik,beroperasi,Brazil,Paraná,Paranaguá,-25.54938,-48.54699,,0.86,perkiraan,,7.8,2.7,109,51,0,D,https://aquarius.adammucoffa.com/site/oi
 PenDC Data Center Solutions,PenDC Data Center Solutions,perusahaan/publik,beroperasi,Turkey,Bursa,Demirtaş,40.30897,29.06397,,0.86,perkiraan,,7.5,0.7,476,56,64,C,https://aquarius.adammucoffa.com/site/pendc-data-center-solutions
 Planet IC,,perusahaan/publik,beroperasi,Germany,Mecklenburg-Western Pomerania,Schwerin,53.59834,11.41846,,0.86,perkiraan,,7.3,0.3,334,34,5,D,https://aquarius.adammucoffa.com/site/planet-ic
 Southern Cross Cable Network Landing Station,Southern Cross Cable Network,perusahaan/publik,beroperasi,Australia,New South Wales,Narraweena,-33.76366,151.27373,,0.86,perkiraan,,7.6,1.3,518,59,73,C,https://aquarius.adammucoffa.com/site/southern-cross-cable-network-landing-station
@@ -2108,8 +2108,8 @@ Stellanor London East,Stellanor Data Centers,perusahaan/publik,beroperasi,United
 Strata Networks,,perusahaan/publik,beroperasi,United States,Utah,Vernal,40.4566,-109.52902,,0.84,perkiraan,,7.0,0.2,620,20,5,D,https://aquarius.adammucoffa.com/site/strata-networks
 "Unnamed facility, Diboll",,perusahaan/publik,beroperasi,United States,Texas,Diboll,31.19418,-94.79677,,0.84,perkiraan,,7.5,1.6,379,55,30,D,https://aquarius.adammucoffa.com/site/unnamed-facility-diboll
 "Unnamed facility, New Taipei City",,perusahaan/publik,beroperasi,Taiwan,New Taipei,New Taipei City,25.02855,121.42025,,0.84,perkiraan,,7.7,3.0,634,77,27,D,https://aquarius.adammucoffa.com/site/unnamed-facility-new-taipei-city
+"Data center R89, Didcot",,perusahaan/publik,beroperasi,United Kingdom,Oxfordshire,Didcot,51.57404,-1.3153,,0.83,perkiraan,,7.1,0.4,218,48,68,D,https://aquarius.adammucoffa.com/site/r89
 IMS Networks,,perusahaan/publik,beroperasi,France,Tarn,Castres,43.56203,2.26896,,0.83,perkiraan,,7.2,0.6,41,46,61,D,https://aquarius.adammucoffa.com/site/ims-networks
-R89,,perusahaan/publik,beroperasi,United Kingdom,Oxfordshire,Didcot,51.57404,-1.3153,,0.83,perkiraan,,7.1,0.4,218,48,68,D,https://aquarius.adammucoffa.com/site/r89
 SFR Montpellier,SFR,telekomunikasi,beroperasi,France,Hérault,Montpellier,43.58315,3.87071,,0.83,perkiraan,,7.3,0.8,41,39,0,C,https://aquarius.adammucoffa.com/site/sfr-montpellier
 "SaskTel, Swift Current",,perusahaan/publik,beroperasi,Canada,Saskatchewan,Swift Current,50.28767,-107.82584,,0.83,perkiraan,,6.8,0.1,192,34,49,D,https://aquarius.adammucoffa.com/site/sasktel-swift-current
 "Unnamed facility, Aylesbury",,perusahaan/publik,beroperasi,United Kingdom,Buckinghamshire,Aylesbury,51.88797,-0.81846,,0.83,perkiraan,,7.1,0.4,218,48,68,D,https://aquarius.adammucoffa.com/site/unnamed-facility-aylesbury
@@ -2146,7 +2146,7 @@ DigiCo TSV1,DigiCo,perusahaan/publik,beroperasi,Australia,Queensland,Townsville,
 Etix Everywhere Olonne-sur-Mer,Etix Everywhere,kolokasi,beroperasi,France,Vendée,Olonne-sur-Mer,46.51548,-1.74783,,0.76,perkiraan,,5.9,0.6,41,69,89,C,https://aquarius.adammucoffa.com/site/etix-everywhere-olonne-sur-mer
 "CenturyLink, Sunrise Manor",Lumen,telekomunikasi,beroperasi,United States,Nevada,Sunrise Manor,36.183,-115.06267,,0.75,perkiraan,,6.5,0.6,326,32,13,C,https://aquarius.adammucoffa.com/site/centurylink-sunrise-manor
 Cloud Storage Corp,,perusahaan/publik,beroperasi,United States,Kansas,Hays,38.87213,-99.30019,,0.75,perkiraan,,6.4,0.4,332,70,100,D,https://aquarius.adammucoffa.com/site/cloud-storage-corp
-"Data Center, Modena",Lepida,perusahaan/publik,beroperasi,Italy,Modena,Modena,44.65785,10.9332,,0.75,perkiraan,,6.5,0.6,285,46,0,C,https://aquarius.adammucoffa.com/site/data-center-modena
+"Lepida Data Center, Modena",Lepida,perusahaan/publik,beroperasi,Italy,Modena,Modena,44.65785,10.9332,,0.75,perkiraan,,6.5,0.6,285,46,0,C,https://aquarius.adammucoffa.com/site/data-center-modena
 TransACT Canberra,TransACT,perusahaan/publik,beroperasi,Australia,Australian Capital Territory,Canberra,-35.25167,149.13439,,0.75,perkiraan,,6.5,0.6,518,34,48,C,https://aquarius.adammucoffa.com/site/transact-canberra
 Xo Communications Colocation Data Center,,perusahaan/publik,beroperasi,United States,California,Santa Ana,33.70359,-117.85014,,0.75,perkiraan,,6.6,1.0,189,73,100,D,https://aquarius.adammucoffa.com/site/xo-communications-colocation-data-center
 Boreus Rechenzentrum GmbH,,perusahaan/publik,beroperasi,Germany,Mecklenburg-Western Pomerania,Stralsund,54.33689,13.06906,,0.74,perkiraan,,6.3,0.3,334,44,40,D,https://aquarius.adammucoffa.com/site/boreus-rechenzentrum-gmbh
@@ -2212,8 +2212,8 @@ Data Center Aruba IT2,Aruba s.p.a.,perusahaan/publik,beroperasi,Italy,Arezzo,Are
 Green Data Center Università di Pisa - Edificio Server,Università di Pisa,perusahaan/publik,beroperasi,Italy,Pisa,Pisa,43.65791,10.35335,,0.62,perkiraan,,5.4,0.6,285,65,82,C,https://aquarius.adammucoffa.com/site/green-data-center-universita-di-pisa-edificio-server
 TelemaxX IPC3,TelemaxX Telekommunikation GmbH,perusahaan/publik,beroperasi,Germany,Baden-Württemberg,Karlsruhe,49.0201,8.47827,2009,0.62,perkiraan,,5.3,0.3,334,34,12,C,https://aquarius.adammucoffa.com/site/telemaxx-ipc3
 Telenet servergebouw,Telenet Group NV,perusahaan/publik,beroperasi,Belgium,Antwerp,Mechelen,51.03605,4.48541,,0.62,perkiraan,,5.3,0.3,151,70,100,C,https://aquarius.adammucoffa.com/site/telenet-servergebouw
+"Data center MDC, El Paso",,perusahaan/publik,beroperasi,United States,Texas,El Paso,31.75001,-106.30993,,0.61,perkiraan,,5.3,0.4,379,69,93,D,https://aquarius.adammucoffa.com/site/mdc
 Hôtel des Telecoms,,perusahaan/publik,beroperasi,France,Haute-Garonne,Saint-Orens-de-Gameville,43.54267,1.50973,,0.61,perkiraan,,5.3,0.5,41,48,63,D,https://aquarius.adammucoffa.com/site/hotel-des-telecoms
-MDC,,perusahaan/publik,beroperasi,United States,Texas,El Paso,31.75001,-106.30993,,0.61,perkiraan,,5.3,0.4,379,69,93,D,https://aquarius.adammucoffa.com/site/mdc
 PDV Systeme GmbH Goslar,PDV Systeme GmbH,perusahaan/publik,beroperasi,Germany,Lower Saxony,Goslar,51.92986,10.43175,,0.61,perkiraan,,5.1,0.2,334,42,57,C,https://aquarius.adammucoffa.com/site/pdv-systeme-gmbh-goslar
 داتاسەنتەری کامێراکانی ڕاپەڕین,,perusahaan/publik,beroperasi,Iraq,Sulaymaniyah,Rānyah,36.26305,44.85254,,0.61,perkiraan,,5.3,0.5,682,52,54,D,https://aquarius.adammucoffa.com/site/dc-ranyah
 "宝坻联通, Dakoutun 2",,perusahaan/publik,beroperasi,China,Tianjin,Dakoutun,39.65881,117.26844,,0.61,perkiraan,,5.2,0.3,528,84,100,D,https://aquarius.adammucoffa.com/site/dakoutun-2
@@ -2324,7 +2324,7 @@ Bouygues Telecom La Chapelle-sur-Erdre,Bouygues Telecom,telekomunikasi,beroperas
 "Unnamed facility, Turku",,perusahaan/publik,beroperasi,Finland,Finland Proper,Turku,60.43655,22.2574,,0.41,perkiraan,,3.4,0.1,59,42,24,D,https://aquarius.adammucoffa.com/site/unnamed-facility-turku
 Bouygues Telecom Petit-Couronne,Bouygues Telecom,telekomunikasi,beroperasi,France,Seine-Maritime,Petit-Couronne,49.38182,1.03515,,0.4,perkiraan,,3.4,0.2,41,38,0,C,https://aquarius.adammucoffa.com/site/bouygues-telecom-petit-couronne
 Bouygues Telecom Waziers,Bouygues Telecom,telekomunikasi,beroperasi,France,Nord,Waziers,50.39612,3.1013,,0.4,perkiraan,,3.4,0.2,41,69,100,C,https://aquarius.adammucoffa.com/site/bouygues-telecom-waziers
-O,,perusahaan/publik,beroperasi,Belgium,Brussels Capital,Etterbeek,50.8148,4.38349,,0.4,perkiraan,,3.4,0.2,151,69,100,D,https://aquarius.adammucoffa.com/site/o
+"Data center O, Etterbeek",,perusahaan/publik,beroperasi,Belgium,Brussels Capital,Etterbeek,50.8148,4.38349,,0.4,perkiraan,,3.4,0.2,151,69,100,D,https://aquarius.adammucoffa.com/site/o
 SLRC KMC,Khyber Medical College,perusahaan/publik,beroperasi,Pakistan,Khyber Pakhtunkhwa,Peshawar,33.99922,71.48506,,0.4,perkiraan,,3.6,0.9,309,71,56,C,https://aquarius.adammucoffa.com/site/slrc-kmc
 "Unnamed facility, Paderborn",,perusahaan/publik,beroperasi,Germany,North Rhine-Westphalia,Paderborn,51.68098,8.73653,,0.4,perkiraan,,3.4,0.2,334,34,12,D,https://aquarius.adammucoffa.com/site/unnamed-facility-paderborn
 "iNTERWERK Rechenzentrum, Offenbach",,perusahaan/publik,beroperasi,Germany,Hesse,Offenbach,50.12251,8.74516,,0.4,perkiraan,,3.4,0.2,334,50,69,D,https://aquarius.adammucoffa.com/site/interwerk-rechenzentrum-offenbach
@@ -2382,7 +2382,7 @@ Hegau Cloud,,perusahaan/publik,beroperasi,Germany,Baden-Württemberg,Singen (Hoh
 Central de Transmisiones,,perusahaan/publik,beroperasi,Chile,Santiago,Providencia,-33.42462,-70.63259,,0.3,perkiraan,,2.6,0.2,291,76,100,D,https://aquarius.adammucoffa.com/site/central-de-transmisiones
 Centro de datos MTP Tijuana,MTP,perusahaan/publik,beroperasi,Mexico,Baja California,Tijuana,32.49333,-117.03791,,0.3,perkiraan,,2.6,0.4,481,77,100,C,https://aquarius.adammucoffa.com/site/centro-de-datos-mtp-tijuana
 Cogent Rouen,Cogent,telekomunikasi,beroperasi,France,Seine-Maritime,Rouen,49.42907,1.07597,,0.3,perkiraan,,2.6,0.2,41,38,0,C,https://aquarius.adammucoffa.com/site/cogent-rouen
-DMO,DMO GmbH,perusahaan/publik,beroperasi,Germany,North Rhine-Westphalia,Greven,52.13147,7.70007,,0.3,perkiraan,,2.6,0.1,334,45,58,B,https://aquarius.adammucoffa.com/site/dmo
+"DMO, Greven",DMO GmbH,perusahaan/publik,beroperasi,Germany,North Rhine-Westphalia,Greven,52.13147,7.70007,,0.3,perkiraan,,2.6,0.1,334,45,58,B,https://aquarius.adammucoffa.com/site/dmo
 General Logistics Systems Germany GmbH & Co. OHG,GLS IT Services GmbH,perusahaan/publik,beroperasi,Germany,Hesse,Neuenstein,50.90858,9.58549,,0.3,perkiraan,,2.5,0.1,334,42,57,C,https://aquarius.adammucoffa.com/site/general-logistics-systems-germany-gmbh-co-ohg
 MVM NET Adatközpont Kft. Göd,MVM NET Adatközpont Kft.,perusahaan/publik,beroperasi,Hungary,Pest,Göd,47.69,19.16256,,0.3,perkiraan,,2.6,0.1,162,38,0,C,https://aquarius.adammucoffa.com/site/mvm-net-adatkozpont-kft-god
 Quiri,Cogent,telekomunikasi,beroperasi,France,Bas-Rhin,Strasbourg,48.60047,7.74422,,0.3,perkiraan,,2.6,0.2,41,34,12,C,https://aquarius.adammucoffa.com/site/quiri
@@ -2399,7 +2399,6 @@ Micron21 Data Centre,,perusahaan/publik,beroperasi,Australia,Victoria,Kilsyth,-3
 Κέντρο Δεδομένων Λούρος,GRNET / ΕΔΥΤΕ,perusahaan/publik,beroperasi,Greece,Epirus,Árta,39.25046,20.86537,,0.29,perkiraan,,2.5,0.3,325,75,91,C,https://aquarius.adammucoffa.com/site/dc-arta
 Aliénor.net,Alienor.net,perusahaan/publik,beroperasi,France,Gironde,Le Bouscat,44.87399,-0.59791,,0.28,perkiraan,,2.4,0.2,41,34,0,C,https://aquarius.adammucoffa.com/site/alienor-net
 "Unnamed facility, Maseru",,perusahaan/publik,beroperasi,Lesotho,Maseru,Maseru,-29.3064,27.47665,,0.28,perkiraan,,2.4,0.2,54,70,100,D,https://aquarius.adammucoffa.com/site/unnamed-facility-maseru
-,STACK Infrastructure,kolokasi,beroperasi,United States,Ohio,New Albany,40.10627,-82.80076,,,,,,,536,42,57,B,https://aquarius.adammucoffa.com/site/dc-new-albany
 (仮称)HND12新築工事,Digital Realty,kolokasi,direncanakan,Japan,Tokyo,Toyosu,35.65183,139.79642,,,,,,,474,78,52,B,https://aquarius.adammucoffa.com/site/hnd12
 (仮称)有明TK2データセンター,,perusahaan/publik,direncanakan,Japan,Tokyo,Toyosu,35.6326,139.79044,,,,,,,474,78,52,B,https://aquarius.adammucoffa.com/site/tk2
 (仮称)江東区千石三丁目計画,,perusahaan/publik,direncanakan,Japan,Tokyo,Tōyō,35.67718,139.81818,,,,,,,474,78,52,B,https://aquarius.adammucoffa.com/site/dc-toyo
@@ -2737,6 +2736,7 @@ Data Holdings Data Center,Potawatomi Business Development Corporation,perusahaan
 Data Tank Nordic Utajärvi,"Data Tank Nordic Oy (AmpTank group, AMP Tank AG / Data Tank AG)",perusahaan/publik,dibangun,Finland,Northern Ostrobothnia,Muhos,64.73443,26.46531,,,,,,,59,37,0,B,https://aquarius.adammucoffa.com/site/data-tank-nordic-utajarvi
 Data World Matatirtha Core Data Center,,perusahaan/publik,dibangun,Nepal,Bagmati Zone,Ki̇̄rtipur,27.67864,85.23654,,,,,,,24,76,50,B,https://aquarius.adammucoffa.com/site/data-world-matatirtha-core-data-center
 Data center Roma Capitale,Roma Capitale,perusahaan/publik,beroperasi,Italy,Rome,Roma,41.83269,12.46964,,,,,,,285,63,87,D,https://aquarius.adammucoffa.com/site/data-center-roma-capitale
+"Data center Set, Dueville",,perusahaan/publik,beroperasi,Italy,Vicenza,Dueville,45.64236,11.57494,,,,,,,285,56,54,D,https://aquarius.adammucoffa.com/site/set
 "Data centre ""Veronikas""","SIA ""AT57N""",perusahaan/publik,direncanakan,Latvia,Ventspils,Ventspils,57.39204,21.66167,,,,,,,135,41,29,B,https://aquarius.adammucoffa.com/site/data-centre-veronikas
 Data4 ATH01 - HERMES DC01,DATA4,kolokasi,beroperasi,Greece,Attica,Paianía,37.94419,23.87281,,,,,,,325,73,91,B,https://aquarius.adammucoffa.com/site/data4-ath01-hermes-dc01
 Data4 Cambrai E-Valley campus,DATA4,kolokasi,direncanakan,France,Nord,Cambrai,50.22,3.1765,,,,,,,41,69,100,B,https://aquarius.adammucoffa.com/site/data4-cambrai-e-valley-campus
@@ -2789,6 +2789,7 @@ DayOne Kabil,DayOne,kolokasi,dibangun,Indonesia,Riau Islands,Batam,1.112,104.133
 DayOne Kiveriö Unnamed Data Center Construction Project,DayOne,kolokasi,dibangun,Finland,Päijänne Tavastia,Lahti,60.99076,25.70387,,,,,,,59,40,4,B,https://aquarius.adammucoffa.com/site/dayone-kiverio-unnamed-data-center-construction-project
 DayOne Kouvola Koria Data Center,DayOne,kolokasi,dibangun,Finland,Kymenlaakso,Kouvola,60.84449,26.63056,,,,,,,59,40,4,B,https://aquarius.adammucoffa.com/site/dayone-kouvola-koria-data-center
 Delta Forge 1,,perusahaan/publik,dibangun,United States,Louisiana,Alexandria,31.38257,-92.68621,,,,,,,460,51,0,B,https://aquarius.adammucoffa.com/site/delta-forge-1
+"Deutsche Telekom NIC, Darmstadt",Deutsche Telekom,telekomunikasi,beroperasi,Germany,Hesse,Darmstadt,49.88329,8.63114,,,,,,,334,29,0,D,https://aquarius.adammucoffa.com/site/nic
 Devon Data Campus,,perusahaan/publik,direncanakan,United Kingdom,Devon,Great Torrington,50.97074,-4.13621,,,,,,,218,38,8,D,https://aquarius.adammucoffa.com/site/devon-data-campus
 Dhiraagu Data Centre,Dhiraagu,perusahaan/publik,beroperasi,Maldives,Noonu Atoll,Manadhoo,5.66341,73.27251,,,,,,,590,60,,D,https://aquarius.adammucoffa.com/site/dhiraagu-data-centre
 Digi Power X Columbiana Purpose-Built Flagship Vertical Build,,perusahaan/publik,dibangun,United States,Alabama,Calera,33.18279,-86.61848,,,,,,,399,49,31,B,https://aquarius.adammucoffa.com/site/digi-power-x-columbiana-purpose-built-flagship-vertical-build
@@ -2882,6 +2883,7 @@ Equinix ML2,Equinix,kolokasi,beroperasi,Italy,Milan,Milan,45.44852,9.14688,,,,,,
 Equinix MN1 and MN2,Equinix,kolokasi,beroperasi,Philippines,Cavite,Carmona,14.312,121.05108,,,,,,,569,81,45,B,https://aquarius.adammucoffa.com/site/equinix-mn1-and-mn2
 Equinix MN3,Equinix,kolokasi,beroperasi,Philippines,Metro Manila,Pasay,14.56186,121.00483,,,,,,,569,81,45,B,https://aquarius.adammucoffa.com/site/equinix-mn3
 "Equinix MT1 Montreal - existing IBX data-centre operations (6205 rue Vanden-Abeele, Saint-Laurent)",Equinix,kolokasi,beroperasi,Canada,Quebec,Dorval,45.48899,-73.74523,,,,,,,192,31,0,B,https://aquarius.adammucoffa.com/site/equinix-mt1-montreal-existing-ibx-data-centre-operations-6205-rue-vand
+"Equinix MT2, Vaudreuil-Dorion",Equinix,kolokasi,beroperasi,Canada,Quebec,Vaudreuil-Dorion,45.41262,-74.05051,,,,,,,192,31,0,B,https://aquarius.adammucoffa.com/site/mt2
 Equinix MU4,Equinix,kolokasi,beroperasi,Germany,Bavaria,Feldkirchen,48.14702,11.68246,,,,,,,334,31,13,B,https://aquarius.adammucoffa.com/site/equinix-mu4
 Equinix Manchester,Equinix,kolokasi,beroperasi,United Kingdom,Manchester,Manchester,53.46285,-2.23701,,,,,,,218,38,37,B,https://aquarius.adammucoffa.com/site/equinix-manchester
 Equinix NY13,Equinix,kolokasi,beroperasi,United States,New York,Tarrytown,41.07056,-73.82063,,,,,,,268,33,0,B,https://aquarius.adammucoffa.com/site/equinix-ny13
@@ -3001,7 +3003,6 @@ H5 DC - Portland,H5 Data Centers,kolokasi,beroperasi,United States,Oregon,Portla
 H5 Secaucus,H5 Data Centers,kolokasi,beroperasi,United States,New Jersey,Secaucus,40.78539,-74.07501,,,,,,,265,44,40,D,https://aquarius.adammucoffa.com/site/h5-secaucus
 HITT Manassas,HITT,perusahaan/publik,dibangun,United States,Virginia,Manassas,38.73764,-77.50785,,,,,,,357,54,72,D,https://aquarius.adammucoffa.com/site/hitt-manassas
 HIVE Yguazú 2026 Campus Electrical-Infrastructure Expansion,,perusahaan/publik,dibangun,Paraguay,Alto Paraná,Doctor Juan León Mallorquín,-25.48448,-55.01137,,,,,,,25,44,0,B,https://aquarius.adammucoffa.com/site/hive-yguazu-2026-campus-electrical-infrastructure-expansion
-HJS,Montauk Innovations LLC,perusahaan/publik,direncanakan,United States,Ohio,New Albany,40.09405,-82.73817,,,,,,,536,41,50,B,https://aquarius.adammucoffa.com/site/hjs
 HKCOLO,,perusahaan/publik,beroperasi,Hong Kong,Sai Kung,LOHAS Park,22.29064,114.2746,,,,,,,673,70,37,D,https://aquarius.adammucoffa.com/site/hkcolo
 HSBC Wakefield Data Centre,,perusahaan/publik,beroperasi,United Kingdom,Wakefield,Castleford,53.70349,-1.37701,,,,,,,218,38,20,D,https://aquarius.adammucoffa.com/site/hsbc-wakefield-data-centre
 HUMAIN Al-Saad hyperscale AI data centre campus,,perusahaan/publik,direncanakan,Saudi Arabia,Riyadh,Riyadh,24.6389,46.716,,,,,,,676,67,100,B,https://aquarius.adammucoffa.com/site/humain-al-saad-hyperscale-ai-data-centre-campus
@@ -3127,7 +3128,6 @@ MERLIN Lisbon Phase II Two-Building Development,,perusahaan/publik,dibangun,Port
 MIL05,STACK Infrastructure,kolokasi,direncanakan,Italy,Milan,Vignate,45.5013,9.36985,,,,,,,285,42,27,B,https://aquarius.adammucoffa.com/site/mil05
 MIL06,Microsoft,cloud,direncanakan,Italy,Pavia,Siziano,45.25562,9.20944,,,,,,,285,41,27,B,https://aquarius.adammucoffa.com/site/mil06
 ML10x (formerly ML10 and ML11),,perusahaan/publik,direncanakan,Italy,Milan,Settimo Milanese,45.47693,9.03472,,,,,,,285,41,27,B,https://aquarius.adammucoffa.com/site/ml10x-formerly-ml10-and-ml11
-MT2,Equinix,kolokasi,beroperasi,Canada,Quebec,Vaudreuil-Dorion,45.41262,-74.05051,,,,,,,192,31,0,B,https://aquarius.adammucoffa.com/site/mt2
 Madera Farm,,perusahaan/publik,direncanakan,United States,Virginia,Bristow,38.68876,-77.58861,,,,,,,357,54,72,B,https://aquarius.adammucoffa.com/site/madera-farm
 Maincubes AMS01,maincubes,kolokasi,beroperasi,Netherlands,North Holland,Schiphol-Rijk,52.28232,4.77312,,,,,,,254,37,12,D,https://aquarius.adammucoffa.com/site/maincubes-ams01
 Mamre Road Data Centre Campus,,perusahaan/publik,direncanakan,Australia,New South Wales,Erskine Park,-33.83379,150.78483,,,,,,,518,53,66,B,https://aquarius.adammucoffa.com/site/mamre-road-data-centre-campus
@@ -3193,6 +3193,7 @@ Mihta Askiy Data Centre,,perusahaan/publik,direncanakan,Canada,Alberta,Peace Riv
 Mirai Ogaki Data Center Campus,Mirai Communication Network Inc.,perusahaan/publik,beroperasi,Japan,Gifu Prefecture,Ōgaki,35.36816,136.64015,,,,,,,474,63,21,B,https://aquarius.adammucoffa.com/site/mirai-ogaki-data-center-campus
 Mitsui Fudosan (仮称)日野市日野台3丁目計画,"Mitsui Fudosan Co., Ltd.",perusahaan/publik,direncanakan,Japan,Tokyo,Hino,35.67337,139.37703,,,,,,,474,76,52,B,https://aquarius.adammucoffa.com/site/mitsui-fudosan-3
 Monarch Point Pleasant,,perusahaan/publik,dibangun,United States,West Virginia,Wellston,38.91694,-82.11111,,,,,,,861,36,0,B,https://aquarius.adammucoffa.com/site/monarch-point-pleasant
+"Montauk Innovations LLC HJS, New Albany",Montauk Innovations LLC,perusahaan/publik,direncanakan,United States,Ohio,New Albany,40.09405,-82.73817,,,,,,,536,41,50,B,https://aquarius.adammucoffa.com/site/hjs
 Monterrico Data Center,NextStream,perusahaan/publik,beroperasi,Peru,Lima,Lima,-12.08498,-76.97233,,,,,,,235,81,100,D,https://aquarius.adammucoffa.com/site/monterrico-data-center
 Monticello Tech,,perusahaan/publik,direncanakan,United States,Minnesota,Monticello,45.267,-93.80778,,,,,,,344,62,88,B,https://aquarius.adammucoffa.com/site/monticello-tech
 Morris Technology Park,,perusahaan/publik,direncanakan,United States,Illinois,Morris,41.38,-88.4244,,,,,,,247,50,70,B,https://aquarius.adammucoffa.com/site/morris-technology-park
@@ -3203,10 +3204,10 @@ NEXTDC B1 Brisbane,NEXTDC,kolokasi,beroperasi,Australia,Queensland,Brisbane,-27.
 NEXTDC GE1 Incremental In-Progress Fit-Out,NEXTDC,kolokasi,dibangun,Australia,Victoria,Corio,-38.05613,144.37274,,,,,,,518,47,68,B,https://aquarius.adammucoffa.com/site/nextdc-ge1-incremental-in-progress-fit-out
 NEXTDC S4 Initial Development,NEXTDC,kolokasi,dibangun,Australia,New South Wales,Erskine Park,-33.82784,150.82457,,,,,,,518,53,66,B,https://aquarius.adammucoffa.com/site/nextdc-s4-initial-development
 NEXTDC S7 Sydney,NEXTDC,kolokasi,direncanakan,Australia,New South Wales,Minchinbury,-33.8018,150.826,,,,,,,518,53,66,B,https://aquarius.adammucoffa.com/site/nextdc-s7-sydney
-NIC,Deutsche Telekom,telekomunikasi,beroperasi,Germany,Hesse,Darmstadt,49.88329,8.63114,,,,,,,334,29,0,D,https://aquarius.adammucoffa.com/site/nic
 NINET Niš data centre (TC Zona 3),Ninet Company d.o.o.,perusahaan/publik,beroperasi,Serbia,Nišava,Niš,43.3217,21.91523,,,,,,,693,67,85,B,https://aquarius.adammucoffa.com/site/ninet-nis-data-centre-tc-zona-3
 NTT Data Osaka Dojima,NTT Global Data Centers,kolokasi,beroperasi,Japan,Ōsaka Prefecture,Osaka,34.69552,135.49107,,,,,,,474,65,40,D,https://aquarius.adammucoffa.com/site/ntt-data-osaka-dojima
 NTT Docomo,NTT Global Data Centers,kolokasi,beroperasi,Japan,Ōsaka Prefecture,Osaka,34.68073,135.51487,,,,,,,474,65,40,D,https://aquarius.adammucoffa.com/site/ntt-docomo
+"NTT Docomo, Okayama",NTT Docomo,telekomunikasi,beroperasi,Japan,Okayama Prefecture,Okayama,34.6482,133.91805,,,,,,,474,65,40,D,https://aquarius.adammucoffa.com/site/dc-okayama
 NTT Global Data Centers Tokyo,NTT Global Data Centers,kolokasi,beroperasi,Japan,Tokyo,Tokyo,35.68454,139.70308,,,,,,,474,78,52,D,https://aquarius.adammucoffa.com/site/ntt-global-data-centers-tokyo
 "NTT Global Data Centers Tokyo TKY12 campus, Shiroi",NTT Global Data Centers,kolokasi,direncanakan,Japan,Chiba Prefecture,Shiroi,35.79147,140.05631,,,,,,,474,76,60,B,https://aquarius.adammucoffa.com/site/ntt-global-data-centers-tokyo-tky12-campus-shiroi
 NTT Hamburg 1,NTT Global Data Centers,kolokasi,beroperasi,Germany,Hamburg,Fuhlsbüttel,53.63715,10.01586,,,,,,,334,34,5,B,https://aquarius.adammucoffa.com/site/ntt-hamburg-1
@@ -3438,6 +3439,7 @@ STACK Bossier Highway 3 Technology Park,STACK Infrastructure,kolokasi,dibangun,U
 STACK DFW02B,STACK Infrastructure,kolokasi,dibangun,United States,Texas,Lancaster,32.58068,-96.73357,,,,,,,379,51,37,B,https://aquarius.adammucoffa.com/site/stack-dfw02b
 "STACK Infrastructure Berry Hill campus, Pittsylvania County",STACK Infrastructure,kolokasi,direncanakan,United States,Virginia,Danville,36.82,-79.4,,,,,,,357,49,55,B,https://aquarius.adammucoffa.com/site/stack-infrastructure-berry-hill-campus-pittsylvania-county
 STACK Infrastructure Siziano 2,STACK Infrastructure,kolokasi,dibangun,Italy,Pavia,Siziano,45.32441,9.21407,,,,,,,285,41,27,B,https://aquarius.adammucoffa.com/site/stack-infrastructure-siziano-2
+"STACK Infrastructure, New Albany",STACK Infrastructure,kolokasi,beroperasi,United States,Ohio,New Albany,40.10627,-82.80076,,,,,,,536,42,57,B,https://aquarius.adammucoffa.com/site/dc-new-albany
 STACK SYD01 Erskine Park,STACK Infrastructure,kolokasi,direncanakan,Australia,New South Wales,Erskine Park,-33.81519,150.81183,,,,,,,518,53,66,B,https://aquarius.adammucoffa.com/site/stack-syd01-erskine-park
 STACK’s Loudoun County campus,STACK Infrastructure,kolokasi,direncanakan,United States,Virginia,Brambleton,38.95991,-77.52714,,,,,,,357,35,3,D,https://aquarius.adammucoffa.com/site/stacks-loudoun-county-campus
 STACK’s NVA04 campus,STACK Infrastructure,kolokasi,dibangun,United States,Virginia,Sterling,39.00057,-77.46079,,,,,,,357,35,3,D,https://aquarius.adammucoffa.com/site/stacks-nva04-campus
@@ -3465,7 +3467,6 @@ SenseTime Lingang AIDC,"Shanghai SenseTime Technology Development Co., Ltd. (上
 Seocho IDC,SK Broadband,telekomunikasi,beroperasi,South Korea,Seoul,Seoul,37.49343,127.00986,,,,,,,418,49,45,B,https://aquarius.adammucoffa.com/site/seocho-idc
 Servergebäude,Universität Münster,perusahaan/publik,beroperasi,Germany,North Rhine-Westphalia,Münster,51.96624,7.60381,,,,,,,334,45,58,C,https://aquarius.adammucoffa.com/site/servergebaude
 Servpac MTP Data Center Building 1,Servpac Inc.,perusahaan/publik,beroperasi,United States,Hawaii,Waipi‘o Acres,21.48096,-158.01925,,,,,,,481,46,,B,https://aquarius.adammucoffa.com/site/servpac-mtp-data-center-building-1
-Set,,perusahaan/publik,beroperasi,Italy,Vicenza,Dueville,45.64236,11.57494,,,,,,,285,56,54,D,https://aquarius.adammucoffa.com/site/set
 Shaanxi Xueqian Normal University,Shaanxi Xueqian Normal University — Network and Information Management Office,perusahaan/publik,beroperasi,China,Shaanxi,Xi’an,34.13065,108.93017,,,,,,,528,60,82,B,https://aquarius.adammucoffa.com/site/shaanxi-xueqian-normal-university
 Shandong University Longshan,,perusahaan/publik,dibangun,China,Shandong,Mingshui,36.68665,117.44632,,,,,,,528,65,85,B,https://aquarius.adammucoffa.com/site/shandong-university-longshan
 Shantou Undersea Data Center Phase 1 (7 MW data-capsule platform),"HiCloud (Guangdong) Technology Co., Ltd. (海兰云（广东）科技有限公司)",perusahaan/publik,direncanakan,China,Guangdong,Shantou,23.25422,116.98489,,,,,,,528,64,0,B,https://aquarius.adammucoffa.com/site/shantou-undersea-data-center-phase-1-7-mw-data-capsule-platform
@@ -3696,7 +3697,6 @@ noris network FRA1,noris network,kolokasi,dibangun,Germany,Hesse,Schwalbach am T
 Телепоинт София Изток,Digital Realty,kolokasi,beroperasi,Bulgaria,Sofia,Sofia,42.6729,23.38365,,,,,,,275,34,0,D,https://aquarius.adammucoffa.com/site/dc-sofia
 "ЦОД ""Гознак""",,perusahaan/publik,beroperasi,Russia,Moscow,Ostankinskiy,55.81404,37.63626,,,,,,,447,61,91,D,https://aquarius.adammucoffa.com/site/dc-ostankinskiy
 "ЦОД ""Компрессор""",КРОК,perusahaan/publik,beroperasi,Russia,Moscow,Ryazanskiy,55.74909,37.73142,,,,,,,447,61,91,D,https://aquarius.adammucoffa.com/site/dc-ryazanskiy
-ドコモ,NTT Docomo,telekomunikasi,beroperasi,Japan,Okayama Prefecture,Okayama,34.6482,133.91805,,,,,,,474,65,40,D,https://aquarius.adammucoffa.com/site/dc-okayama
 中国人民大学通州校区数据中心,,perusahaan/publik,beroperasi,China,Beijing,Tongzhou,39.90759,116.74109,,,,,,,528,72,89,D,https://aquarius.adammucoffa.com/site/dc-tongzhou
 中国建设银行武汉数据中心,,perusahaan/publik,beroperasi,China,Hubei,Wuchang,30.4919,114.36893,,,,,,,528,57,0,D,https://aquarius.adammucoffa.com/site/dc-wuchang
 中国电信,China Telecom,telekomunikasi,beroperasi,China,Zhejiang,Quzhou,28.41884,118.82094,,,,,,,528,60,61,D,https://aquarius.adammucoffa.com/site/dc-quzhou
