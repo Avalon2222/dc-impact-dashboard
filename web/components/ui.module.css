@@ -1,0 +1,38 @@
+.legend { display: grid; gap: 7px; }
+.legend figcaption { font-size: 13px; color: var(--ink-3); }
+.legendBar { height: 8px; border-radius: 4px; }
+.legendTicks { display: flex; justify-content: space-between; font-size: 12.5px; color: var(--ink-2); }
+.legendLine { display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--ink-2); }
+.legendLine span { width: 26px; height: 3px; border-radius: 2px; }
+
+.figure { display: grid; gap: 3px; min-width: 0; align-content: start; }
+.figLabel { display: flex; align-items: center; gap: 7px; font-size: 13.5px; color: var(--ink-3); }
+.figValue { font-weight: 620; font-size: 25px; line-height: 1.15; letter-spacing: -0.018em; font-stretch: 106%; }
+.figValue small { margin-left: 5px; font-size: 0.58em; font-weight: 560; letter-spacing: 0; font-stretch: 100%; color: var(--ink-2); }
+.figure[data-big] .figValue { font-size: clamp(34px, 4.6vw, 46px); }
+.figSub { font-size: 13.5px; line-height: 1.4; color: var(--ink-3); }
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 56px;
+  padding: 8px 12px;
+  margin: 0 -12px;
+  border-radius: 12px;
+  text-decoration: none;
+  transition: background-color 0.16s;
+}
+.row:hover { background: var(--hover); }
+.rowN { width: 20px; font-size: 13px; color: var(--ink-3); }
+.rowMain { display: grid; min-width: 0; flex: 1; }
+.rowName { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 15px; font-weight: 560; line-height: 1.35; }
+.rowSub { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13.5px; color: var(--ink-3); }
+.rowValue { display: grid; justify-items: end; gap: 6px; flex: none; font-size: 14.5px; font-weight: 580; }
+.rowBar { display: block; width: 64px; height: 4px; border-radius: 2px; background: var(--panel-2); overflow: hidden; }
+.rowBar span { display: block; height: 100%; border-radius: 2px; background: var(--bar); transition: width 0.4s var(--ease); }
+
+.empty { padding: 20px 0; color: var(--ink-3); font-size: 14.5px; }
+.loading { display: grid; gap: 12px; padding: 14px 0; }
+.loading span { height: 14px; border-radius: 7px; background: var(--panel-2); animation: breathe 1.4s ease-in-out infinite alternate; }
+@keyframes breathe { from { opacity: 0.5; } to { opacity: 1; } }

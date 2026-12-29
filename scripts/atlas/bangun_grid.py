@@ -21,6 +21,7 @@ import csv
 import glob
 import json
 import sys
+import warnings
 import zipfile
 from pathlib import Path
 
@@ -207,10 +208,48 @@ def malam(mentah: Path) -> None:
     print(f"  night {p.stat().st_size / 1024:.0f} KB")
 
 
+def lokasi(mentah: Path) -> None:
+    """Tiga gambar ringkas untuk studio lokasi: tiap saluran satu kriteria, 0 bagus dan 254 buruk."""
+    from scipy.ndimage import distance_transform_edt, uniform_filter
+
+    def baca(n: str) -> np.ndarray:
+        a = np.array(Image.open(KELUAR / f"{n}.png")).astype(float)
+        a[a == KOSONG] = np.nan
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore")
+            return np.nanmean(a.reshape(H // 2, 2, W // 2, 2), axis=(1, 3))
+
+    def isi(a: np.ndarray) -> np.ndarray:  # tepi pantai diisi tetangga terdekat supaya tidak pudar
+        i = distance_transform_edt(np.isnan(a), return_distances=False, return_indices=True)
+        return a[tuple(i)]
+
+    air, kering, sungai, rob = (baca(n) / 250 for n in ("stress", "drought", "riverine", "coastal"))
+    q5, q7, badai = (np.nan_to_num(baca(n)) for n in ("quakes", "quakes7", "cyclones"))
+    panas = (baca("wetbulbmax") / 4 - 30 - 8) / 19
+    karbon = baca("carbon") * 4 / 800
+    kabel = np.nan_to_num(baca("cable")) * 10
+    darat = ~np.isnan(baca("stress")) & ~np.isnan(karbon) & (np.linspace(89.9, -89.9, H // 2)[:, None] > -57)
+    # Penduduk dalam jangkauan sekitar 250 km, pengganti kedekatan dengan pengguna.
+    padat = np.nan_to_num(10 ** (baca("people") / 50) - 1)
+    luas = (111.2 * 0.2) ** 2 * np.cos(np.radians(np.linspace(89.9, -89.9, H // 2)))[:, None]
+    orang = uniform_filter(padat * luas, size=23, mode=("nearest", "wrap")) * 23 * 23
+    dekat = np.clip((np.log10(orang + 1) - 5.5) / 2.8, 0, 1)
+    g = lambda v: np.where(np.isfinite(v), np.clip(v, 0, 1), 0) * 254  # noqa: E731
+    lapis = {
+        "siting-a": (isi(0.7 * air + 0.3 * np.where(np.isnan(kering), air, kering)), np.fmax(isi(sungai), np.nan_to_num(rob)), np.log10(1 + q5) / 2.3 + 0.12 * np.minimum(q7, 3)),
+        "siting-b": (np.log10(1 + badai) / 1.5, isi(panas), isi(karbon)),
+        "siting-c": (np.clip(kabel / 1500, 0, 1) ** 0.7, 1 - dekat, darat.astype(float) * 255 / 254),
+    }
+    for n, sal in lapis.items():
+        p = KELUAR / f"{n}.png"
+        Image.fromarray(np.dstack([g(x) if i < 2 or n != "siting-c" else darat * 255 for i, x in enumerate(sal)]).astype(np.uint8), "RGB").save(p, optimize=True)
+        print(f"  {n} {p.stat().st_size / 1024:.0f} KB")
+
+
 if __name__ == "__main__":
     mentah = Path(sys.argv[1])
     KELUAR.mkdir(parents=True, exist_ok=True)
-    langkah = {f.__name__: f for f in (aqueduct, iklim, penduduk, gempa, siklon, jaringan, malam)}
+    langkah = {f.__name__: f for f in (aqueduct, iklim, penduduk, gempa, siklon, jaringan, lokasi, malam)}
     for nama in sys.argv[2:] or langkah:
         print(nama)
         langkah[nama](mentah)

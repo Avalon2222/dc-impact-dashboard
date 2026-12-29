@@ -1,0 +1,5 @@
+.stage { position: fixed; inset: var(--head) 0 0 0; z-index: 0; }
+.stage[data-hidden] { visibility: hidden; pointer-events: none; }
+.map { position: absolute !important; inset: 0; opacity: 0; transition: opacity 1.2s ease; }
+.stage[data-ready] .map { opacity: 1; }
+.fail { position: absolute; inset: 0; display: grid; place-items: center; padding: 24px; text-align: center; color: var(--ink-2); }

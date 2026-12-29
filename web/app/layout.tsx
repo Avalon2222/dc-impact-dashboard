@@ -1,17 +1,42 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
-import "@fontsource-variable/mona-sans";
+import { Shell } from "@/components/shell/Shell";
+import { SITE_URL } from "@/lib/site";
+import "maplibre-gl/dist/maplibre-gl.css";
+import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Landfall",
-  description: "Where the cloud touches the ground: a living atlas of the world's data centers.",
+  metadataBase: new URL(SITE_URL),
+  title: { default: "Landfall: where the cloud touches the ground", template: "%s | Landfall" },
+  description: "A living atlas of 3,700 data centers in 120 countries: how much power and water each one uses, what threatens it, and what is happening around it right now.",
+  authors: [{ name: "Adam Mucoffa", url: "https://adammucoffa.com" }],
+  creator: "Adam Mucoffa",
+  openGraph: { type: "website", siteName: "Landfall", locale: "en_US" },
+  twitter: { card: "summary_large_image" },
 };
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#e6eae6" },
+    { media: "(prefers-color-scheme: dark)", color: "#0b1213" },
+  ],
+};
+
+// Tentukan siang atau malam sebelum halaman digambar, supaya tidak berkedip.
+const boot = `(function(){try{var t=JSON.parse(localStorage.getItem("landfall.theme")||'"auto"'),h=new Date().getHours();document.documentElement.dataset.light=t==="day"||t==="night"?t:(h>=6&&h<18?"day":"night");var l=JSON.parse(localStorage.getItem("landfall.lang")||'"en"');if(l==="id")document.documentElement.lang="id"}catch(e){document.documentElement.dataset.light="night"}})()`;
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en">
-      <body style={{ margin: 0, background: "#0B1213", color: "#E6ECE9", fontFamily: "'Mona Sans Variable', sans-serif" }}>
-        {children}
+    <html lang="en" data-light="night" suppressHydrationWarning>
+      <head>
+        <link rel="preload" href="/fonts/mona-sans-latin-standard-normal.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
+        <script dangerouslySetInnerHTML={{ __html: boot }} />
+      </head>
+      <body>
+        <Shell>{children}</Shell>
       </body>
     </html>
   );

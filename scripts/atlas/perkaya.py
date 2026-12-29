@@ -94,6 +94,13 @@ def listrik(mentah: Path) -> tuple[dict, dict]:
     dunia = ringkas(e[e["Area"] == "World"])
     if dunia:
         negara["WLD"] = dunia
+    orang = pd.read_csv(mentah / "owid.csv", usecols=["iso_code", "year", "electricity_demand_per_capita", "per_capita_electricity"])
+    orang["kwh"] = orang["electricity_demand_per_capita"].fillna(orang["per_capita_electricity"])
+    for k, d in orang.dropna(subset=["kwh", "iso_code"]).groupby("iso_code"):
+        k = "WLD" if k == "OWID_WRL" else k
+        if k in negara:
+            akhir = d.sort_values("year").iloc[-1]
+            negara[k]["person"] = [int(akhir["year"]), rapi(float(akhir["kwh"]))]  # kWh per orang per tahun
     negbag = {k: r for k, d in u.groupby("State code") if (r := ringkas(d))}
     return negara, negbag
 
@@ -155,6 +162,11 @@ def risiko(e: dict) -> dict:
 # --- daya, energi, air -------------------------------------------------------
 
 
+def daya_ti(t: dict) -> float:
+    """Daya TI pada satu titik garis waktu Epoch. Kalau kosong, daya gedung dibagi rasio lazimnya."""
+    return t["it"] if t["it"] is not None else round((t["mw"] or 0) / 1.3, 1)
+
+
 def kapasitas(k: dict) -> tuple[dict | None, dict | None]:
     """Kapasitas TI yang berjalan dan kapasitas penuh yang direncanakan, masing-masing dengan dasarnya."""
     kini = rencana = None
@@ -170,11 +182,12 @@ def kapasitas(k: dict) -> tuple[dict | None, dict | None]:
     ep = k.get("epoch")
     if ep:
         if ep["mw_kini"] and not (kini and k["sumber"].count("kurasi")):
-            kini = {"v": ep["mw_kini"], "basis": "analyst", "kind": "facility", "date": None, "url": "https://epoch.ai/data/data-centers"}
-        puncak = max((t["mw"] or 0 for t in ep["garis"]), default=0)
+            # Kolom "Current power" milik Epoch adalah daya TI, sama dengan titik terakhir kolom daya TI di garis waktunya.
+            kini = {"v": ep["mw_kini"], "basis": "analyst", "kind": "it", "date": None, "url": "https://epoch.ai/data/data-centers"}
+        puncak = max((daya_ti(t) for t in ep["garis"]), default=0)
         if puncak > 1.15 * (kini["v"] if kini else 0) and not rencana:
-            t = next(t for t in ep["garis"] if t["mw"] == puncak)
-            rencana = {"v": puncak, "basis": "analyst", "kind": "facility", "date": t["t"], "url": "https://epoch.ai/data/data-centers"}
+            t = next(t for t in ep["garis"] if daya_ti(t) == puncak)
+            rencana = {"v": rapi(puncak), "basis": "analyst", "kind": "it", "date": t["t"], "url": "https://epoch.ai/data/data-centers"}
     if kini is None:
         it = sum(g["mw"] or 0 for g in k["gedung"])
         li = sum(g["mw_listrik"] or 0 for g in k["gedung"])
@@ -341,7 +354,7 @@ def main() -> None:
             "env": {x: (int(e[x]) if x in ("p10", "p25", "p50", "q5", "q7", "c0", "c1") else b(e.get(x)) if isinstance(e.get(x), (int, float)) else e.get(x)) for x in
                     ("ws", "wsc", "wd", "sv", "iav", "gt", "rf", "cf", "dr", "ws30", "ws50", "ws50o", "ws50p", "p10", "p25", "p50", "wb", "tb",
                      "q5", "q7", "qmax", "c0", "c1", "cmax", "wba", "wbx", "tba", "kisi") if e.get(x) is not None},
-            "grid": {"scope": "state" if g_lokal else "country", "area": prov_n if g_lokal else NAMA_NEGARA.get(c["NAME"], c["NAME"]), **{x: (g_lokal or g)[x] for x in ("y", "ci", "mix", "hist")}} if (g_lokal or g) else None,
+            "grid": {"scope": "state" if g_lokal else "country", "area": prov_n if g_lokal else NAMA_NEGARA.get(c["NAME"], c["NAME"]), **{x: (g_lokal or g)[x] for x in ("y", "ci", "mix", "hist")}, "person": (g or {}).get("person")} if (g_lokal or g) else None,
             "reports": [{"scope": x["cakupan"], "label": x["label"], "y": x["tahun"], "pue": x["pue"], "wue": x["wue"], "draw": x["air_ambil_m3"],
                          "used": x["air_konsumsi_m3"], "mwh": x["listrik_mwh"], "url": x["url"], "note": x["catatan"] or None} for x in lap],
             "plants": [{"name": pl["name"][j], "mw": b(float(pl["capacity_mw"][j]), 0), "fuel": pl["primary_fuel"][j], "km": round(float(d[j]))} for j in dekat_pl],
@@ -421,7 +434,7 @@ def ringkas_ke_web(s: list[dict], jg: list, negara_l: dict, a0, laporan: list[di
     tulis(SERVER / "operators.json", oo)
     tulis(PUBLIK / "frontier.json", [
         {"id": x["id"], "name": x["name"], "op": x["op"], "lat": x["lat"], "lon": x["lon"], "iso2": x["iso2"], "users": x["epoch"]["pemakai"],
-         "line": [[t["t"], t["mw"], t["h100"], t["usd"]] for t in x["epoch"]["garis"] if t["mw"] is not None]} for x in s if x["epoch"]])
+         "line": [[t["t"], daya_ti(t), t["h100"], t["usd"]] for t in x["epoch"]["garis"] if t["mw"] is not None or t["it"] is not None]} for x in s if x["epoch"]])
     basis = collections.Counter(x["mw"]["basis"] for x in s if x["mw"])
     op = [x for x in s if x["status"] == "operating"]
     meta = {
