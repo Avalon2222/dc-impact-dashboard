@@ -1,0 +1,298 @@
+import "server-only";
+import type { Card, Metric } from "../ask";
+import { runFilter, totals, type Filter, type SortKey } from "../filter";
+import { energy, int, join, power, water } from "../format";
+import { km, slugify } from "../geo";
+import { describe, fold, interpret } from "../interpret";
+import { pick, type Lang, type Text } from "../i18n";
+import { RISK, SEG, countryName } from "../labels";
+import { RISK_KEYS, riskWord, type Cooling } from "../model";
+import { reading, topRisk } from "../reading";
+import type { Atlas } from "../atlas";
+import type { Segment, Site, SiteDetail, Status } from "../types";
+import { atlasData, siteDetail } from "./data";
+import { cloudNow } from "./cloud";
+import { liveGrids } from "./grids";
+import { findPlaces, scoreAt } from "./ground";
+import { hazardsNow } from "./hazards";
+import { pulseNow } from "./pulse";
+
+export type Out = { facts: unknown; cards?: Card[] };
+type Args = Record<string, unknown>;
+const str = (v: unknown) => (typeof v === "string" && v.trim() ? v.trim().slice(0, 120) : undefined);
+const n1 = (v: unknown) => (typeof v === "number" && Number.isFinite(v) ? v : typeof v === "string" && v.trim() && Number.isFinite(Number(v)) ? Number(v) : undefined);
+const one = <T extends string>(v: unknown, list: readonly T[]) => list.find((x) => x === v);
+const r0 = (v: number | null | undefined) => (v === null || v === undefined ? null : Math.round(v));
+
+/** Cari kampus dari id, tautan, atau nama yang ditulis orang. */
+export function findSites(atlas: Atlas, q: string, limit = 5): Site[] {
+  const exact = atlas.byId.get(q.replace(/^.*\/site\//, ""));
+  if (exact) return [exact];
+  const words = fold(q).split(/[^\p{L}\p{N}]+/u).filter((w) => w.length > 1 && !["the", "data", "center", "centre", "campus", "in", "at", "of"].includes(w));
+  if (!words.length) return [];
+  const scored: [number, Site][] = [];
+  for (const s of atlas.sites) {
+    const name = fold(s.name), hay = ` ${name} ${fold(`${s.op} ${s.city} ${s.admin} ${s.country}`)} `;
+    let score = 0, hits = 0;
+    for (const w of words) {
+      if (new RegExp(`(^|[^\\p{L}\\p{N}])${w.replace(/[^\p{L}\p{N}]/gu, "")}`, "u").test(name)) {
+        score += 3;
+        hits++;
+      } else if (hay.includes(w)) {
+        score += 1;
+        hits++;
+      }
+    }
+    if (hits < words.length) continue;
+    scored.push([score + (name.startsWith(words[0]) ? 1 : 0) + Math.log10(1 + (s.mw ?? s.plan ?? 0)) * 0.3, s]);
+  }
+  return scored.sort((a, b) => b[0] - a[0]).slice(0, limit).map((x) => x[1]);
+}
+
+async function placeFilter(atlas: Atlas, place: string): Promise<{ filter: Filter; label: string } | null> {
+  const u = interpret(place, atlas);
+  if (u.filter.near || u.filter.admin || u.filter.iso2) return { filter: { near: u.filter.near, admin: u.filter.admin, iso2: u.filter.iso2 }, label: u.places.map((p) => p.label).join(", ") };
+  const [p] = await findPlaces(place, 1);
+  return p ? { filter: { near: { lat: p.lat, lon: p.lon, km: 60, label: p.name } }, label: `${p.name}, ${p.country}` } : null;
+}
+
+const SORTS = ["mw", "plan", "gwh", "m3", "ci", "risk", "water", "flood", "heat", "quake", "storm", "drought"] as const;
+
+/** Ubah saringan jadi fakta ringkas dan satu kartu daftar. */
+export function listing(atlas: Atlas, f: Filter): { all: Site[]; out: Out } {
+  const { limit, ...rest } = f;
+  const all = runFilter(atlas.sites, rest.sort ? rest : { ...rest, sort: { key: rest.status?.length && !rest.status.includes("operating") ? "plan" : "mw", dir: "desc" } });
+  const s = totals(all), top = all.slice(0, Math.min(limit ?? 6, 10));
+  const by = (k: Status) => all.filter((x) => x.status === k).length;
+  return {
+    all,
+    out: {
+      facts: {
+        matching_sites: all.length, operating: by("operating"), under_construction: by("construction"), planned: by("planned"),
+        estimated_running_mw: r0(s.mw), planned_mw: r0(all.reduce((a, x) => a + (x.plan ?? 0), 0)), electricity_gwh_per_year: r0(s.gwh), water_million_litres_per_year: r0(s.m3 / 1000),
+        average_risk_0_100: s.risk === null ? null : r0(s.risk), in_high_water_stress: s.stressed,
+        top: top.map((x) => ({ id: x.id, name: x.name, operator: x.op || undefined, place: [x.city || x.admin, x.country].filter(Boolean).join(", "), status: x.status, mw: x.mw, mw_basis: x.mwBasis ?? undefined, plan_mw: x.plan ?? undefined, risk: x.risk, water_stress: x.water, ...(rest.sort && !["mw", "plan", "risk", "water"].includes(rest.sort.key) ? { [rest.sort.key]: x[rest.sort.key as "gwh"] } : {}) })),
+      },
+      cards: all.length ? [all.length === 1 ? { kind: "site", id: all[0].id } : { kind: "sites", filter: f, n: all.length, ids: top.map((x) => x.id) }] : [],
+    },
+  };
+}
+
+function facts(d: SiteDetail) {
+  const f = d.foot;
+  return {
+    id: d.id, name: d.name, operator: d.op || null, type: d.seg, status: d.status, place: [d.city, d.admin, d.country].filter(Boolean).join(", "),
+    power_mw: d.mw ? { value: d.mw.v, low: d.mw.lo, high: d.mw.hi, basis: d.mw.basis } : null, planned_mw: d.plan ? { value: d.plan.v, by: d.plan.date?.slice(0, 7) } : null, opened: d.year,
+    electricity_gwh_per_year: f ? f.gwh.map((v) => r0(v)) : null, water_million_litres_per_year: f?.m3 ? f.m3.map((v) => Math.round(v / 100) / 10) : null, co2_kilotonnes_per_year: f?.kt ? f.kt.map((v) => Math.round(v * 10) / 10) : null,
+    pue: f?.pue[1], litres_per_kwh: f?.wue[1], efficiency_basis: f?.pueBasis,
+    risk_0_100: d.risk, grid_g_co2_per_kwh: d.grid?.ci, grid_area: d.grid?.area, water_stress_index_0_5: d.env.ws, water_stress_2050: d.env.ws50, hottest_month_wet_bulb_c: d.env.wbx,
+    largest_quake: d.env.qmax ? `M${d.env.qmax[0]} in ${String(d.env.qmax[1]).slice(0, 4)}, ${d.env.qmax[3]} km away` : null, people_within_25_km: d.env.p25, nearest_cable_landing: d.landing ? `${d.landing.name}, ${d.landing.km} km` : null,
+    tenants: d.epoch?.pemakai, chips_h100_equivalent: r0(d.epoch?.h100), cost_usd_billion: d.epoch?.usd, evidence_grade: d.grade, note: d.note,
+  };
+}
+
+const METRIC: Record<Metric, Text> = {
+  n: { en: "Data centers", id: "Jumlah data center" }, mw: { en: "Running power", id: "Daya berjalan" }, plan: { en: "Planned power", id: "Daya yang direncanakan" }, gwh: { en: "Electricity a year", id: "Listrik setahun" },
+  m3: { en: "Water a year", id: "Air setahun" }, stressed: { en: "Sites in high water stress", id: "Lokasi di daerah rawan air" }, risk: { en: "Average risk", id: "Risiko rata-rata" }, ci: { en: "Grid carbon, g per kWh", id: "Karbon jaringan, g per kWh" },
+};
+
+function measure(list: Site[], m: Metric): number {
+  const add = (k: "mw" | "plan" | "gwh" | "m3") => list.reduce((a, s) => a + (s[k] ?? 0), 0);
+  const mean = (k: "risk" | "ci") => {
+    const v = list.flatMap((s) => (s[k] === null ? [] : [s[k]!]));
+    return v.length ? v.reduce((a, b) => a + b, 0) / v.length : 0;
+  };
+  return m === "n" ? list.length : m === "stressed" ? list.filter((s) => (s.water ?? 0) >= 60).length : m === "risk" || m === "ci" ? mean(m) : add(m);
+}
+
+export function rank(atlas: Atlas, by: "country" | "operator" | "type", metric: Metric, sites: Site[], limit = 8, asc = false): Out {
+  const groups = new Map<string, Site[]>();
+  for (const s of sites) {
+    const k = by === "country" ? s.iso2 : by === "operator" ? s.op : s.seg;
+    if (k) groups.set(k, [...(groups.get(k) ?? []), s]);
+  }
+  const rows = [...groups]
+    .filter(([, l]) => (metric === "risk" || metric === "ci" ? l.length >= 3 : true))
+    .map(([k, l]) => ({ k, n: l.length, v: measure(l, metric) }))
+    .sort((a, b) => (asc ? a.v - b.v : b.v - a.v))
+    .slice(0, limit);
+  const name = (k: string) => (by === "country" ? (atlas.countries.find((c) => c.iso2 === k)?.name ?? k) : by === "type" ? pick(SEG[k as Segment], "en") : k);
+  return {
+    facts: { metric, by, rows: rows.map((r) => ({ name: name(r.k), ...(by === "country" ? { link: `/country/${r.k.toLowerCase()}` } : by === "operator" ? { link: `/operator/${slugify(r.k)}` } : {}), value: Math.round(r.v * 10) / 10, sites: r.n })), unit: { n: "sites", mw: "MW", plan: "MW", gwh: "GWh/year", m3: "cubic metres/year", stressed: "sites", risk: "0-100", ci: "gCO2/kWh" }[metric] },
+    cards: rows.length > 1 ? [{ kind: "rank", title: METRIC[metric], unit: metric, rows: rows.map((r) => ({ label: name(r.k), v: r.v, href: by === "country" ? `/country/${r.k.toLowerCase()}` : by === "operator" ? `/operator/${slugify(r.k)}` : undefined, sub: by === "country" ? r.k : undefined })) }] : [],
+  };
+}
+
+export async function eventsNear() {
+  const [{ events }, atlas] = await Promise.all([hazardsNow(), atlasData()]);
+  const reach = { quake: 150, cyclone: 300, flood: 60, fire: 40, volcano: 80, drought: 0, storm: 200 };
+  return events
+    .map((e) => {
+      const hit = reach[e.kind] ? atlas.sites.filter((s) => s.status === "operating" && Math.abs(s.lat - e.lat) < 4 && km(s.lat, s.lon, e.lat, e.lon) < reach[e.kind]) : [];
+      return { id: e.id, kind: e.kind, title: e.title, level: e.level, time: e.time, url: e.url, lat: e.lat, lon: e.lon, within: reach[e.kind], sites: hit.length, mw: Math.round(hit.reduce((a, s) => a + (s.mw ?? 0), 0)) };
+    })
+    .sort((a, b) => b.level * 5 + b.sites - (a.level * 5 + a.sites));
+}
+
+const place = { type: "string", description: "Country, region, state, province or city" };
+const type = { type: "string", enum: ["cloud", "ai", "colo", "telecom", "other"] };
+const status = { type: "string", enum: ["operating", "construction", "planned"] };
+const fn = (name: string, description: string, properties: Record<string, unknown>, required: string[] = []) => ({ type: "function", function: { name, description, parameters: { type: "object", properties, required } } });
+
+export const TOOLS = [
+  fn("search_sites", "Find data centers and totals (count, MW, electricity, water, risk). Use for any question about a group of sites.", {
+    place, operator: { type: "string" }, type, status, min_mw: { type: "number" }, high_risk: { type: "string", enum: ["water", "flood", "heat", "quake", "storm", "drought", "risk"], description: "Only sites scoring 60+ on this risk" },
+    sort: { type: "string", enum: SORTS }, order: { type: "string", enum: ["desc", "asc"] }, limit: { type: "integer" },
+  }),
+  fn("get_site", "Everything known about one data center.", { name: { type: "string", description: "Site id or name, with city or operator if known" } }, ["name"]),
+  fn("rank", "Rank countries, operators or types by a metric.", { by: { type: "string", enum: ["country", "operator", "type"] }, metric: { type: "string", enum: ["n", "mw", "plan", "gwh", "m3", "stressed", "risk", "ci"] }, place, type, order: { type: "string", enum: ["desc", "asc"] }, limit: { type: "integer" } }, ["by", "metric"]),
+  fn("compare", "Compare 2 to 4 sites, or 2 to 4 places.", { items: { type: "array", items: { type: "string" } } }, ["items"]),
+  fn("score_location", "Score a place for building a new data center: risks, grid carbon, cooling water, cable distance.", { place, mw: { type: "number" }, cooling: { type: "string", enum: ["evaporative", "hybrid", "dry"] } }, ["place"]),
+  fn("live", "What is happening right now.", { topic: { type: "string", enum: ["grids", "hazards", "cloud", "total_use"] } }, ["topic"]),
+];
+
+export async function runTool(name: string, a: Args): Promise<Out> {
+  const atlas = await atlasData();
+  switch (name) {
+    case "search_sites": {
+      const f: Filter = {};
+      const p = str(a.place), o = str(a.operator);
+      if (p && !/^(world|global|worldwide|dunia|earth)$/i.test(p)) {
+        const r = await placeFilter(atlas, p);
+        if (!r) return { facts: { error: `Place not found: ${p}` } };
+        Object.assign(f, Object.fromEntries(Object.entries(r.filter).filter(([, v]) => v)));
+      }
+      if (o) {
+        const ops = interpret(o, atlas).ops;
+        const near = ops.length ? ops : atlas.ops.filter((x) => x && fold(x).includes(fold(o))).slice(0, 3);
+        if (near.length) f.ops = near;
+        else f.text = o;
+      }
+      const seg = one(a.type, ["cloud", "ai", "colo", "telecom", "other"] as const), st = one(a.status, ["operating", "construction", "planned"] as const), risk = one(a.high_risk, [...RISK_KEYS, "risk"] as const);
+      if (seg) f.seg = [seg];
+      if (st) f.status = [st];
+      const mw = n1(a.min_mw);
+      if (mw) f.min = { mw };
+      if (risk) f.min = { ...f.min, [risk]: risk === "risk" ? 50 : 60 };
+      const sort = one(a.sort, SORTS) ?? risk;
+      if (sort) f.sort = { key: sort as SortKey, dir: a.order === "asc" ? "asc" : "desc" };
+      const lim = n1(a.limit);
+      if (lim) f.limit = Math.max(1, Math.min(10, Math.round(lim)));
+      return listing(atlas, f).out;
+    }
+    case "get_site": {
+      const [s, ...more] = findSites(atlas, str(a.name) ?? "");
+      if (!s) return { facts: { error: "No site matches that name." } };
+      const d = await siteDetail(s.id);
+      return { facts: { ...facts(d!), other_matches: more.slice(0, 3).map((x) => ({ id: x.id, name: x.name })) }, cards: [{ kind: "site", id: s.id }] };
+    }
+    case "rank": {
+      const p = str(a.place), r = p ? await placeFilter(atlas, p) : null;
+      const seg = one(a.type, ["cloud", "ai", "colo", "telecom", "other"] as const);
+      const sites = runFilter(atlas.sites, { ...(r?.filter ?? {}), ...(seg ? { seg: [seg] } : {}) });
+      return rank(atlas, one(a.by, ["country", "operator", "type"] as const) ?? "country", one(a.metric, ["n", "mw", "plan", "gwh", "m3", "stressed", "risk", "ci"] as const) ?? "n", sites, Math.max(2, Math.min(10, n1(a.limit) ?? 8)), a.order === "asc");
+    }
+    case "compare": {
+      const items = (Array.isArray(a.items) ? a.items : []).map(str).filter((x): x is string => Boolean(x)).slice(0, 4);
+      const areas = await Promise.all(items.map(async (i) => ({ i, u: interpret(i, atlas) })));
+      if (areas.length > 1 && areas.every((x) => x.u.places.length === 1 && !x.u.rest.length)) return comparePlaces(atlas, areas.map((x) => ({ label: x.u.places[0].label, filter: { near: x.u.filter.near, admin: x.u.filter.admin, iso2: x.u.filter.iso2 } })));
+      const found = items.map((i) => findSites(atlas, i, 1)[0]).filter(Boolean);
+      const ds = await Promise.all(found.map((s) => siteDetail(s.id)));
+      return { facts: ds.map((d) => facts(d!)), cards: found.length > 1 ? [{ kind: "compare", ids: found.map((s) => s.id) }] : [] };
+    }
+    case "score_location": {
+      const p = str(a.place) ?? "", u = interpret(p, atlas), [g] = await findPlaces(p, 1);
+      const at = g ?? (u.filter.near ? { lat: u.filter.near.lat, lon: u.filter.near.lon } : null);
+      if (!at) return { facts: { error: `Place not found: ${p}. Ask for a city.` } };
+      const s = await scoreAt({ lat: at.lat, lon: at.lon, mw: Math.max(1, Math.min(5000, n1(a.mw) ?? 50)), load: 0.75, cooling: one(a.cooling, ["evaporative", "hybrid", "dry"] as const) ?? ("evaporative" as Cooling) });
+      if (!s) return { facts: { error: "That point is at sea." } };
+      return { facts: { place: s.place, it_mw: s.mw, load: s.load, cooling: s.cooling, risk_0_100: s.risk, safer_than_percent_of_existing_sites: s.saferThan, grid_g_co2_per_kwh: s.ci, cable_landing_km: s.cable, water_stress_0_5: s.env.ws, water_stress_2050: s.env.ws50, hottest_month_wet_bulb_c: r0(s.env.wbx), pue: Math.round(s.foot.pue * 100) / 100, electricity_gwh_per_year: r0(s.foot.gwh), water_million_litres_per_year: r0(s.foot.m3 / 1000), co2_kilotonnes: r0(s.foot.kt), data_centers_within_100_km: s.near.n }, cards: [{ kind: "score", score: s }] };
+    }
+    case "live": {
+      if (a.topic === "grids") {
+        const g = [...(await liveGrids()).grids].sort((x, y) => x.ci - y.ci);
+        return { facts: g.map((x) => ({ grid: x.name, g_co2_per_kwh: x.ci, renewable_and_hydro_percent: r0(x.mix[3] + x.mix[4]), at: x.at })), cards: [{ kind: "grids", rows: g.map((x) => ({ place: x.place, ci: x.ci, at: x.at, iso2: x.iso2 })) }] };
+      }
+      if (a.topic === "hazards") {
+        const e = await eventsNear();
+        return { facts: { active_events: e.length, most_relevant: e.slice(0, 6).map((x) => ({ title: x.title, kind: x.kind, level_1_3: x.level, data_centers_nearby: x.sites, within_km: x.within, mw_nearby: x.mw })) }, cards: e.length ? [{ kind: "events", rows: e.slice(0, 5) }] : [] };
+      }
+      if (a.topic === "cloud") return { facts: (await cloudNow()).providers.map((p) => ({ provider: p.name, state: p.state, incidents: p.incidents.slice(0, 3).map((i) => `${i.title} (${i.region})`) })) };
+      const p = await pulseNow();
+      return { facts: { at: p.at, sites_counted: p.sites, electricity_mw: p.mw, water_litres_per_second: p.lps, co2_tonnes_per_hour: p.tph, share_of_power_on_live_grids_percent: p.liveShare } };
+    }
+  }
+  return { facts: { error: "Unknown tool" } };
+}
+
+function comparePlaces(atlas: Atlas, places: { label: string; filter: Filter }[]): Out {
+  const rows = places.map((p) => ({ label: p.label, sites: runFilter(atlas.sites, p.filter) }));
+  return {
+    facts: rows.map((r) => ({ place: r.label, sites: r.sites.length, mw: r0(measure(r.sites, "mw")), planned_mw: r0(measure(r.sites, "plan")), electricity_gwh_per_year: r0(measure(r.sites, "gwh")), water_million_litres_per_year: r0(measure(r.sites, "m3") / 1000), average_risk: r0(measure(r.sites, "risk")), grid_g_co2_per_kwh: r0(measure(r.sites, "ci")), in_high_water_stress: measure(r.sites, "stressed") })),
+    cards: (["mw", "m3", "risk", "ci"] as Metric[]).map((m) => ({ kind: "rank", title: METRIC[m], unit: m, rows: rows.map((r) => ({ label: r.label, v: measure(r.sites, m), sub: undefined })) })),
+  };
+}
+
+/** Jawaban yang disusun langsung dari data, dipakai ketika model bahasa tidak tersedia. */
+export async function plain(q: string, lang: Lang, about?: string): Promise<{ text: string; cards: Card[]; sure: boolean }> {
+  const atlas = await atlasData(), u = interpret(q, atlas), id = lang === "id", low = fold(q);
+  const some = Object.keys(u.filter).length > 0;
+  if (/\b(where|di ?mana|best place|tempat terbaik|lokasi terbaik)\b.*\b(build|bangun|put|taruh)\b/.test(low))
+    return { sure: true, cards: [], text: id ? "Itu persis yang dikerjakan [studio lokasi](/siting): atur mana yang paling penting, lalu peta menunjukkan tempat yang paling cocok." : "That is exactly what the [siting studio](/siting) does: set what matters to you and the map shows where a new data center fits best." };
+  if (/\b(right now|live|saat ini|sekarang|hari ini|today)\b/.test(low) && (u.risk || /\b(threat|happening|event|kejadian|ancam)/.test(low)) && !u.places.length) {
+    const r = await runTool("live", { topic: "hazards" }), c = r.cards?.[0];
+    if (c?.kind === "events") {
+      const hit = c.rows.filter((e) => e.sites > 0);
+      return { sure: true, cards: [c], text: id ? (hit.length ? `Kejadian yang paling dekat dengan data center saat ini adalah ${hit[0].title}, dengan ${int(hit[0].sites, lang)} lokasi dalam ${hit[0].within} km.` : "Saat ini tidak ada kejadian besar yang berada dekat dengan data center yang beroperasi.") : hit.length ? `The event closest to working data centers right now is ${hit[0].title}, with ${int(hit[0].sites, lang)} sites inside ${hit[0].within} km.` : "No major event is close to a working data center right now." };
+    }
+  }
+  if (u.compare && u.places.length > 1) {
+    const r = comparePlaces(atlas, u.places.slice(0, 4).map((p) => ({ label: p.label, filter: p.near ? { near: p.near } : { admin: p.admin, iso2: p.iso2 } })));
+    return { sure: true, cards: r.cards ?? [], text: id ? `Ini perbandingan ${u.places.map((p) => p.label).join(" dan ")} menurut daya, air, risiko, dan karbon.` : `Here is how ${u.places.map((p) => p.label).join(" and ")} compare on power, water, risk and carbon.` };
+  }
+  const named = u.sure ? [] : findSites(atlas, q.replace(/^(what|tell me|show me|apa|ceritakan|jelaskan)\b.*?\b(about|is|tentang|itu)\b/i, "").replace(/[?.!]+$/, ""), 3);
+  if (named.length) {
+    const d = (await siteDetail(named[0].id))!;
+    return { sure: true, cards: [{ kind: "site", id: d.id }], text: reading(d, lang).join(" ") };
+  }
+  if (about && !(some && u.sure)) {
+    const d = await siteDetail(about);
+    if (d) {
+      const k = topRisk(d);
+      return { sure: false, cards: [{ kind: "site", id: d.id }], text: [...reading(d, lang), k ? (id ? `Risiko terbesarnya ${pick(RISK[k].name, lang).toLowerCase()} (${pick(riskWord(d.risk[k]), lang).toLowerCase()}).` : `Its biggest exposure is ${pick(RISK[k].name, lang).toLowerCase()} (${pick(riskWord(d.risk[k]), lang).toLowerCase()}).`) : ""].join(" ") };
+    }
+  }
+  if (some) {
+    const f = u.filter, { all, out } = listing(atlas, f), s = totals(all), name = describe({ ...f, sort: undefined }, lang, atlas).join(", ");
+    if (!all.length) return { sure: u.sure, cards: [], text: id ? `Tidak ada data center yang cocok dengan ${name || "pencarian itu"}.` : `No data center matches ${name || "that search"}.` };
+    const parts = [id ? `Ada **${int(all.length, lang)}** data center yang cocok${name ? `: ${name}` : ""}.` : `**${int(all.length, lang)}** data centers match${name ? `: ${name}` : ""}.`];
+    if (s.mw) parts.push(id ? `Yang beroperasi menjalankan sekitar ${join(power(s.mw, lang))}, dan dalam setahun memakai sekitar ${join(energy(s.gwh, lang))} listrik serta ${join(water(s.m3, lang))} air.` : `Those running today pull about ${join(power(s.mw, lang))}, and in a year they use around ${join(energy(s.gwh, lang))} of electricity and ${join(water(s.m3, lang))} of water.`);
+    const planned = all.reduce((a, x) => a + (x.status === "operating" ? 0 : (x.plan ?? 0)), 0);
+    if (planned) parts.push(id ? `Masih ada ${join(power(planned, lang))} yang direncanakan atau sedang dibangun.` : `Another ${join(power(planned, lang))} is planned or being built.`);
+    if (s.stressed && !f.min?.water) parts.push(id ? `${int(s.stressed, lang)} di antaranya berada di daerah dengan tekanan air tinggi.` : `${int(s.stressed, lang)} of them stand where water stress is high.`);
+    return { sure: u.sure, cards: out.cards ?? [], text: parts.join(" ") };
+  }
+  return { sure: false, cards: [], text: id ? "Pertanyaan itu belum bisa dijawab dari data atlas. Coba tanya tentang satu tempat, satu operator, atau satu risiko, misalnya “data center di Singapura dengan tekanan air tinggi”." : "The atlas has no data to answer that. Try asking about a place, an operator or a risk, for example “data centers in Singapore with high water stress”." };
+}
+
+/** Tiga pertanyaan lanjutan yang pasti bisa dijawab. */
+export function nextUp(q: string, cards: Card[], lang: Lang, atlas: Atlas): string[] {
+  const id = lang === "id", out: string[] = [], c = cards[cards.length - 1];
+  if (c?.kind === "site") {
+    const s = atlas.byId.get(c.id);
+    if (s) {
+      out.push(id ? `Seberapa berat pemakaian air ${s.name}?` : `How heavy is the water use of ${s.name}?`);
+      if (s.op) out.push(id ? `Data center ${s.op} lain yang terbesar` : `Largest ${s.op} data centers`);
+      out.push(id ? `Data center lain di ${countryName(s.iso2, s.country, lang)} dengan risiko tertinggi` : `Riskiest data centers in ${s.country}`);
+    }
+  } else if (c?.kind === "sites") {
+    const w = c.filter.near?.label ?? c.filter.admin ?? (c.filter.iso2?.length === 1 ? countryName(c.filter.iso2[0], atlas.countries.find((x) => x.iso2 === c.filter.iso2![0])?.name ?? "", lang) : undefined);
+    const o = c.filter.ops?.[0];
+    if (!w && o) out.push(id ? `Lokasi ${o} yang paling banyak memakai air` : `Which ${o} sites use the most water?`, id ? `${o} yang sedang dibangun` : `What is ${o} building now?`, id ? `Lokasi ${o} dengan risiko tertinggi` : `Riskiest ${o} sites`);
+    if (w) out.push(id ? `Mana yang paling banyak memakai air di ${w}?` : `Which use the most water in ${w}?`, id ? `Yang sedang dibangun di ${w}` : `What is under construction in ${w}?`, id ? `Risiko banjir di ${w}` : `Flood risk in ${w}`);
+  } else if (c?.kind === "score") out.push(id ? "Bagaimana kalau pakai pendingin kering?" : "What if it used dry cooling?", id ? `Data center yang sudah ada di ${c.score.place?.country ?? ""}` : `Existing data centers in ${c.score.place?.country ?? ""}`);
+  if (!out.length) out.push(id ? "Negara mana yang paling banyak membangun?" : "Which countries are building the most?", id ? "Kampus AI terbesar di dunia" : "Biggest AI campuses in the world", id ? "Apa yang sedang mengancam data center saat ini?" : "What is threatening data centers right now?");
+  return out.filter((x) => fold(x) !== fold(q)).slice(0, 3);
+}
+
+export { facts as siteFacts };
