@@ -147,7 +147,7 @@ def test_hasil_csv_dan_nama_berkas(folder):
 
 
 def test_readme_menjelaskan_pencarian_data():
-    readme = (pencarian.AKAR / "README.md").read_text(encoding="utf-8")
+    readme = (pencarian.AKAR / "docs" / "MODEL_LAB.md").read_text(encoding="utf-8")
     bagian = readme.split("## 🔍 Cari di semua data")[1].split("\n## ")[0]
     assert "src/pencarian.py" in bagian and "cari_di_data" in bagian
     assert pencarian.CONTOH in bagian

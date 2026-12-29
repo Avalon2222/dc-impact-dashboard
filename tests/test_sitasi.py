@@ -142,7 +142,7 @@ def test_citation_cff_sinkron_dengan_modul():
 
 
 def test_readme_memuat_kutipan_dan_semua_sumber():
-    readme = (AKAR / "README.md").read_text(encoding="utf-8")
+    readme = (AKAR / "docs" / "MODEL_LAB.md").read_text(encoding="utf-8")
     assert "## 📚 Cara mengutip" in readme
     assert sitasi.sitasi_proyek("APA") in readme
     for sumber in sitasi.SUMBER:

@@ -216,7 +216,7 @@ def test_berkas_hasil_cli_diabaikan_git():
 
 
 def test_readme_menjelaskan_ekspor_excel():
-    readme = (AKAR / "README.md").read_text(encoding="utf-8")
+    readme = (AKAR / "docs" / "MODEL_LAB.md").read_text(encoding="utf-8")
     assert f"## {ekspor_excel.JUDUL}" in readme
     assert "Daftar isi" in readme
     assert "python -m src.ekspor_excel --cek" in readme

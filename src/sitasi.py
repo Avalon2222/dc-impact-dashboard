@@ -105,6 +105,33 @@ SUMBER: tuple[Sumber, ...] = (
     ),
 )
 
+#: Repo ini memuat dua karya: atlas dunia di ``web/`` dan dashboard Streamlit di atas. CITATION.cff mengutip atlasnya.
+ATLAS = Proyek(
+    judul="Aquarius: an atlas of the world's data centers",
+    ringkasan=(
+        "Where the cloud touches the ground. An interactive atlas of 3,700+ data centers in 120 countries with their "
+        "power, electricity, water, carbon and physical risk, live grid data, a site studio, an open API and AI search."
+    ),
+    repo="https://github.com/Avalon2222/dc-impact-dashboard",
+    aplikasi="https://aquarius.adammucoffa.com",
+    tahun=2026,
+    rilis="2026-12-30",
+    kata_kunci=("data-center", "atlas", "climate-risk", "energy", "water", "geospatial", "open-data", "indonesia"),
+)
+
+SUMBER_ATLAS: tuple[Sumber, ...] = (
+    Sumber("osm", "OpenStreetMap", "OpenStreetMap contributors", "https://www.openstreetmap.org/copyright", lisensi="ODbL 1.0"),
+    Sumber("epoch", "Frontier Data Centers", "Epoch AI", "https://epoch.ai/data/data-centers", tahun=2026, lisensi="CC BY 4.0"),
+    Sumber("dcatlas", "Data Center Atlas", "kiankyars", "https://github.com/kiankyars/datacenter-atlas", tahun=2026, lisensi="CC BY 4.0"),
+    Sumber("aqueduct", "Aqueduct 4.0", "World Resources Institute", "https://www.wri.org/data/aqueduct-global-maps-40-data", tahun=2023, lisensi="CC BY 4.0"),
+    Sumber("ember", "Yearly Electricity Data", "Ember", "https://ember-energy.org/data/yearly-electricity-data/", tahun=2026, lisensi="CC BY 4.0"),
+    Sumber("worldclim", "WorldClim 2.1", "Fick & Hijmans", "https://www.worldclim.org", tahun=2017, lisensi="Nonkomersial"),
+    Sumber("worldpop", "WorldPop Global Population", "WorldPop, University of Southampton", "https://www.worldpop.org", tahun=2026, lisensi="CC BY 4.0"),
+    Sumber("usgsgempa", "ANSS Comprehensive Earthquake Catalog", "U.S. Geological Survey", "https://earthquake.usgs.gov/earthquakes/search/", lisensi="Domain publik"),
+    Sumber("ibtracs", "International Best Track Archive for Climate Stewardship", "NOAA", "https://www.ncei.noaa.gov/products/international-best-track-archive", lisensi="Domain publik"),
+    Sumber("telegeography", "Submarine Cable Map", "TeleGeography", "https://www.submarinecablemap.com", tahun=2026, lisensi="CC BY-NC-SA 3.0"),
+)
+
 
 def hari_ini() -> date:
     """Tanggal hari ini menurut WIB (server Streamlit Cloud berjalan dalam UTC)."""
@@ -269,7 +296,7 @@ def _yaml(teks: str) -> str:
 
 def teks_cff(proyek: Proyek | None = None, sumber: tuple[Sumber, ...] | None = None) -> str:
     """Isi ``CITATION.cff`` (Citation File Format 1.2.0) yang dibaca GitHub untuk tombol *Cite this repository*."""
-    p = proyek or PROYEK
+    p = proyek or ATLAS
     baris = [
         "cff-version: 1.2.0",
         f"message: {_yaml(PESAN_CFF)}",
@@ -286,7 +313,7 @@ def teks_cff(proyek: Proyek | None = None, sumber: tuple[Sumber, ...] | None = N
     if p.kata_kunci:
         baris.append("keywords:")
         baris += [f"  - {_yaml(k)}" for k in p.kata_kunci]
-    daftar = SUMBER if sumber is None else sumber
+    daftar = (*SUMBER_ATLAS, *SUMBER) if sumber is None else sumber
     if daftar:
         baris.append("references:")
         for s in daftar:

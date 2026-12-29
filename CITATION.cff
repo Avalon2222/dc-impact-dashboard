@@ -1,24 +1,81 @@
 cff-version: 1.2.0
 message: "If you use this app, its code, or its numbers, please cite it as below and credit the original data sources listed in references."
 type: software
-title: "Dashboard Dampak Data Center Indonesia"
-abstract: "The machines are thirsty. Peta interaktif listrik & air yang ditelan data center Indonesia, dibandingkan jatah warga di sekitarnya. Python · Plotly · Streamlit"
+title: "Aquarius: an atlas of the world's data centers"
+abstract: "Where the cloud touches the ground. An interactive atlas of 3,700+ data centers in 120 countries with their power, electricity, water, carbon and physical risk, live grid data, a site studio, an open API and AI search."
 authors:
   - alias: "Avalon2222"
 repository-code: "https://github.com/Avalon2222/dc-impact-dashboard"
-url: "https://dc-impact-dashboard.streamlit.app"
+url: "https://aquarius.adammucoffa.com"
 license: MIT
-date-released: "2026-10-31"
+date-released: "2026-12-30"
 keywords:
-  - "dashboard"
   - "data-center"
-  - "data-visualization"
+  - "atlas"
+  - "climate-risk"
   - "energy"
-  - "indonesia"
+  - "water"
+  - "geospatial"
   - "open-data"
-  - "pandas"
-  - "plotly"
+  - "indonesia"
 references:
+  - type: data
+    title: "OpenStreetMap"
+    authors:
+      - name: "OpenStreetMap contributors"
+    url: "https://www.openstreetmap.org/copyright"
+  - type: data
+    title: "Frontier Data Centers"
+    authors:
+      - name: "Epoch AI"
+    url: "https://epoch.ai/data/data-centers"
+    year: 2026
+  - type: data
+    title: "Data Center Atlas"
+    authors:
+      - name: "kiankyars"
+    url: "https://github.com/kiankyars/datacenter-atlas"
+    year: 2026
+  - type: data
+    title: "Aqueduct 4.0"
+    authors:
+      - name: "World Resources Institute"
+    url: "https://www.wri.org/data/aqueduct-global-maps-40-data"
+    year: 2023
+  - type: data
+    title: "Yearly Electricity Data"
+    authors:
+      - name: "Ember"
+    url: "https://ember-energy.org/data/yearly-electricity-data/"
+    year: 2026
+  - type: data
+    title: "WorldClim 2.1"
+    authors:
+      - name: "Fick & Hijmans"
+    url: "https://www.worldclim.org"
+    year: 2017
+  - type: data
+    title: "WorldPop Global Population"
+    authors:
+      - name: "WorldPop, University of Southampton"
+    url: "https://www.worldpop.org"
+    year: 2026
+  - type: data
+    title: "ANSS Comprehensive Earthquake Catalog"
+    authors:
+      - name: "U.S. Geological Survey"
+    url: "https://earthquake.usgs.gov/earthquakes/search/"
+  - type: data
+    title: "International Best Track Archive for Climate Stewardship"
+    authors:
+      - name: "NOAA"
+    url: "https://www.ncei.noaa.gov/products/international-best-track-archive"
+  - type: data
+    title: "Submarine Cable Map"
+    authors:
+      - name: "TeleGeography"
+    url: "https://www.submarinecablemap.com"
+    year: 2026
   - type: data
     title: "Data center Indonesia: kapasitas, lokasi, dan tingkat keyakinan"
     authors:

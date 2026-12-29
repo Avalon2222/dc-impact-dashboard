@@ -82,7 +82,7 @@ def test_teks_mulai_aplikasi_ini():
 
 
 def test_readme_memuat_langkah_yang_sama():
-    readme = (AKAR / "README.md").read_text(encoding="utf-8")
+    readme = (AKAR / "docs" / "MODEL_LAB.md").read_text(encoding="utf-8")
     assert "## 🚀 Mulai dari sini" in readme
     assert f"**{mulai.PERTANYAAN}**" in readme
     for i, (label, isi) in enumerate(mulai.langkah_mulai(LABEL), start=1):

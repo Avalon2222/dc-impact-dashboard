@@ -31,7 +31,7 @@ from operator_dc import dari_nama, samakan  # noqa: E402
 
 AKAR = Path(__file__).resolve().parents[2]
 CACHE = AKAR / ".cache" / "atlas"
-KURASI = AKAR / "data" / "atlas"
+KURASI = Path(__file__).parent / "bahan"
 csv.field_size_limit(10**9)
 
 # Titik (node) tanpa gedung hanya dipakai kalau namanya jelas menyebut data center.
@@ -426,7 +426,7 @@ def serap_sekitar(kampus: list[dict], k: dict, radius: float = 1.5) -> None:
 
 
 def tambah_epoch(kampus: list[dict], kota: Kota) -> None:
-    """Epoch AI Frontier Data Centers (CC BY 4.0). Koordinat ada di data/atlas/epoch_lokasi.csv."""
+    """Epoch AI Frontier Data Centers (CC BY 4.0). Koordinat ada di bahan/epoch_lokasi.csv."""
     lokasi = {b["nama"]: b for b in csv.DictReader(open(KURASI / "epoch_lokasi.csv", encoding="utf-8"))}
     pusat_data = list(csv.DictReader(open(CACHE / "epoch" / "data_centers.csv", encoding="utf-8-sig")))
     garis = collections.defaultdict(list)
@@ -544,21 +544,60 @@ def tambah_kurasi(kampus: list[dict], kota: Kota) -> None:
     print(f"Kurasi Indonesia: {n} lokasi")
 
 
-def beri_slug(kampus: list[dict]) -> None:
-    """Slug unik dan tetap. Nama kembar dibedakan dengan kota, lalu nomor urut menurut luas."""
-    dipakai: collections.Counter = collections.Counter()
+def alamat_lama() -> list[tuple[str, float, float]]:
+    """Alamat halaman yang sudah pernah tayang, dari daftar kampus versi sebelumnya."""
+    berkas = AKAR / "web" / "public" / "data" / "sites.json"
+    if not berkas.exists():
+        return []
+    d = json.loads(berkas.read_text(encoding="utf-8"))
+    i, la, lo = (d["columns"].index(k) for k in ("id", "lat", "lon"))
+    return [(r[i], r[la], r[lo]) for r in d["rows"]]
+
+
+def beri_slug(kampus: list[dict], lama: list[tuple[str, float, float]]) -> None:
+    """Slug unik. Nama kembar dibedakan dengan kota, lalu nomor urut menurut luas.
+
+    Kampus yang sudah punya alamat di versi sebelumnya memakai alamat itu lagi, supaya
+    tautan yang sudah dibagikan tidak pindah ke gedung lain saat datanya disegarkan.
+    """
     hitung = collections.Counter(k["nama"].lower() for k in kampus)
-    for k in sorted(kampus, key=lambda x: (-(x.get("epoch") is not None), -sum(g["luas"] for g in x["gedung"]), x["lat"])):
-        nama = k["nama"]
-        if hitung[nama.lower()] > 1 and k["kota"] and k["kota"].lower() not in nama.lower():
-            nama = f"{nama}, {k['kota']}"
-            k["nama"] = nama
-        dasar = siput(nama) or siput(f"dc {k['kota']}") or "data-center"
-        dipakai[dasar] += 1
-        n = dipakai[dasar]
-        k["id"] = dasar if n == 1 else f"{dasar}-{n}"
-        if n > 1:
-            k["nama"] = f"{nama} {n}"
+    urut = sorted(kampus, key=lambda x: (-(x.get("epoch") is not None), -sum(g["luas"] for g in x["gedung"]), x["lat"]))
+    dasar = []
+    for k in urut:
+        if hitung[k["nama"].lower()] > 1 and k["kota"] and k["kota"].lower() not in k["nama"].lower():
+            k["nama"] = f"{k['nama']}, {k['kota']}"
+        dasar.append(siput(k["nama"]) or siput(f"dc {k['kota']}") or "data-center")
+
+    petak = collections.defaultdict(list)
+    for slug, lat, lon in lama:
+        petak[(math.floor(lat * 50), math.floor(lon * 50))].append((slug, lat, lon))
+    pasangan = []
+    for n, k in enumerate(urut):
+        a, c = math.floor(k["lat"] * 50), math.floor(k["lon"] * 50)
+        for slug, lat, lon in (x for da in (-1, 0, 1) for db in (-1, 0, 1) for x in petak.get((a + da, c + db), ())):
+            d = jarak_km(k["lat"], k["lon"], lat, lon)
+            if d < 0.4:
+                pasangan.append((re.fullmatch(re.escape(dasar[n]) + r"(-\d+)?", slug) is None, d, n, slug))
+    dapat: dict[int, str] = {}
+    terpakai: set[str] = set()
+    for _, _, n, slug in sorted(pasangan):
+        if n not in dapat and slug not in terpakai:
+            dapat[n] = slug
+            terpakai.add(slug)
+
+    terlarang = {slug for slug, _, _ in lama}
+    for n, k in enumerate(urut):
+        if n not in dapat:
+            calon, ke = dasar[n], 1
+            while calon in terpakai or calon in terlarang:
+                ke += 1
+                calon = f"{dasar[n]}-{ke}"
+            dapat[n] = calon
+            terpakai.add(calon)
+        k["id"] = dapat[n]
+        nomor = re.fullmatch(re.escape(dasar[n]) + r"-(\d+)", k["id"])
+        if nomor:
+            k["nama"] = f"{k['nama']} {nomor[1]}"
 
 
 def main() -> None:
@@ -570,7 +609,7 @@ def main() -> None:
     tambah_atlas(kampus, kota)
     tambah_epoch(kampus, kota)
     tambah_kurasi(kampus, kota)
-    beri_slug(kampus)
+    beri_slug(kampus, alamat_lama())
     (CACHE / "gabungan.json").write_text(json.dumps({"osm_per": per, "kampus": kampus}, ensure_ascii=False), encoding="utf-8")
     print(f"Total: {len(kampus)} kampus, {sum(len(k['gedung']) for k in kampus)} gedung berjejak")
 

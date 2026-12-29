@@ -12,6 +12,7 @@ on:
       - "data/meta_listrik_air_tahunan.csv"
       - "data/lokasi_kampus.csv"
       - "scripts/**"
+      - "!scripts/atlas/**"
 
 permissions:
   contents: write

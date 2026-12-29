@@ -16,6 +16,11 @@ def jarak_km(lat1: float, lon1: float, lat2: float, lon2: float) -> float:
     return 2 * R_BUMI * math.asin(min(1.0, math.sqrt(a)))
 
 
+def kunci(lat: float, lon: float) -> str:
+    """Kunci lingkungan.json: titik yang dibulatkan ke sekitar 100 meter."""
+    return f"{lat:.3f},{lon:.3f}"
+
+
 def luas_m2(cincin: list[tuple[float, float]]) -> float:
     """Luas poligon (lon, lat) dalam m2 memakai proyeksi lokal; cukup teliti untuk ukuran gedung."""
     if len(cincin) < 4:

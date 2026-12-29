@@ -4,7 +4,7 @@ lingkungan.py - Keadaan lingkungan di sekitar tiap kampus, dihitung dari data re
 Kisi 0,1 derajat cukup untuk peta, tetapi terlalu kasar untuk satu alamat di tepi
 laut atau di batas daerah aliran sungai. Skrip ini membaca poligon Aqueduct, raster
 penduduk 1 km, katalog gempa, dan lintasan siklon langsung di titik kampusnya, lalu
-menyimpan hasilnya di data/atlas/lingkungan.json. Kampus baru yang belum ada di berkas
+menyimpan hasilnya di bahan/lingkungan.json. Kampus baru yang belum ada di berkas
 itu memakai nilai kisi sampai skrip ini dijalankan lagi.
 
     python scripts/atlas/lingkungan.py /path/ke/data-mentah
@@ -28,12 +28,9 @@ from scipy.spatial import cKDTree
 
 sys.path.insert(0, str(Path(__file__).parent))
 from bangun_grid import bola_basah, radius, xyz  # noqa: E402
+from geo import kunci  # noqa: E402
 
 AKAR = Path(__file__).resolve().parents[2]
-
-
-def kunci(lat: float, lon: float) -> str:
-    return f"{lat:.3f},{lon:.3f}"
 
 
 def bulat(v, n=2):
@@ -174,5 +171,5 @@ if __name__ == "__main__":
             for a, b in zip(semua, json.loads((AKAR / f".cache/atlas/ling_{n}.json").read_text(encoding="utf-8"))):
                 a.update(b)
         isi = ",\n".join(f"{json.dumps(kunci(a, b))}: {json.dumps(s, ensure_ascii=False, separators=(',', ':'))}" for (a, b), s in zip(lokasi, semua))
-        (AKAR / "data/atlas/lingkungan.json").write_text("{\n" + isi + "\n}\n", encoding="utf-8")
+        (Path(__file__).parent / "bahan" / "lingkungan.json").write_text("{\n" + isi + "\n}\n", encoding="utf-8")
         print(len(semua), "lokasi disimpan")

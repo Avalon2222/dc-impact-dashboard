@@ -179,7 +179,7 @@ def test_zip_hasil_cli_diabaikan_git():
 
 
 def test_readme_menjelaskan_paket_data():
-    readme = (AKAR / "README.md").read_text(encoding="utf-8")
+    readme = (AKAR / "docs" / "MODEL_LAB.md").read_text(encoding="utf-8")
     assert f"## {paket_data.JUDUL}" in readme
     assert "MANIFEST.csv" in readme
     assert "python -m src.paket_data --cek" in readme

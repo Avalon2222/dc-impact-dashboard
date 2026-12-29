@@ -209,7 +209,7 @@ def test_laporan_markdown_dan_nama_berkas():
 
 
 def test_readme_menjelaskan_cuplikan_data():
-    readme = (cuplikan.AKAR / "README.md").read_text(encoding="utf-8")
+    readme = (cuplikan.AKAR / "docs" / "MODEL_LAB.md").read_text(encoding="utf-8")
     bagian = readme.split("## 🔄 Apa yang berubah")[1].split("\n## ")[0]
     assert "data/cuplikan_data.json" in bagian
     assert "python -m src.cuplikan" in bagian and "--cek" in bagian

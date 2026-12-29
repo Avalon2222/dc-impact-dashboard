@@ -34,12 +34,11 @@ import pandas as pd
 from PIL import Image
 
 sys.path.insert(0, str(Path(__file__).parent))
-from geo import jarak_km  # noqa: E402
-from lingkungan import kunci  # noqa: E402
+from geo import jarak_km, kunci  # noqa: E402
 
 AKAR = Path(__file__).resolve().parents[2]
 CACHE = AKAR / ".cache" / "atlas"
-KURASI = AKAR / "data" / "atlas"
+KURASI = Path(__file__).parent / "bahan"
 PUBLIK = AKAR / "web" / "public" / "data"
 SERVER = AKAR / "web" / "data"
 PECAHAN = 64
