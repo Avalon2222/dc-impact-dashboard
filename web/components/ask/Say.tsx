@@ -22,7 +22,9 @@ export function Say({ text, onLink }: { text: string; onLink?: () => void }) {
   return <>{out}</>;
 }
 
-function inline(s: string, onLink?: () => void): ReactNode[] {
+function inline(raw: string, onLink?: () => void): ReactNode[] {
+  // Alamat yang ditulis telanjang di belakang nama dibuang: kartunya sudah menautkan ke halaman yang sama.
+  const s = raw.replace(/(\]?)\s?\(\/(?:site|country|operator)\/[^\s)]*\)/g, (all, link) => (link ? all : ""));
   const out: ReactNode[] = [];
   let at = 0;
   for (const m of s.matchAll(/\*\*([^*]+)\*\*|\[([^\]]+)\]\(([^)\s]+)\)/g)) {
