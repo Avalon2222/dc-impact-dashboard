@@ -4,8 +4,8 @@
   "private": true,
   "description": "Where the cloud touches the ground: a living atlas of the world's data centers.",
   "scripts": {
-    "dev": "next dev",
-    "build": "next build",
+    "dev": "next dev --webpack",
+    "build": "next build --webpack",
     "start": "next start",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",

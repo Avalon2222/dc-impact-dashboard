@@ -441,7 +441,7 @@ function Doors({ f }: { f: StoryFacts }) {
   const lang = useLang();
   const list: { href?: string; name: string; text: string; onClick?: () => void }[] = [
     { href: "/atlas", name: t("Atlas", "Atlas"), text: t("Turn the globe through six lenses: power, water, carbon, heat, hazards and cables.", "Putar bola dunia lewat enam lensa: listrik, air, karbon, panas, bahaya, dan kabel.") },
-    { name: t("Ask", "Tanya"), text: t("Put a question in plain words and get the sites, the numbers and the map.", "Tulis pertanyaan dengan bahasa biasa, lalu dapatkan lokasi, angka, dan petanya."), onClick: () => useApp.getState().set({ ask: { open: true } }) },
+    { name: t("Ask", "Tanya"), text: t("Put a question in plain words and get the sites, the numbers and the map.", "Tulis pertanyaan dengan bahasa biasa, lalu dapatkan lokasi, angka, dan petanya."), onClick: () => useApp.setState((s) => ({ ask: { ...s.ask, open: true, mode: "find" } })) },
     { href: "/siting", name: t("Siting studio", "Studio lokasi"), text: t("Decide what matters, then see where on Earth a new data center would do the least harm.", "Tentukan yang penting, lalu lihat di mana data center baru paling kecil dampaknya.") },
     { href: "/compare", name: t("Compare", "Bandingkan"), text: t("Put up to four sites side by side, from litres per kWh to earthquakes.", "Sandingkan sampai empat lokasi, dari liter per kWh sampai gempa.") },
     { href: "/sites", name: t("Data centers", "Data center"), text: t(`Search, sort and download all ${int(f.sites, lang)} sites in ${f.countries} countries.`, `Cari, urutkan, dan unduh ${int(f.sites, lang)} lokasi di ${f.countries} negara.`) },

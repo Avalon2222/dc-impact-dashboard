@@ -39,7 +39,9 @@ type State = {
   watch: string[];
   compare: string[];
   events: HazardEvent[];
-  ask: { open: boolean; seed?: string; about?: string };
+  ask: { open: boolean; mode?: "find" | "chat"; seed?: string; about?: string };
+  /** Saringan yang dititipkan halaman lain untuk dibuka di peta. */
+  pending: { filter: Filter; lens: LensId; layer?: string } | null;
   toast: string | null;
 };
 
@@ -82,6 +84,7 @@ export const useApp = create<State & Actions>((set, get) => ({
   compare: [],
   events: [],
   ask: { open: false },
+  pending: null,
   toast: null,
   set: (p) => set(p),
   setLang: (lang) => {

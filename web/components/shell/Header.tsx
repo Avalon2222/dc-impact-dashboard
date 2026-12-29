@@ -4,7 +4,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { useT } from "@/lib/i18n";
 import { useApp, type ThemePref } from "@/lib/store";
-import { Auto, Close, Mark, Menu, Moon, Search, Sun } from "../icons";
+import { Auto, Chat, Close, Mark, Menu, Moon, Search, Sun } from "../icons";
 import css from "./shell.module.css";
 
 const NAV = [
@@ -23,7 +23,9 @@ export function Header() {
   const lang = useApp((s) => s.lang);
   const theme = useApp((s) => s.theme);
   const compare = useApp((s) => s.compare.length);
-  const { setLang, setTheme, set } = useApp.getState();
+  const { setLang, setTheme } = useApp.getState();
+  const chatting = useApp((s) => s.ask.open && s.ask.mode === "chat");
+  const ask = (mode: "find" | "chat") => useApp.setState((s) => ({ ask: { ...s.ask, seed: undefined, mode, open: !(s.ask.open && s.ask.mode === mode) } }));
   const [open, setOpen] = useState(false);
 
   useEffect(() => {
@@ -52,10 +54,13 @@ export function Header() {
         ))}
       </nav>
       <div className={css.tools}>
-        <button type="button" className={css.ask} onClick={() => set({ ask: { open: true } })}>
+        <button type="button" className={css.ask} onClick={() => ask("find")} aria-label={t("Ask or search anything", "Tanya atau cari apa saja")}>
           <Search size={18} />
           <span className={css.askText}>{t("Ask or search anything", "Tanya atau cari apa saja")}</span>
           <kbd>/</kbd>
+        </button>
+        <button type="button" className="icon-btn" onClick={() => ask("chat")} aria-expanded={chatting} aria-label={t("Chat with Aquarius", "Ngobrol dengan Aquarius")} title={t("Chat with Aquarius", "Ngobrol dengan Aquarius")}>
+          <Chat size={22} />
         </button>
         <button type="button" className={css.lang} onClick={() => setLang(lang === "en" ? "id" : "en")} aria-label={t("Ganti ke Bahasa Indonesia", "Switch to English")}>
           <span data-on={lang === "en" || undefined}>EN</span>

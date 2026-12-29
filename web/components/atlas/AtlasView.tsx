@@ -1,7 +1,7 @@
 "use client";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
-import type { Filter } from "@/lib/filter";
+import { runFilter, type Filter } from "@/lib/filter";
 import { join, power } from "@/lib/format";
 import { getEngine } from "@/lib/globe/engine";
 import { useLang, useT } from "@/lib/i18n";
@@ -23,6 +23,7 @@ type Snap = "peek" | "half" | "full";
 const HOME = { center: [105, 12] as [number, number], zoom: 2.35, pitch: 0, bearing: 0 };
 let lastView: { center: [number, number]; zoom: number; pitch: number; bearing: number } | null = null;
 
+const MORE: (keyof Filter)[] = ["near", "admin", "min", "max", "sort", "text", "ids", "limit"];
 /** Bagian alamat yang menyimpan keadaan peta, supaya bisa dibagikan. */
 function readUrl(): { lens?: LensId; field?: string; filter: Filter; at?: [number, number, number] } {
   const q = new URLSearchParams(window.location.search);
@@ -30,15 +31,24 @@ function readUrl(): { lens?: LensId; field?: string; filter: Filter; at?: [numbe
   const lens = q.get("lens") as LensId | null;
   const at = q.get("at")?.split(",").map(Number);
   const mw = Number(q.get("mw"));
+  // Saringan yang lebih rumit (risiko, jarak, urutan) disimpan utuh sebagai JSON.
+  let more: Filter = {};
+  try {
+    const v = JSON.parse(q.get("where") ?? "{}") as Filter;
+    if (v && typeof v === "object") more = Object.fromEntries(Object.entries(v).filter(([k]) => MORE.includes(k as keyof Filter)));
+  } catch {
+    /* alamat yang rusak diabaikan */
+  }
   return {
     lens: lens && lens in LENS ? lens : undefined,
     field: q.get("layer") ?? undefined,
     filter: {
+      ...more,
       ...(list("country") ? { iso2: list("country") } : {}),
       ...(list("operator") ? { ops: list("operator") } : {}),
       ...(list("status") ? { status: list("status") as Status[] } : {}),
       ...(list("type") ? { seg: list("type") as Segment[] } : {}),
-      ...(mw > 0 ? { min: { mw } } : {}),
+      ...(mw > 0 ? { min: { ...more.min, mw } } : {}),
     },
     at: at?.length === 3 && at.every(Number.isFinite) ? (at as [number, number, number]) : undefined,
   };
@@ -55,6 +65,10 @@ function writeUrl() {
   if (s.filter.status?.length) q.set("status", s.filter.status.join("~"));
   if (s.filter.seg?.length) q.set("type", s.filter.seg.join("~"));
   if (s.filter.min?.mw) q.set("mw", String(s.filter.min.mw));
+  const { mw: _mw, ...min } = s.filter.min ?? {};
+  void _mw;
+  const more = Object.fromEntries(Object.entries({ ...s.filter, min: Object.keys(min).length ? min : undefined }).filter(([k, v]) => v !== undefined && MORE.includes(k as keyof Filter)));
+  if (Object.keys(more).length) q.set("where", JSON.stringify(more));
   const m = getEngine().map;
   if (m) {
     const c = m.getCenter();
@@ -89,9 +103,12 @@ export function AtlasView() {
     let gone = false;
     const url = readUrl();
     const st = useApp.getState();
-    st.setFilter(url.filter);
-    if (url.lens) st.setLens(url.lens, url.field);
-    st.set({ focus: null });
+    // Halaman lain bisa menitipkan saringan, misalnya jawaban chatbot yang dibuka di peta.
+    const sent = st.pending;
+    st.setFilter(sent?.filter ?? url.filter);
+    if (sent) st.setLens(sent.lens, sent.layer);
+    else if (url.lens) st.setLens(url.lens, url.field);
+    st.set({ focus: null, pending: null });
     void e.whenReady().then(() => {
       if (gone) return;
       const wide = window.innerWidth >= 1020;
@@ -100,7 +117,11 @@ export function AtlasView() {
       const phone = window.innerWidth < 760;
       const home = { ...HOME, zoom: phone ? 1.05 : window.innerWidth < 1300 ? 2 : HOME.zoom };
       const v = url.at ? { center: [url.at[1], url.at[0]] as [number, number], zoom: url.at[2], pitch: 0, bearing: 0 } : (lastView ?? home);
-      void e.fly({ ...v, padding, speed: 1.4 });
+      const found = sent && Object.keys(sent.filter).some((k) => k !== "sort" && k !== "limit") ? useApp.getState().visible : [];
+      if (found.length && found.length < 1500) {
+        e.map.setPadding(padding);
+        void e.fitSites(found);
+      } else void e.fly({ ...v, padding, speed: 1.4 });
       e.handle({
         hover: (id, x, y) => setTip(id ? { id, x, y } : null),
         open: (id) => router.push(`/site/${id}`),
@@ -137,23 +158,17 @@ export function AtlasView() {
     if (hazards) useApp.setState({ events: hazards.events });
   }, [hazards]);
 
-  // Pilih satu negara: bola langsung menghadap ke sana.
-  const country = filter.iso2?.length === 1 ? filter.iso2[0] : null;
+  // Saringan yang menunjuk tempat tertentu: bola langsung menghadap ke sana.
+  const spot = JSON.stringify([filter.iso2, filter.admin, filter.near, filter.ids]);
   const first = useRef(true);
   useEffect(() => {
     if (first.current) {
       first.current = false;
       return;
     }
-    if (!country || !atlas) return;
-    const s = atlas.sites.filter((x) => x.iso2 === country);
-    if (!s.length) return;
-    const lat = s.map((x) => x.lat).sort((a, b) => a - b);
-    const lon = s.map((x) => x.lon).sort((a, b) => a - b);
-    const q = (l: number[], p: number) => l[Math.min(l.length - 1, Math.floor(l.length * p))];
-    const span = Math.max(q(lat, 0.95) - q(lat, 0.05), (q(lon, 0.95) - q(lon, 0.05)) * 0.7, 1.4);
-    void getEngine().fly({ center: [(q(lon, 0.05) + q(lon, 0.95)) / 2, (q(lat, 0.05) + q(lat, 0.95)) / 2], zoom: Math.min(8, Math.max(2.4, Math.log2(300 / span))) });
-  }, [country, atlas]);
+    const f = useApp.getState().filter;
+    if (atlas && (f.iso2?.length || f.admin || f.near || f.ids?.length)) void getEngine().fitSites(runFilter(atlas.sites, { iso2: f.iso2, admin: f.admin, near: f.near, ids: f.ids }));
+  }, [spot, atlas]);
 
   const nearMe = () => {
     if (!navigator.geolocation) return;

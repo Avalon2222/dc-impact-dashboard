@@ -30,24 +30,8 @@ const nordic = (code: string) => async () => {
   return { mix, at: new Date(d.MeasuredAt).toISOString() };
 };
 
-const charts = (country: string) => async () => {
-  const d = await getJson<{ unix_seconds: number[]; production_types: { name: string; data: (number | null)[] }[] }>(`https://api.energy-charts.info/public_power?country=${country}`, { revalidate: 900, timeout: 5000 });
-  const map: [RegExp, Fuel][] = [[/coal|lignite/i, "coal"], [/oil/i, "oil"], [/gas/i, "gas"], [/nuclear/i, "nuclear"], [/hydro/i, "hydro"], [/wind/i, "wind"], [/solar/i, "solar"], [/biomass/i, "bio"], [/geothermal/i, "geo"], [/^(others|waste)$/i, "other"]];
-  const use = d.production_types.filter((p) => !/consumption|load|share|trading|import|export|price/i.test(p.name));
-  let i = d.unix_seconds.length - 1;
-  // Titik terakhir sering belum lengkap: mundur sampai sebagian besar sumbernya terisi.
-  while (i > 0 && use.filter((p) => p.data[i] !== null).length < use.length * 0.7) i--;
-  const mix: Mix = {};
-  for (const p of use) {
-    const f = map.find(([r]) => r.test(p.name));
-    if (f) add(mix, f[1], p.data[i]);
-  }
-  return { mix, at: new Date(d.unix_seconds[i] * 1000).toISOString() };
-};
-
-const euro = (id: string, iso2: string, en: string, idn: string, lat: number, lon: number): Spec => ({
-  id, iso2, name: `${en} public grid`, place: { en, id: idn }, lat, lon, source: "Fraunhofer ISE, Energy-Charts", url: `https://www.energy-charts.info/index.html?l=en&c=${iso2}`, run: charts(id),
-});
+/** Kode jenis pembangkit ENTSO-E. */
+const ENTSO: Record<string, Fuel> = { B01: "bio", B02: "coal", B03: "gas", B04: "gas", B05: "coal", B06: "oil", B09: "geo", B10: "hydro", B11: "hydro", B12: "hydro", B14: "nuclear", B15: "bio", B16: "solar", B17: "bio", B18: "wind", B19: "wind", B20: "other" };
 
 export const GRIDS: Spec[] = [
   {
@@ -89,14 +73,21 @@ export const GRIDS: Spec[] = [
   },
   { id: "se", iso2: "SE", name: "Svenska kraftnät, Sweden", place: { en: "Sweden", id: "Swedia" }, lat: 62, lon: 15.4, source: `${sites.stat}, Nordic power balance`, url: "https://www.statnett.no/en/for-stakeholders-in-the-power-industry/data-from-the-power-system/", run: nordic("SE") },
   { id: "no", iso2: "NO", name: "Statnett, Norway", place: { en: "Norway", id: "Norwegia" }, lat: 61.2, lon: 9.2, source: `${sites.stat}, Nordic power balance`, url: "https://www.statnett.no/en/for-stakeholders-in-the-power-industry/data-from-the-power-system/", run: nordic("NO") },
-  euro("de", "DE", "Germany", "Jerman", 51, 10.2),
-  euro("nl", "NL", "Netherlands", "Belanda", 52.2, 5.4),
-  euro("es", "ES", "Spain", "Spanyol", 40.2, -3.6),
-  euro("it", "IT", "Italy", "Italia", 43.4, 12),
-  euro("pl", "PL", "Poland", "Polandia", 52, 19.3),
-  euro("ch", "CH", "Switzerland", "Swiss", 46.9, 8.2),
-  euro("be", "BE", "Belgium", "Belgia", 50.7, 4.6),
-  euro("at", "AT", "Austria", "Austria", 47.6, 14.2),
+  {
+    id: "pl", iso2: "PL", name: "PSE, Poland", place: { en: "Poland", id: "Polandia" }, lat: 52, lon: 19.3, source: "PSE", url: "https://raporty.pse.pl",
+    run: async () => {
+      // Jawabannya dibatasi 100 baris, jadi yang diminta hanya satu setengah jam terakhir.
+      const since = new Date(Math.floor((Date.now() - 90 * 60e3) / 600e3) * 600e3).toISOString().slice(0, 19).replace("T", " ");
+      const d = await getJson<{ value: { value: string; dtime_utc: string; alias_entsoe: string }[] }>(`https://api.raporty.pse.pl/api/his-gen-pal?$filter=${encodeURIComponent(`dtime_utc gt '${since}'`)}`, { revalidate: 600 });
+      const slots = new Map<string, typeof d.value>();
+      for (const r of d.value) slots.set(r.dtime_utc, [...(slots.get(r.dtime_utc) ?? []), r]);
+      const full = Math.max(...[...slots.values()].map((x) => x.length));
+      const [time, rows] = [...slots].filter(([, x]) => x.length === full).sort(([p], [q]) => (p < q ? -1 : 1)).pop()!;
+      const mix: Mix = {};
+      for (const r of rows) if (ENTSO[r.alias_entsoe]) add(mix, ENTSO[r.alias_entsoe], r.value.replace(",", "."));
+      return { mix, at: new Date(`${time.replace(" ", "T")}Z`).toISOString() };
+    },
+  },
   {
     id: "caiso", iso2: "US", states: ["California"], name: "California ISO", place: { en: "California", id: "California" }, lat: 37, lon: -120, source: "California ISO", url: "https://www.caiso.com/todays-outlook/supply",
     run: async () => {

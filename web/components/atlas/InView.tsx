@@ -4,6 +4,7 @@ import { getEngine } from "@/lib/globe/engine";
 import { isEmpty, sortSites, totals } from "@/lib/filter";
 import { energy, int, join, power, water } from "@/lib/format";
 import { useLang, useT } from "@/lib/i18n";
+import { describe } from "@/lib/interpret";
 import { LENS } from "@/lib/lenses";
 import { useApp } from "@/lib/store";
 import { Close, Filter as FilterIcon } from "../icons";
@@ -84,7 +85,9 @@ export function InView() {
           </dl>
           {active && tab === "view" && (
             <button type="button" className={css.clearLine} onClick={() => setFilter({})}>
-              <Close size={14} /> {t("Clear filters", "Hapus saringan")}
+              <span>{describe({ ...filter, sort: undefined }, lang, atlas).join(", ") || t("Filtered", "Disaring")}</span>
+              <Close size={15} />
+              <span className="sr">{t("Clear filters", "Hapus saringan")}</span>
             </button>
           )}
           <div className={css.scroll} tabIndex={-1}>
