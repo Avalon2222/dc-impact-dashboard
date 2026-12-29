@@ -560,8 +560,8 @@ UMUM = re.compile(r"(data ?cent(er|re)|dc|server room|(building|gedung) \w+)", r
 def nama_jelas(k: dict) -> str:
     """Nama seperti "2", "MT2", atau "Data Centre" tidak berarti apa-apa di luar gerbangnya, jadi diberi operator dan kota."""
     n = (k["nama"] or "").strip()
-    op = k["op"] or ""
-    if len(n) > 3 and not UMUM.fullmatch(n) or not n.isascii() and not op or len(op) > 34:
+    op = k["op"] if k["op"] and len(k["op"]) <= 34 else ""
+    if len(n) > 3 and not UMUM.fullmatch(n) or not n.isascii() and not op:
         return k["nama"]
     if not n.isascii():
         n = op
