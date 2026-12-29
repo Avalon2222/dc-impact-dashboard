@@ -162,7 +162,10 @@ export type Country = {
   mwKnown: number;
   sized: number;
   gwh: number;
+  gwhLo: number;
+  gwhHi: number;
   plan: number;
+  ref: Official | null;
   risk: number | null;
   stressed: number;
   ops: [string, number][];
@@ -170,6 +173,9 @@ export type Country = {
   grid: GridInfo | null;
   bbox: [number, number, number, number];
 };
+
+/** Listrik data center satu negara menurut lembaga resmi atau analis, TWh setahun. */
+export type Official = { y: number; twh: number; lo?: number; hi?: number; share?: number; kind: "metered" | "official" | "analyst"; fit: boolean; by: string; url: string; note?: { en: string; id: string } };
 
 export type Operator = {
   name: string;

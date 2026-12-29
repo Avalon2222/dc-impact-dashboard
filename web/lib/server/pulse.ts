@@ -1,12 +1,9 @@
 import { gridFor } from "../gridFor";
 import type { PulseReply } from "../liveTypes";
-import { efficiency } from "../model";
+import { LOAD, efficiency } from "../model";
 import { atlasData } from "./data";
 import { heatNow, sampleHeat } from "./gfs";
 import { liveGrids } from "./grids";
-
-/** Beban rata-rata yang dipakai untuk angka tahunan, lihat docs/METODE.md. */
-export const LOAD = 0.62;
 
 /** Listrik, air, dan emisi semua lokasi pada jam ini: daya terpasang x cuaca sekarang x jaringan listrik sekarang. */
 export async function pulseNow(): Promise<PulseReply> {
@@ -17,7 +14,7 @@ export async function pulseNow(): Promise<PulseReply> {
     if (s.status !== "operating" || !s.mw) continue;
     const wb = sampleHeat(heat, "wb", s.lat, s.lon);
     const { pue, wue } = efficiency(wb, "evaporative", s.seg);
-    const it = s.mw * LOAD, draw = it * pue;
+    const it = s.mw * LOAD[s.seg], draw = it * pue;
     // WUE dalam liter per kWh peranti TI, jadi MW x 1000 x L/kWh / 3600 = liter per detik.
     const water = (it * 1000 * wue) / 3600;
     const g = gridFor(grids, s);

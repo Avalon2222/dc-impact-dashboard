@@ -12,9 +12,10 @@ import type { LensId } from "@/lib/lenses";
 import { useLive } from "@/lib/live";
 import type { GridsReply } from "@/lib/liveTypes";
 import { RISK_KEYS, riskWord } from "@/lib/model";
+import { KIND, coverage, officialLine, thin, twhOf } from "@/lib/official";
 import { WORLD_CI } from "@/lib/reading";
 import { useApp } from "@/lib/store";
-import type { Country, Operator, Report, Segment, Site } from "@/lib/types";
+import type { Country, Official, Operator, Report, Segment, Site } from "@/lib/types";
 import { useShowOnGlobe } from "../ask/Cards";
 import { Brief } from "../brief/Brief";
 import { Lines } from "../charts/Lines";
@@ -110,11 +111,13 @@ export function AreaView(p: Props) {
         <dl className={css.figures}>
           <Num label={t("Data centers", "Data center")} v={int(x.n, lang)} sub={[operating && t(`${int(operating)} operating`, `${int(operating, "id")} beroperasi`), x.construction && t(`${int(x.construction)} under construction`, `${int(x.construction, "id")} sedang dibangun`), x.planned && t(`${int(x.planned)} planned`, `${int(x.planned, "id")} direncanakan`)].filter(Boolean).join(", ")} />
           <Num label={t("Computing power today", "Daya komputasi hari ini")} v={x.mw ? join(power(x.mw, lang)) : "–"} est={x.mwKnown < x.mw} sub={x.mw ? (x.mwKnown > 0 ? t(`${join(power(x.mwKnown))} of it published or analyst sized`, `${join(power(x.mwKnown, "id"))} di antaranya diumumkan atau dihitung analis`) : t("Estimated from building size", "Diperkirakan dari luas bangunan")) : undefined} />
-          <Num label={t("Electricity a year", "Listrik setahun")} v={gwh ? join(energy(gwh, lang)) : "–"} est sub={share !== null && gwh ? t(`${fixed(share, share < 1 ? 2 : 1)}% of all the electricity ${inside} uses`, `${fixed(share, share < 1 ? 2 : 1, "id")}% dari seluruh pemakaian listrik ${name}`) : undefined} />
+          <Num label={t("Electricity a year", "Listrik setahun")} v={gwh ? join(energy(gwh, lang)) : "–"} est sub={isC && thin(p.c) ? t(`Only ${Math.max(1, Math.round(coverage(p.c)! * 100))}% of the published figure, because maps miss many sites here`, `Baru ${Math.max(1, Math.round(coverage(p.c)! * 100))}% dari angka yang diumumkan, karena banyak lokasi belum terpetakan`) : share !== null && gwh ? t(`${fixed(share, share < 1 ? 2 : 1)}% of all the electricity ${inside} uses`, `${fixed(share, share < 1 ? 2 : 1, "id")}% dari seluruh pemakaian listrik ${name}`) : undefined} />
           <Num label={t("Water a year", "Air setahun")} v={m3 ? join(water(m3, lang)) : "–"} est sub={m3 ? t(`Basic needs of ${people(m3 / 36.5)} people`, `Kebutuhan dasar ${people(m3 / 36.5, "id")} orang`) : undefined} />
-          <Num label={t("On the way", "Akan datang")} v={coming ?? "–"} sub={coming && x.mw ? t(`${num(x.plan / x.mw, "en", 2)} times what runs today`, `${num(x.plan / x.mw, "id", 2)} kali yang berjalan hari ini`) : undefined} />
+          <Num label={t("On the way", "Akan datang")} v={coming ?? "–"} sub={coming && x.mw ? (x.plan / x.mw < 0.5 ? t(`${num((x.plan / x.mw) * 100, "en", 2)}% of what runs today`, `${num((x.plan / x.mw) * 100, "id", 2)}% dari yang berjalan hari ini`) : t(`${num(x.plan / x.mw, "en", 2)} times what runs today`, `${num(x.plan / x.mw, "id", 2)} kali yang berjalan hari ini`)) : undefined} />
           <Num label={t("In high water stress", "Di daerah rawan air")} v={int(x.stressed, lang)} sub={isC && p.c.iso2 === "SG" ? t("The water map does not count the water Singapore imports", "Peta airnya tidak menghitung air yang diimpor Singapura") : x.n ? t(`${Math.round((x.stressed / x.n) * 100)}% of the sites`, `${Math.round((x.stressed / x.n) * 100)}% dari semua lokasi`) : undefined} />
         </dl>
+
+        {isC && p.c.ref && <Published r={p.c.ref} low={thin(p.c)} />}
 
         <Brief q={isC ? `country=${p.c.iso2}` : `operator=${p.o.slug}`} />
 
@@ -146,6 +149,30 @@ export function AreaView(p: Props) {
         {!isC && p.o.reports.length > 0 && <Reports list={p.o.reports} name={p.o.name} />}
       </article>
     </div>
+  );
+}
+
+/** Angka dari luar atlas, supaya pembaca bisa membandingkannya sendiri. */
+function Published({ r, low }: { r: Official; low: boolean }) {
+  const t = useT();
+  const lang = useLang();
+  return (
+    <aside className={css.published}>
+      <h2>
+        <Src kind={r.kind === "metered" ? "reported" : "estimated"} title={t(KIND[r.kind])} />
+        {t("What others have counted", "Hitungan pihak lain")}
+      </h2>
+      <strong>
+        {twhOf(r, lang)} <small>{t(`of electricity, ${r.y}`, `listrik, ${r.y}`)}</small>
+      </strong>
+      <p>
+        <a href={r.url} target="_blank" rel="noreferrer">
+          {r.by}
+        </a>
+        . {t(KIND[r.kind])}
+        {r.note ? `. ${t(r.note)}` : ""}.{low && ` ${t("Open maps miss many buildings here, so trust this figure over the atlas total.", "Banyak gedung di sini belum terpetakan, jadi pakailah angka ini, bukan total atlas.")}`}
+      </p>
+    </aside>
   );
 }
 
@@ -338,7 +365,8 @@ function Reports({ list, name }: { list: Report[]; name: string }) {
 function countryText(c: Country, name: string, inside: string, share: number | null, lang: "en" | "id"): string {
   const id = lang === "id", mw = c.mw ? join(power(c.mw, lang)) : null, out: string[] = [];
   out.push(id ? `Atlas mencatat ${int(c.n, lang)} data center di ${name}${mw ? `, dengan sekitar ${mw} daya komputasi yang berjalan hari ini` : ""}.` : `The atlas counts ${int(c.n)} data center${c.n === 1 ? "" : "s"} in ${inside}${mw ? `, running about ${mw} of computing today` : ""}.`);
-  if (share !== null && share >= 0.05) out.push(id ? `Listriknya setara ${fixed(share, share < 1 ? 1 : 0, lang)}% dari seluruh pemakaian listrik negara itu.` : `That takes roughly ${fixed(share, share < 1 ? 1 : 0)}% of all the electricity the country uses.`);
+  if (c.ref) out.push(officialLine(c.ref, lang));
+  else if (share !== null && share >= 0.05) out.push(id ? `Listriknya setara ${fixed(share, share < 1 ? 1 : 0, lang)}% dari seluruh pemakaian listrik negara itu.` : `That takes roughly ${fixed(share, share < 1 ? 1 : 0)}% of all the electricity the country uses.`);
   if (c.plan > c.mw * 0.3 && c.plan > 20) out.push(id ? `Rencana yang sudah diumumkan menambah ${join(power(c.plan, lang))} lagi.` : `Announced plans would add another ${join(power(c.plan))}.`);
   if (c.n > 2 && c.stressed / c.n > 0.3) out.push(id ? `${Math.round((c.stressed / c.n) * 100)}% lokasinya berada di daerah yang airnya sudah diperebutkan.` : `${Math.round((c.stressed / c.n) * 100)}% of the sites stand where water is already contested.`);
   if (c.grid) out.push(id ? `Setiap kilowatt jam di sana mengeluarkan ${int(c.grid.ci, lang)} g CO₂, sedangkan rata-rata dunia ${WORLD_CI} g.` : `Every kilowatt hour there emits ${int(c.grid.ci)} g of CO₂, against a world average of ${WORLD_CI} g.`);

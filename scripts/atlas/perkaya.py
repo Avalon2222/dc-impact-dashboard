@@ -51,7 +51,9 @@ KOTA_BETUL = {"colossus-2": "Southaven", "google-council-bluffs-east": "Council 
 # MW TI per 1.000 m2 tapak gedung: batas bawah, tengah, batas atas (persentil 10, 50, 90).
 # Dikalibrasi terhadap 138 kampus yang dayanya diketahui, lihat docs/METODE.md.
 KEPADATAN = {"cloud": (0.9, 2.3, 5.3), "ai": (1.0, 2.6, 6.8), "colo": (0.8, 2.4, 5.5), "telecom": (0.2, 0.7, 2.0), "other": (0.2, 0.7, 2.4)}
-BEBAN = (0.45, 0.62, 0.80)  # bagian kapasitas TI yang rata-rata terpakai
+# Bagian kapasitas TI yang rata-rata terpakai: batas bawah, tengah, batas atas. Gedung sewaan terisi bertahap, jadi jauh
+# lebih rendah. Dicocokkan dengan angka resmi enam negara di bahan/acuan_negara.csv, lihat docs/METODE.md.
+BEBAN = {"cloud": (0.45, 0.62, 0.80), "ai": (0.45, 0.62, 0.80), "colo": (0.20, 0.30, 0.55), "telecom": (0.20, 0.30, 0.55), "other": (0.20, 0.30, 0.55)}
 SUMBER_LISTRIK = ["Coal", "Gas", "Other fossil", "Nuclear", "Hydro", "Wind", "Solar", "Bioenergy", "Other renewables"]
 
 
@@ -248,7 +250,8 @@ def jejak(k: dict, kini: dict | None, e: dict, lap: list[dict], ci: int | None) 
     else:
         it = kini["v"] / pue[1]
     lo, hi = kini.get("lo", it), kini.get("hi", it)
-    it3 = (lo * BEBAN[0], it * BEBAN[1], hi * BEBAN[2])
+    beban = BEBAN[k["seg"]]
+    it3 = (lo * beban[0], it * beban[1], hi * beban[2])
     gwh = [x * p * 8.76 for x, p in zip(it3, pue)]
     air = [x * 8.76e6 * w / 1000 for x, w in zip(it3, wue)]  # m3
     j = {"gwh": [rapi(x) for x in gwh], "m3": [rapi(x) for x in air], "pue": [b(x, 2) for x in pue], "wue": [b(x, 2) for x in wue],
@@ -411,6 +414,7 @@ def ringkas_ke_web(s: list[dict], jg: list, negara_l: dict, a0, laporan: list[di
     for _, r in a0.sort_values("POP_EST").iterrows():
         benua[r["ISO_A2_EH"]] = (int(r["POP_EST"]), r["CONTINENT"], r["SUBREGION"])
     warga = {r["country"]["id"]: int(r["value"]) for r in json.loads((mentah / "penduduk.json").read_text(encoding="utf-8"))[1] if r["value"]}
+    acuan = {r["iso2"]: r for r in pd.read_csv(KURASI / "acuan_negara.csv", keep_default_na=False, dtype=str).to_dict("records")}
     cc = []
     for a, i3, n in neg:
         d = [x for x in s if x["iso2"] == a]
@@ -422,7 +426,8 @@ def ringkas_ke_web(s: list[dict], jg: list, negara_l: dict, a0, laporan: list[di
             "n": len(d), "operating": len(op), "construction": sum(x["status"] == "construction" for x in d), "planned": sum(x["status"] == "planned" for x in d),
             "mw": b(sum(mw), 0), "mwLo": b(sum(x["mw"].get("lo", x["mw"]["v"]) for x in op if x["mw"]), 0), "mwHi": b(sum(x["mw"].get("hi", x["mw"]["v"]) for x in op if x["mw"]), 0),
             "mwKnown": b(sum(x["mw"]["v"] for x in op if x["mw"] and x["mw"]["basis"] != "model"), 0), "sized": len(mw),
-            "gwh": b(sum(x["foot"]["gwh"][1] for x in op if x["foot"]), 0), "plan": b(sum(x["plan"]["v"] for x in d if x["plan"]), 0),
+            "gwh": b(sum(x["foot"]["gwh"][1] for x in op if x["foot"]), 0), "gwhLo": b(sum(x["foot"]["gwh"][0] for x in op if x["foot"]), 0), "gwhHi": b(sum(x["foot"]["gwh"][2] for x in op if x["foot"]), 0),
+            "plan": b(sum(x["plan"]["v"] for x in d if x["plan"]), 0), "ref": acuan_negara(acuan.get(a)),
             "risk": b(float(np.mean([x["risk"]["total"] for x in d])), 0), "stressed": sum((x["risk"]["water"] or 0) >= 60 for x in d),
             "ops": collections.Counter(x["op"] for x in d if x["op"]).most_common(8), "seg": [sum(x["seg"] == q for x in d) for q in kode["seg"]],
             "grid": g, "bbox": [min(x["lon"] for x in d), min(x["lat"] for x in d), max(x["lon"] for x in d), max(x["lat"] for x in d)],
@@ -465,6 +470,15 @@ def ringkas_ke_web(s: list[dict], jg: list, negara_l: dict, a0, laporan: list[di
     print(json.dumps({k: v for k, v in meta.items() if k != "world"}, indent=1))
 
 
+def acuan_negara(r: dict | None) -> dict | None:
+    """Angka listrik data center dari lembaga negara atau analis, dipajang di sebelah hitungan atlas."""
+    if not r:
+        return None
+    angka = {k: float(r[a]) for k, a in (("twh", "twh"), ("lo", "bawah"), ("hi", "atas"), ("share", "persen")) if r[a]}
+    j = {"y": int(r["tahun"]), **angka, "kind": r["jenis"], "fit": r["dipakai"] == "1", "by": r["sumber"], "url": r["url"]}
+    return j | ({"note": {"en": r["catatan_en"], "id": r["catatan_id"]}} if r["catatan_en"] else {})
+
+
 def tabel(s: list[dict], cc: list[dict]) -> None:
     """Dua tabel CSV siap pakai untuk dibuka di Excel, notebook, atau proyek lain."""
     jenis = {"cloud": "cloud", "ai": "AI", "colo": "kolokasi", "telecom": "telekomunikasi", "other": "perusahaan/publik"}
@@ -479,6 +493,7 @@ def tabel(s: list[dict], cc: list[dict]) -> None:
     negara = [{
         "negara": c["name"], "benua": c["continent"], "penduduk": c["pop"], "jumlah": c["n"], "beroperasi": c["operating"], "dibangun": c["construction"], "direncanakan": c["planned"],
         "mw": c["mw"], "mw_rencana": c["plan"], "listrik_gwh": c["gwh"], "persen_listrik_negara": b(c["gwh"] / c["grid"]["twh"] / 10, 2) if c["grid"] and c["grid"].get("twh") else None,
+        "listrik_resmi_gwh": c["ref"] and round(c["ref"]["twh"] * 1000), "tahun_resmi": c["ref"] and c["ref"]["y"],
         "co2_g_kwh": c["grid"] and c["grid"]["ci"], "risiko": c["risk"], "rawan_air": c["stressed"]} for c in sorted(cc, key=lambda x: -x["n"])]
     (PUBLIK / "tabel").mkdir(exist_ok=True)
     for nama, baris in (("data_center_dunia.csv", situs), ("data_center_negara.csv", negara)):

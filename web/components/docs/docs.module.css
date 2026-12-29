@@ -32,6 +32,30 @@
 .rows b { display: block; height: 100%; border-radius: 3px; background: var(--bar); }
 .rows p { grid-column: 1 / -1; font-size: 13.5px; line-height: 1.45; color: var(--ink-3); }
 
+.key { display: flex; flex-wrap: wrap; gap: 6px 26px; margin: 18px 0 6px; font-size: 14px; color: var(--ink-2); }
+.key li { display: flex; align-items: center; gap: 10px; }
+.sq { display: block; width: 4px; height: 18px; border-radius: 2px; background: var(--ink); }
+.dia { display: block; width: 10px; height: 10px; border-radius: 1.5px; background: var(--series-1); transform: rotate(45deg); }
+.against { width: 100%; border-collapse: collapse; font-size: 15px; line-height: 1.4; }
+.against thead th { padding: 6px 24px 10px 0; font-size: 13.5px; font-weight: 440; text-align: left; vertical-align: bottom; color: var(--ink-3); }
+.against tbody th[scope="rowgroup"] { padding: 22px 0 9px; font-size: 14px; font-weight: 600; text-align: left; color: var(--ink-2); }
+.against tbody th[scope="row"] { width: 15%; padding: 11px 24px 11px 0; font-weight: 560; text-align: left; }
+.against td { padding: 11px 24px 11px 0; }
+.against td:last-child { padding-right: 0; width: 27%; }
+.against td:nth-child(2) { width: 34%; }
+.against tr:not(:first-child) > * { border-top: 1px solid var(--line); }
+.against td:nth-child(3), .against td:nth-child(4) { font-weight: 580; white-space: nowrap; }
+.against small { font-size: 13.5px; font-weight: 440; color: var(--ink-3); }
+.against td:last-child small { display: block; }
+.against a { text-decoration: none; }
+.against a:hover { text-decoration: underline; }
+.axis, .track { position: relative; display: block; height: 18px; }
+.axis em { position: absolute; bottom: 0; translate: -50% 0; white-space: nowrap; }
+.track u { position: absolute; top: -11px; bottom: -11px; width: 1px; background: var(--line); }
+.track b { position: absolute; top: 7px; height: 4px; border-radius: 2px; background: color-mix(in srgb, var(--series-1) 38%, transparent); }
+.track i { position: absolute; top: 4px; margin-left: -5px; box-shadow: 0 0 0 2px var(--ground); }
+.track .sq { top: -4px; height: 26px; margin-left: -2px; }
+
 .methods { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: 18px; overflow: hidden; }
 .methods article { padding: 24px 26px 28px; background: var(--panel); transition: background-color var(--dusk) ease; }
 .methods h3 { font-size: 20px; font-weight: 640; letter-spacing: -0.014em; }
@@ -72,4 +96,18 @@
   .sets li { grid-template-columns: 1fr auto; }
   .sets a, .sets p { grid-column: 1 / -1; }
   .params > div { grid-template-columns: 116px 1fr; }
+  .against, .against thead, .against tbody, .against tr, .against th, .against td { display: block; }
+  .against thead tr > :not(:nth-child(2)) { display: none; }
+  .against thead th { padding: 0 0 4px; }
+  .against tbody tr:not(:first-child) { display: grid; grid-template-columns: 1fr auto auto; gap: 2px 16px; align-items: baseline; padding: 11px 0 13px; border-top: 1px solid var(--line); }
+  .against tr:not(:first-child) > * { border: 0; }
+  .against tbody th[scope="row"], .against tbody td, .against tbody td:last-child { width: auto; padding: 0; }
+  .against td:nth-child(2), .against tbody td:last-child { grid-column: 1 / -1; }
+  .against tbody td:nth-child(2) { order: 1; width: auto; margin: 7px 0 6px; }
+  .against tbody td:last-child { order: 2; font-size: 14px; }
+  .against td:last-child small { display: inline; margin-left: 8px; }
+  .against td:nth-child(3)::before, .against td:nth-child(4)::before { content: ""; display: inline-block; width: 8px; height: 8px; margin-right: 8px; border-radius: 1.5px; background: var(--ink); }
+  .against td:nth-child(3)::before { background: var(--series-1); transform: rotate(45deg); }
+  .against td:nth-child(4)::before { width: 4px; height: 14px; vertical-align: -2px; }
+  .track u { top: 0; bottom: 0; }
 }

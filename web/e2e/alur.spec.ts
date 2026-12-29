@@ -152,3 +152,11 @@ dasar.describe("ponsel", () => {
     }
   });
 });
+
+test("angka yang diumumkan tampil di sebelah total atlas", async ({ page }) => {
+  await page.goto("/country/cn");
+  await expect(page.getByText("What others have counted")).toBeVisible();
+  await expect(page.getByText("trust this figure over the atlas total")).toBeVisible();
+  await page.goto("/sources");
+  await expect(page.locator("#check tbody tr").filter({ hasText: "Ireland" })).toContainText("7.66 TWh");
+});

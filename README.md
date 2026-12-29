@@ -72,7 +72,9 @@ Data center jarang terbuka soal pemakaiannya, jadi atlas ini tidak pernah mencam
 
 Hanya sedikit lokasi yang mengumumkan dayanya, tetapi yang sedikit itu justru yang raksasa: sekitar sepertiga dari
 seluruh megawatt di atlas berasal dari pengumuman atau hitungan analis. Sisanya dihitung dari luas bangunan dengan model
-yang dikalibrasi pada 138 kampus. Totalnya sekitar 480 TWh setahun, berdekatan dengan perkiraan International Energy Agency.
+yang dikalibrasi pada 138 kampus. Total
+listriknya dicocokkan dengan angka yang diumumkan di 14 negara, dan keduanya dipajang berdampingan di halaman
+[Sources](https://aquarius.adammucoffa.com/sources#check).
 
 Semua rumus, bobot, dan batasnya ada di [**docs/METODE.md**](docs/METODE.md).
 

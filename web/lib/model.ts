@@ -50,6 +50,8 @@ export function riskOf(e: Env): Risk {
 
 export type Cooling = "evaporative" | "hybrid" | "dry";
 
+/** Bagian kapasitas yang rata-rata terpakai, sama dengan BEBAN di scripts/atlas/perkaya.py. */
+export const LOAD: Record<Segment, number> = { cloud: 0.62, ai: 0.62, colo: 0.3, telecom: 0.3, other: 0.3 };
 const SEGMENT_PUE: Record<Segment, number> = { cloud: 0.05, ai: 0.08, colo: 0.28, telecom: 0.45, other: 0.45 };
 
 /** PUE dan WUE yang wajar untuk iklim setempat dan jenis pendinginnya. */

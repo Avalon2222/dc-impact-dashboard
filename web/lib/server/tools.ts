@@ -7,10 +7,11 @@ import { describe, fold, interpret } from "../interpret";
 import { pick, type Lang, type Text } from "../text";
 import { RISK, SEG, countryName } from "../labels";
 import { RISK_KEYS, riskWord, type Cooling } from "../model";
+import { officialLine, thin } from "../official";
 import { reading, riskDetail } from "../reading";
 import type { Atlas } from "../atlas";
-import type { RiskKey, Segment, Site, Status } from "../types";
-import { atlasData, boundsData, siteDetail, type Bounds } from "./data";
+import type { Country, RiskKey, Segment, Site, Status } from "../types";
+import { atlasData, boundsData, countriesData, siteDetail, type Bounds } from "./data";
 import { placeLines, siteLines } from "./dossier";
 import { cloudNow } from "./cloud";
 import { liveGrids } from "./grids";
@@ -71,6 +72,12 @@ export function bounds(list: Site[], b: Bounds, k: keyof typeof SPOT): [number, 
   return [lo, hi];
 }
 
+/** Angka listrik nasional dari luar atlas. Kalau atlas jelas kurang lengkap di sana, itu ikut dikatakan. */
+const published = (c: Country | undefined) => (c?.ref ? `${officialLine(c.ref, "en")}${thin(c) ? " Open maps miss many sites in this country, so the atlas total is far too low: lead with the published figure." : ""}` : undefined);
+const names = (l: Country[], lang: Lang) => new Intl.ListFormat(lang === "id" ? "id" : "en", { type: "conjunction" }).format(l.map((c) => (lang === "id" ? countryName(c.iso2, c.name, lang) : c.name)));
+const holes = (lands: Country[]) => lands.filter(thin).sort((x, y) => y.ref!.twh - x.ref!.twh);
+const holesNote = (lands: Country[]): Text => ({ en: `These are atlas totals. Open maps miss many sites in ${names(holes(lands), "en")}, so those are too low.`, id: `Ini total di atlas. Banyak lokasi di ${names(holes(lands), "id")} belum terpetakan, jadi totalnya terlalu rendah.` });
+
 /** Seberapa kuat dasar angka totalnya, ditulis sebagai kalimat supaya model tidak menebak sendiri. */
 function footing(list: Site[]): string {
   const run = list.filter((s) => s.status === "operating"), sized = run.filter((s) => s.mw), sum = (l: Site[]) => l.reduce((a, s) => a + (s.mw ?? 0), 0);
@@ -115,7 +122,7 @@ function measure(list: Site[], m: Metric): number {
   return m === "n" ? list.length : m === "stressed" ? list.filter((s) => (s.water ?? 0) >= 60).length : m === "risk" || m === "ci" ? mean(m) : add(m);
 }
 
-export function rank(atlas: Atlas, by: "country" | "operator" | "type", metric: Metric, sites: Site[], b: Bounds, limit = 8, asc = false): Out {
+export function rank(atlas: Atlas, by: "country" | "operator" | "type", metric: Metric, sites: Site[], b: Bounds, limit = 8, asc = false, lands: Country[] = []): Out {
   const groups = new Map<string, Site[]>();
   for (const s of sites) {
     const k = by === "country" ? s.iso2 : by === "operator" ? s.op : s.seg;
@@ -128,8 +135,8 @@ export function rank(atlas: Atlas, by: "country" | "operator" | "type", metric: 
     .slice(0, limit);
   const name = (k: string) => (by === "country" ? (atlas.countries.find((c) => c.iso2 === k)?.name ?? k) : by === "type" ? pick(SEG[k as Segment], "en") : k);
   return {
-    facts: { metric, by, rows: rows.map((r) => ({ name: name(r.k), ...(by === "country" ? { link: `/country/${r.k.toLowerCase()}` } : by === "operator" ? { link: `/operator/${slugify(r.k)}` } : {}), value: Math.round(r.v * 10) / 10, range: r.span, sites: r.n })), unit: { n: "sites", mw: "MW", plan: "MW", gwh: "GWh/year", m3: "cubic metres/year", stressed: "sites", risk: "0-100", ci: "gCO2/kWh" }[metric], ...(metric === "mw" || metric === "gwh" || metric === "m3" ? { certainty_of_totals: footing(sites) } : {}) },
-    cards: rows.length > 1 ? [{ kind: "rank", title: METRIC[metric], unit: metric, rows: rows.map((r) => ({ label: name(r.k), v: r.v, href: by === "country" ? `/country/${r.k.toLowerCase()}` : by === "operator" ? `/operator/${slugify(r.k)}` : undefined, sub: by === "country" ? r.k : undefined })) }] : [],
+    facts: { metric, by, rows: rows.map((r) => ({ name: name(r.k), ...(by === "country" ? { link: `/country/${r.k.toLowerCase()}` } : by === "operator" ? { link: `/operator/${slugify(r.k)}` } : {}), value: Math.round(r.v * 10) / 10, range: r.span, sites: r.n, ...(by === "country" && metric === "gwh" ? { published: published(lands.find((c) => c.iso2 === r.k)) } : {}) })), unit: { n: "sites", mw: "MW", plan: "MW", gwh: "GWh/year", m3: "cubic metres/year", stressed: "sites", risk: "0-100", ci: "gCO2/kWh" }[metric], ...(metric === "mw" || metric === "gwh" || metric === "m3" ? { certainty_of_totals: footing(sites), ...(by === "country" ? { gaps: `Open maps miss many sites in some countries. ${holes(lands).map((c) => `${c.name}: ${officialLine(c.ref!, "en")}`).join(" ")} Correct the order with these published figures and say so.` } : {}) } : {}) },
+    cards: rows.length > 1 ? [{ kind: "rank", title: METRIC[metric], unit: metric, rows: rows.map((r) => ({ label: name(r.k), v: r.v, href: by === "country" ? `/country/${r.k.toLowerCase()}` : by === "operator" ? `/operator/${slugify(r.k)}` : undefined, sub: by === "country" ? r.k : undefined })), ...(by === "country" && ["mw", "gwh", "m3"].includes(metric) && sites.length > 2500 && lands.length ? { note: holesNote(lands) } : {}) }] : [],
   };
 }
 
@@ -188,7 +195,9 @@ export async function runTool(name: string, a: Args, lang: Lang = "en"): Promise
       if (sort) f.sort = { key: sort as SortKey, dir: a.order === "asc" ? "asc" : "desc" };
       const lim = n1(a.limit);
       if (lim) f.limit = Math.max(1, Math.min(10, Math.round(lim)));
-      return listing(atlas, f, await boundsData()).out;
+      const { out } = listing(atlas, f, await boundsData());
+      const own = f.iso2?.length === 1 && !f.ops && !f.seg && !f.min && !f.text ? published((await countriesData()).find((c) => c.iso2 === f.iso2![0])) : undefined;
+      return own ? { ...out, facts: { ...(out.facts as object), published_national_electricity: own } } : out;
     }
     case "get_site": {
       const [s, ...more] = findSites(atlas, str(a.name) ?? "");
@@ -200,12 +209,12 @@ export async function runTool(name: string, a: Args, lang: Lang = "en"): Promise
       const p = str(a.place), r = p ? await placeFilter(atlas, p) : null;
       const seg = one(a.type, ["cloud", "ai", "colo", "telecom", "other"] as const);
       const sites = runFilter(atlas.sites, { ...(r?.filter ?? {}), ...(seg ? { seg: [seg] } : {}) });
-      return rank(atlas, one(a.by, ["country", "operator", "type"] as const) ?? "country", one(a.metric, ["n", "mw", "plan", "gwh", "m3", "stressed", "risk", "ci"] as const) ?? "n", sites, await boundsData(), Math.max(2, Math.min(10, n1(a.limit) ?? 8)), a.order === "asc");
+      return rank(atlas, one(a.by, ["country", "operator", "type"] as const) ?? "country", one(a.metric, ["n", "mw", "plan", "gwh", "m3", "stressed", "risk", "ci"] as const) ?? "n", sites, await boundsData(), Math.max(2, Math.min(10, n1(a.limit) ?? 8)), a.order === "asc", await countriesData());
     }
     case "compare": {
       const items = (Array.isArray(a.items) ? a.items : []).map(str).filter((x): x is string => Boolean(x)).slice(0, 4);
       const areas = await Promise.all(items.map(async (i) => ({ i, u: interpret(i, atlas) })));
-      if (areas.length > 1 && areas.every((x) => x.u.places.length === 1 && !x.u.rest.length)) return comparePlaces(atlas, await boundsData(), areas.map((x) => ({ label: x.u.places[0].label, filter: { near: x.u.filter.near, admin: x.u.filter.admin, iso2: x.u.filter.iso2 } })));
+      if (areas.length > 1 && areas.every((x) => x.u.places.length === 1 && !x.u.rest.length)) return comparePlaces(atlas, await boundsData(), areas.map((x) => ({ label: x.u.places[0].label, filter: { near: x.u.filter.near, admin: x.u.filter.admin, iso2: x.u.filter.iso2 } })), await countriesData());
       const found = items.map((i) => findSites(atlas, i, 1)[0]).filter(Boolean);
       const ds = await Promise.all(found.map((s) => siteDetail(s.id)));
       return { facts: ds.map((d) => ({ id: d!.id, about: siteLines(d!, lang) })), cards: found.length > 1 ? [{ kind: "compare", ids: found.map((s) => s.id) }] : [] };
@@ -236,10 +245,10 @@ export async function runTool(name: string, a: Args, lang: Lang = "en"): Promise
   return { facts: { error: "Unknown tool" } };
 }
 
-function comparePlaces(atlas: Atlas, b: Bounds, places: { label: string; filter: Filter }[]): Out {
+function comparePlaces(atlas: Atlas, b: Bounds, places: { label: string; filter: Filter }[], lands: Country[]): Out {
   const rows = places.map((p) => ({ label: p.label, sites: runFilter(atlas.sites, p.filter) }));
   return {
-    facts: rows.map((r) => ({ place: r.label, sites: r.sites.length, estimated_mw: r0(measure(r.sites, "mw")), planned_mw: r0(measure(r.sites, "plan")), estimated_electricity_gwh_per_year: r0(measure(r.sites, "gwh")), estimated_water_million_litres_per_year: r0(measure(r.sites, "m3") / 1000), water_range: bounds(r.sites, b, "m3").map((v) => r0(v / 1000)), certainty_of_totals: footing(r.sites), average_risk: r0(measure(r.sites, "risk")), grid_g_co2_per_kwh: r0(measure(r.sites, "ci")), in_high_water_stress: measure(r.sites, "stressed") })),
+    facts: rows.map((r) => ({ place: r.label, sites: r.sites.length, estimated_mw: r0(measure(r.sites, "mw")), planned_mw: r0(measure(r.sites, "plan")), estimated_electricity_gwh_per_year: r0(measure(r.sites, "gwh")), estimated_water_million_litres_per_year: r0(measure(r.sites, "m3") / 1000), water_range: bounds(r.sites, b, "m3").map((v) => r0(v / 1000)), certainty_of_totals: footing(r.sites), published_national_electricity: published(lands.find((c) => c.name === r.label)), average_risk: r0(measure(r.sites, "risk")), grid_g_co2_per_kwh: r0(measure(r.sites, "ci")), in_high_water_stress: measure(r.sites, "stressed") })),
     cards: (["mw", "m3", "risk", "ci"] as Metric[]).map((m) => ({ kind: "rank", title: METRIC[m], unit: m, rows: rows.map((r) => ({ label: r.label, v: measure(r.sites, m), sub: undefined })) })),
   };
 }
@@ -260,7 +269,7 @@ export async function plain(q: string, lang: Lang, about?: string): Promise<{ te
     }
   }
   if (u.compare && u.places.length > 1) {
-    const r = comparePlaces(atlas, await boundsData(), u.places.slice(0, 4).map((p) => ({ label: p.label, filter: p.near ? { near: p.near } : { admin: p.admin, iso2: p.iso2 } })));
+    const r = comparePlaces(atlas, await boundsData(), u.places.slice(0, 4).map((p) => ({ label: p.label, filter: p.near ? { near: p.near } : { admin: p.admin, iso2: p.iso2 } })), await countriesData());
     return { sure: true, cards: r.cards ?? [], text: id ? `Ini perbandingan ${u.places.map((p) => p.label).join(" dan ")} menurut daya, air, risiko, dan karbon.` : `Here is how ${u.places.map((p) => p.label).join(" and ")} compare on power, water, risk and carbon.` };
   }
   const named = u.sure ? [] : findSites(atlas, q.replace(/^(what|tell me|show me|apa|ceritakan|jelaskan)\b.*?\b(about|is|tentang|itu)\b/i, "").replace(/[?.!]+$/, ""), 3);

@@ -136,6 +136,7 @@ export function CardView({ card, onGo }: { card: Card; onGo: () => void }) {
         <section className={css.card}>
           <h3>{t(card.title)}</h3>
           <Bars rows={card.rows.map((r) => ({ key: r.label, label: r.sub?.length === 2 ? countryName(r.sub, r.label, lang) : r.label, v: r.v, text: rankValue(r.v, card.unit, lang), href: r.href }))} />
+          {card.note && <p className={css.note}>{t(card.note)}</p>}
         </section>
       );
     case "compare": {

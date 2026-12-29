@@ -70,7 +70,10 @@ meleset jauh, jadi rentangnya sengaja lebar. Gedung di bawah 400 m² tidak diber
 GWh per tahun = MW × beban × PUE × 8,76
 ```
 
-- **Beban** 0,62, dengan batas 0,45 dan 0,80. Komputer jarang bekerja penuh.
+- **Beban** adalah bagian kapasitas yang rata-rata benar-benar terpakai: 0,62 untuk cloud dan AI (batas 0,45 dan 0,80),
+  serta 0,30 untuk ruang sewaan, telekomunikasi, dan milik perusahaan (batas 0,20 dan 0,55). Ruang sewaan terisi bertahap,
+  jadi listriknya jauh di bawah daya terpasang. Kedua angka ini dicari dengan mencocokkan total atlas dengan angka yang
+  diumumkan di enam negara yang petanya lengkap, lihat [bagian 11](#11-seberapa-masuk-akal).
 - **PUE** memakai angka resmi kalau operatornya mengumumkan. Kalau tidak: `1,05 + 0,0098 × suhu bola basah rata-rata`
   ditambah 0,05 (cloud), 0,08 (AI), 0,28 (kolokasi), atau 0,45 (telekomunikasi dan lainnya). Kemiringannya dihitung dari
   62 lokasi yang mengumumkan PUE (r = 0,57).
@@ -160,14 +163,39 @@ tersedia, jawabannya disusun langsung dari data tanpa AI.
 
 ## 11. Seberapa masuk akal?
 
-Total perkiraan atlas untuk semua lokasi yang berjalan sekitar 480 TWh setahun, dengan rentang 190 sampai 1.370 TWh.
-International Energy Agency memperkirakan seluruh data center dunia memakai sekitar 415 TWh pada 2024 dan tumbuh sekitar
-12% setahun, jadi hasil keduanya berdekatan. Kecocokan total tidak membuktikan tiap gedungnya benar.
+Di 14 negara, listrik data center sudah dihitung pihak lain: badan statistik, operator jaringan, atau analis. Enam yang
+petanya lengkap dipakai untuk menetapkan beban di bagian 4. Sisanya hanya dicocokkan, tidak ikut menentukan apa pun.
+
+| Negara | Atlas, TWh | Diumumkan, TWh | Tahun | Sumber | Dipakai |
+|---|---:|---:|---|---|---|
+| Amerika Serikat | 229 | 224 | 2025 | [International Energy Agency](https://www.iea.org/data-and-statistics/data-product/key-questions-on-energy-and-ai) | ya |
+| Irlandia | 9,3 | 7,7 | 2025 | [Central Statistics Office](https://www.cso.ie/en/releasesandpublications/ep/p-dcmec/datacentresmeteredelectricityconsumption2025/keyfindings/) | ya |
+| Britania Raya | 8,6 | 7,6 | 2025 | [NESO](https://www.datacenterdynamics.com/en/news/uk-grid-operator-high-uncertainty-on-data-center-growth-makes-forecasting-hard-could-range-from-30-71twh-by-2050/) | ya |
+| Prancis | 5,3 | 4,3 sampai 6,0 | 2024 | [SDES](https://www.statistiques.developpement-durable.gouv.fr/la-consommation-delectricite-des-data-centers-en-2024) | ya |
+| Australia | 6,6 | 5,1 | 2026 | [AEMO](https://www.aemo.com.au/-/media/files/electricity/nem/planning_and_forecasting/nem_esoo/2026/2026-esoo-data-centre-forecasting-overview.pdf) | ya |
+| Belanda | 5,0 | 5,1 | 2024 | [Statistics Netherlands](https://www.cbs.nl/en-gb/news/2025/51/data-centres-consume-4-6-percent-of-the-netherlands-electricity) | ya |
+| Tiongkok | 14,8 | 117 | 2025 | [International Energy Agency](https://www.iea.org/data-and-statistics/data-product/key-questions-on-energy-and-ai) |  |
+| Jerman | 7,1 | 21,3 | 2025 | [Borderstep Institute for Bitkom](https://www.bitkom.org/print/pdf/node/25611) |  |
+| Jepang | 1,5 | 19,0 | 2024 | [Wood Mackenzie](https://www.woodmac.com/press-releases/japan-data-centers-power-demand/) |  |
+| India | 1,8 | 10,0 sampai 15,0 | 2024 | [Deloitte](https://thewire.in/energy/indias-data-centre-capacity-estimated-to-increase-six-fold-to-put-more-pressure-on-state-grids) |  |
+| Malaysia | 7,1 | 10,5 | 2026 | [Ministry of Energy Transition](https://www.nst.com.my/amp/news/nation/2026/07/1477411/data-centre-power-demand-peninsular-malaysia-surge-31pct-2035) |  |
+| Korea Selatan | 0,4 | 8,2 | 2025 | [11th Basic Plan for electricity](https://cm.asiae.co.kr/en/article/2025031717174507098) |  |
+| Norwegia | 0,7 | 3,3 | 2025 | [NVE and Elhub](https://www.nve.no/media/20262/metodenotat-framskriving-datasentre-2026.pdf) |  |
+| Indonesia | 2,8 | 2,4 | 2026 | [PLN](https://katadata.co.id/berita/energi/6ab78979234da/konsumsi-listrik-data-center-yang-dilayani-pln-capai-2378-gwh) |  |
+
+Setelah angka yang diumumkan dibawa ke tahun 2026 (dengan anggapan tumbuh 17% setahun di Amerika Serikat dan 8% di negara
+lain), selisih di enam negara pertama antara 16% di bawah dan 31% di atas. Angka itu tersimpan di
+[`acuan_negara.csv`](../scripts/atlas/bahan/acuan_negara.csv) dan tampil di halaman tiap negara.
+
+Total atlas untuk semua lokasi yang berjalan sekitar 340 TWh setahun, dengan rentang 150 sampai 1.060 TWh.
+International Energy Agency menghitung 485 TWh untuk seluruh dunia pada 2025. Selisihnya terutama lokasi yang belum
+terpetakan: di Tiongkok saja lebih dari 100 TWh. Kecocokan total juga tidak membuktikan tiap gedungnya benar.
 
 ## 12. Yang belum tercakup
 
-- Ruang server kecil dan bangunan tanpa tanda belum tercatat. Tiongkok, Rusia, dan sebagian Afrika lebih sepi daripada
-  kenyataannya karena pemetanya lebih sedikit.
+- Ruang server kecil dan bangunan tanpa tanda belum tercatat. Tiongkok, Jepang, Korea Selatan, India, Rusia, dan
+  sebagian Afrika jauh lebih sepi daripada kenyataannya karena pemetanya lebih sedikit. Di negara yang total atlasnya
+  kurang dari 60% angka yang diumumkan, halamannya menyarankan pembaca memakai angka yang diumumkan.
 - Sebagian besar operator tidak mengumumkan daya atau air per lokasi.
 - Aqueduct menilai Singapura tidak punya tekanan air karena daerah alirannya kecil dan impor airnya tidak dihitung.
 - Iklim memakai rata-rata 1970 sampai 2000, jadi panas sekarang cenderung sedikit lebih tinggi.

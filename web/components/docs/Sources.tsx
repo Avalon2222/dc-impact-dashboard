@@ -2,13 +2,14 @@
 import { useMemo } from "react";
 import { ago, dateText, fixed, int, join, power, energy } from "@/lib/format";
 import { useLang, useT, type Text } from "@/lib/i18n";
-import { BASIS, GRADE } from "@/lib/labels";
+import { BASIS, GRADE, countryName } from "@/lib/labels";
 import { useLive } from "@/lib/live";
 import type { CloudReply, Feed, GridsReply, HazardsReply, HeatMeta, NewsReply } from "@/lib/liveTypes";
-import { RISK_WEIGHTS } from "@/lib/model";
+import { LOAD, RISK_WEIGHTS } from "@/lib/model";
+import { KIND, twhOf } from "@/lib/official";
 import { REPO_URL, SITE_URL } from "@/lib/site";
 import { useApp } from "@/lib/store";
-import type { Basis, Grade, Meta } from "@/lib/types";
+import type { Basis, Country, Grade, Meta } from "@/lib/types";
 import page from "../shell/page.module.css";
 import { Src } from "../ui";
 import css from "./docs.module.css";
@@ -33,7 +34,7 @@ const SETS: { name: string; url: string; use: Text; when: Text; terms: string }[
 
 const METHODS: { name: Text; rule: Text; text: Text }[] = [
   { name: { en: "Power", id: "Daya" }, rule: { en: "MW = footprint × density", id: "MW = luas bangunan × kepadatan" }, text: { en: "A published or analyst figure always wins. Without one, the footprint of the building is multiplied by a typical density for that kind of site: 2.3 MW per 1,000 m² for cloud, 2.6 for AI, 2.4 for colocation. The densities come from 138 campuses where both numbers are known. They explain about half of the variation, so the range on each page is wide on purpose.", id: "Angka resmi atau angka analis selalu didahulukan. Kalau tidak ada, luas bangunan yang terlihat dari atas dikalikan kepadatan daya yang lazim untuk jenisnya: 2,3 MW per 1.000 m² untuk cloud, 2,6 untuk AI, 2,4 untuk kolokasi. Kepadatan ini dihitung dari 138 kampus yang kedua angkanya diketahui. Hasilnya menjelaskan sekitar separuh perbedaannya, jadi rentang di tiap halaman sengaja dibuat lebar." } },
-  { name: { en: "Electricity", id: "Listrik" }, rule: { en: "GWh = MW × load × 8.76 × PUE", id: "GWh = MW × beban × 8,76 × PUE" }, text: { en: "Computers rarely run flat out, so we assume 62% load, with 45% and 80% as the bounds. PUE, the overhead for cooling and losses, rises with the local wet-bulb temperature. That slope was fitted on 62 sites that publish theirs.", id: "Komputer jarang bekerja penuh, jadi bebannya dianggap 62%, dengan batas 45% dan 80%. PUE, yaitu tambahan listrik untuk pendingin dan rugi daya, naik mengikuti suhu bola basah setempat. Kemiringannya dihitung dari 62 lokasi yang mengumumkan angkanya." } },
+  { name: { en: "Electricity", id: "Listrik" }, rule: { en: "GWh = MW × load × 8.76 × PUE", id: "GWh = MW × beban × 8,76 × PUE" }, text: { en: `Halls rarely run full. Cloud and AI campuses are taken at ${LOAD.cloud * 100}% of their capacity, rented and company halls at ${LOAD.colo * 100}%, because those fill up slowly. The two loads were set so that the atlas matches published totals in six well-mapped countries. PUE, the overhead for cooling and losses, rises with the local wet-bulb temperature. That slope was fitted on 62 sites that publish theirs.`, id: `Ruang server jarang terisi penuh. Kampus cloud dan AI dihitung ${LOAD.cloud * 100}% dari kapasitasnya, ruang sewaan dan milik perusahaan ${LOAD.colo * 100}%, karena terisinya bertahap. Kedua beban ini ditetapkan supaya total atlas cocok dengan angka yang diumumkan di enam negara yang petanya lengkap. PUE, yaitu tambahan listrik untuk pendingin dan rugi daya, naik mengikuti suhu bola basah setempat. Kemiringannya dihitung dari 62 lokasi yang mengumumkan angkanya.` } },
   { name: { en: "Water", id: "Air" }, rule: { en: "L per kWh = exp(0.176 × wet bulb − 3.74)", id: "L per kWh = exp(0,176 × bola basah − 3,74)" }, text: { en: "Liters per kilowatt hour climb steeply in warm, humid places. The curve is fitted on 26 AWS regions with published figures (r = 0.75). It covers water used on site. Water used by power plants is not included.", id: "Liter per kilowatt jam naik tajam di tempat yang panas dan lembap. Kurvanya dihitung dari 26 wilayah AWS yang mengumumkan angkanya (r = 0,75). Yang dihitung hanya air di lokasi. Air yang dipakai pembangkit listrik tidak termasuk." } },
   { name: { en: "Carbon", id: "Karbon" }, rule: { en: "t CO₂ = GWh × g per kWh", id: "t CO₂ = GWh × g per kWh" }, text: { en: "Location based: what the local grid emitted, whatever green certificates the operator buys. Live grid figures use the median life-cycle factors of the IPCC, so they can differ slightly from the yearly average.", id: "Berbasis lokasi: yang dihitung adalah emisi jaringan setempat, apa pun sertifikat hijau yang dibeli operatornya. Angka jaringan langsung memakai faktor siklus hidup median dari IPCC, jadi bisa sedikit berbeda dari rata-rata tahunan." } },
   { name: { en: "Risk", id: "Risiko" }, rule: { en: "60% weighted mean + 40% worst", id: "60% rata-rata berbobot + 40% yang terburuk" }, text: { en: `Six risks from 0 to 100: water ${RISK_WEIGHTS.water * 100}%, flood ${RISK_WEIGHTS.flood * 100}%, heat ${RISK_WEIGHTS.heat * 100}%, earthquake ${RISK_WEIGHTS.quake * 100}%, cyclone ${RISK_WEIGHTS.storm * 100}% and drought ${RISK_WEIGHTS.drought * 100}%. The worst one counts extra, because a single disaster is enough. It describes the place. It does not know how well the building is protected.`, id: `Enam risiko dari 0 sampai 100: air ${RISK_WEIGHTS.water * 100}%, banjir ${RISK_WEIGHTS.flood * 100}%, panas ${RISK_WEIGHTS.heat * 100}%, gempa ${RISK_WEIGHTS.quake * 100}%, siklon ${RISK_WEIGHTS.storm * 100}%, dan kekeringan ${RISK_WEIGHTS.drought * 100}%. Yang terburuk dihitung lebih berat, karena satu bencana saja sudah cukup. Nilai ini menggambarkan tempatnya, bukan seberapa kuat perlindungan bangunannya.` } },
@@ -41,7 +42,7 @@ const METHODS: { name: Text; rule: Text; text: Text }[] = [
 ];
 
 const GAPS: Text[] = [
-  { en: "Small server rooms and unmarked buildings are missing. China, Russia and parts of Africa are thinner than reality because fewer people map them.", id: "Ruang server kecil dan bangunan tanpa tanda belum tercatat. Tiongkok, Rusia, dan sebagian Afrika lebih sepi daripada kenyataannya karena pemetanya lebih sedikit." },
+  { en: "Small server rooms and unmarked buildings are missing. China, Japan, South Korea, India, Russia and parts of Africa are much thinner than reality because fewer people map them.", id: "Ruang server kecil dan bangunan tanpa tanda belum tercatat. Tiongkok, Jepang, Korea Selatan, India, Rusia, dan sebagian Afrika jauh lebih sepi daripada kenyataannya karena pemetanya lebih sedikit." },
   { en: "Most operators do not publish power or water for a single site. Those pages carry a diamond and a range, never a false decimal.", id: "Sebagian besar operator tidak mengumumkan daya atau air per lokasi. Halaman seperti itu diberi tanda belah ketupat dan rentang, bukan angka yang seolah pasti." },
   { en: "Aqueduct rates Singapore as having no water stress, because its basins are small and its imports are not counted. Treat that score with care.", id: "Aqueduct menilai Singapura tidak punya tekanan air, karena daerah alirannya kecil dan impor airnya tidak dihitung. Baca nilai itu dengan hati-hati." },
   { en: "Some sites under construction are known only to the district. They are marked as approximate.", id: "Sebagian lokasi yang sedang dibangun baru diketahui sampai tingkat kawasan. Lokasi itu ditandai sebagai perkiraan." },
@@ -51,7 +52,7 @@ const GAPS: Text[] = [
 type Line = { name: string; what: Text; url: string; ok: boolean | null; at: string | null };
 
 /** Dari mana semua angka berasal, dan umpan mana yang sedang menjawab. */
-export function Sources({ meta }: { meta: Meta }) {
+export function Sources({ meta, checked }: { meta: Meta; checked: Checked[] }) {
   const t = useT();
   const lang = useLang();
   const grids = useLive<GridsReply>("/api/live/grids", 240_000), haz = useLive<HazardsReply>("/api/live/hazards", 180_000), cloud = useLive<CloudReply>("/api/live/cloud", 180_000), heat = useLive<HeatMeta>("/api/live/heat?meta=1", 900_000), news = useLive<NewsReply>("/api/live/news", 900_000);
@@ -139,11 +140,13 @@ export function Sources({ meta }: { meta: Meta }) {
         </div>
         <p className={css.para}>
           {t(
-            `Few sites publish their power, but the few that do are the giants: ${Math.round((meta.mwKnown / meta.mw) * 100)}% of all megawatts in the atlas are published or analyst sized. The total comes to ${join(power(meta.mw))} of computing (range ${join(power(meta.mwLo))} to ${join(power(meta.mwHi))}) and ${join(energy(meta.gwh[1]))} a year. The International Energy Agency put all data centers at about 415 TWh in 2024 and growing 12% a year, so the two agree closely.`,
-            `Sedikit lokasi yang mengumumkan dayanya, tetapi yang sedikit itu justru yang raksasa: ${Math.round((meta.mwKnown / meta.mw) * 100)}% dari semua megawatt di atlas berasal dari pengumuman atau hitungan analis. Totalnya ${join(power(meta.mw, "id"))} komputasi (rentang ${join(power(meta.mwLo, "id"))} sampai ${join(power(meta.mwHi, "id"))}) dan ${join(energy(meta.gwh[1], "id"))} setahun. International Energy Agency memperkirakan semua data center memakai sekitar 415 TWh pada 2024 dan tumbuh 12% setahun, jadi hasil keduanya berdekatan.`,
+            `Few sites publish their power, but the few that do are the giants: ${Math.round((meta.mwKnown / meta.mw) * 100)}% of all megawatts in the atlas are published or analyst sized. The total comes to ${join(power(meta.mw))} of computing (range ${join(power(meta.mwLo))} to ${join(power(meta.mwHi))}) and ${join(energy(meta.gwh[1]))} a year. The International Energy Agency counts 485 TWh for the whole world in 2025. Most of the gap lies in China and Japan, where few buildings are on the map.`,
+            `Sedikit lokasi yang mengumumkan dayanya, tetapi yang sedikit itu justru yang raksasa: ${Math.round((meta.mwKnown / meta.mw) * 100)}% dari semua megawatt di atlas berasal dari pengumuman atau hitungan analis. Totalnya ${join(power(meta.mw, "id"))} komputasi (rentang ${join(power(meta.mwLo, "id"))} sampai ${join(power(meta.mwHi, "id"))}) dan ${join(energy(meta.gwh[1], "id"))} setahun. International Energy Agency menghitung 485 TWh untuk seluruh dunia pada 2025. Sebagian besar selisihnya ada di Tiongkok dan Jepang, karena gedungnya masih sedikit yang terpetakan.`,
           )}
         </p>
       </section>
+
+      <Against rows={checked} />
 
       <section className={css.part}>
         <h2>{t("How the estimates are made", "Cara menghitung perkiraannya")}</h2>
@@ -200,6 +203,105 @@ export function Sources({ meta }: { meta: Meta }) {
         <p className={css.para}>{t(`Site list updated ${dateText(meta.asOf)}. World grid average ${int(meta.world.ci)} g CO₂ per kWh (${meta.world.y}).`, `Daftar lokasi diperbarui ${dateText(meta.asOf, "id")}. Rata-rata jaringan listrik dunia ${int(meta.world.ci, "id")} g CO₂ per kWh (${meta.world.y}).`)}</p>
       </section>
     </div>
+  );
+}
+
+export type Checked = Pick<Country, "iso2" | "name" | "gwh" | "gwhLo" | "gwhHi"> & { ref: NonNullable<Country["ref"]> };
+
+// Skala log dari 0,1 sampai 1.000 TWh.
+const at = (twh: number) => `${(Math.max(0, Math.min(1, (Math.log10(Math.max(twh, 0.1)) + 1) / 4)) * 100).toFixed(2)}%`;
+const TICKS = [1, 10, 100];
+
+/** Total atlas disandingkan dengan angka yang diumumkan tiap negara. */
+function Against({ rows }: { rows: Checked[] }) {
+  const t = useT();
+  const lang = useLang();
+  const groups: [Text, Checked[]][] = [
+    [{ en: "Used to set the load in our model", id: "Dipakai untuk menetapkan beban di model" }, rows.filter((r) => r.ref.fit)],
+    [{ en: "Only checked", id: "Hanya untuk dicocokkan" }, rows.filter((r) => !r.ref.fit)],
+  ];
+  return (
+    <section className={css.part} id="check">
+      <h2>{t("Checked against published totals", "Dicocokkan dengan angka yang diumumkan")}</h2>
+      <p className={css.para}>
+        {t(
+          `For ${rows.length} countries somebody else has counted the electricity data centers use: a statistics office, a grid operator or an analyst. Where the diamond sits far left of the bar, maps miss many buildings, and the published figure is the one to trust.`,
+          `Untuk ${rows.length} negara, listrik data center sudah dihitung pihak lain: badan statistik, operator jaringan, atau analis. Kalau belah ketupatnya jauh di kiri garis tegak, berarti banyak gedung belum terpetakan, dan angka yang diumumkanlah yang sebaiknya dipakai.`,
+        )}
+      </p>
+      <ul className={css.key}>
+        <li>
+          <i className={css.dia} />
+          {t("Atlas, with its range", "Atlas, dengan rentangnya")}
+        </li>
+        <li>
+          <i className={css.sq} />
+          {t("Published", "Diumumkan")}
+        </li>
+      </ul>
+      <div>
+        <table className={css.against}>
+          <thead>
+            <tr>
+              <th scope="col">{t("Country", "Negara")}</th>
+              <th scope="col">
+                <span className={css.axis} aria-hidden="true">
+                  {TICKS.map((v) => (
+                    <em key={v} style={{ left: at(v) }}>
+                      {v}
+                      {v === 100 && " TWh"}
+                    </em>
+                  ))}
+                </span>
+                <span className="sr">{t("Chart", "Grafik")}</span>
+              </th>
+              <th scope="col">Atlas</th>
+              <th scope="col">{t("Published", "Diumumkan")}</th>
+              <th scope="col">{t("By", "Oleh")}</th>
+            </tr>
+          </thead>
+          {groups.map(([title, list], i) => (
+            <tbody key={i}>
+              <tr>
+                <th scope="rowgroup" colSpan={5}>
+                  {t(title)}
+                </th>
+              </tr>
+              {list.map((c) => (
+                <tr key={c.iso2}>
+                  <th scope="row">
+                    <a href={`/country/${c.iso2.toLowerCase()}`}>{countryName(c.iso2, c.name, lang)}</a>
+                  </th>
+                  <td>
+                    <span className={css.track} aria-hidden="true">
+                      {TICKS.map((v) => (
+                        <u key={v} style={{ left: at(v) }} />
+                      ))}
+                      <b style={{ left: at(c.gwhLo / 1000), right: `calc(100% - ${at(c.gwhHi / 1000)})` }} />
+                      <i className={css.sq} style={{ left: at(c.ref.twh) }} />
+                      <i className={css.dia} style={{ left: at(c.gwh / 1000) }} />
+                    </span>
+                  </td>
+                  <td>{join(energy(c.gwh, lang))}</td>
+                  <td>
+                    {twhOf(c.ref, lang)} <small>{c.ref.y}</small>
+                  </td>
+                  <td>
+                    <a href={c.ref.url} target="_blank" rel="noreferrer">
+                      {c.ref.by}
+                    </a>
+                    <small>
+                      {t(KIND[c.ref.kind])}
+                      {c.ref.note ? `. ${t(c.ref.note)}` : ""}
+                    </small>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          ))}
+        </table>
+      </div>
+    </section>
   );
 }
 

@@ -5,6 +5,11 @@
 .figures dd { margin-top: 3px; font-size: 29px; font-weight: 640; font-stretch: 107%; letter-spacing: -0.022em; line-height: 1.15; }
 .figures dd small { margin-left: 6px; font-size: 0.54em; font-weight: 560; letter-spacing: 0; font-stretch: 100%; color: var(--ink-2); }
 .figures .numSub { font-size: 13.5px; font-weight: 440; font-stretch: 100%; letter-spacing: 0; line-height: 1.4; color: var(--ink-3); }
+.published { margin-top: 18px; padding: 16px 20px 18px; border: 1px solid var(--line-2); border-radius: 14px; }
+.published h2 { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 440; letter-spacing: 0; color: var(--ink-2); }
+.published strong { display: block; margin-top: 4px; font-size: 24px; font-weight: 640; font-stretch: 107%; letter-spacing: -0.02em; line-height: 1.2; }
+.published small { font-size: 15px; font-weight: 520; font-stretch: 100%; letter-spacing: 0; color: var(--ink-2); }
+.published p { margin-top: 5px; font-size: 14.5px; line-height: 1.5; color: var(--ink-2); }
 .sorts { display: flex; flex-wrap: wrap; gap: 7px; }
 .val { display: grid; justify-items: end; gap: 6px; flex: none; font-size: 14.5px; font-weight: 580; }
 .val i { display: block; width: 64px; height: 4px; border-radius: 2px; background: var(--panel-2); overflow: hidden; }

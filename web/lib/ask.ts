@@ -8,7 +8,7 @@ export type Card =
   | { kind: "sites"; filter: Filter; n: number; ids: string[] }
   | { kind: "site"; id: string }
   | { kind: "compare"; ids: string[] }
-  | { kind: "rank"; title: Text; unit: Metric; rows: { label: string; sub?: string; v: number; href?: string }[] }
+  | { kind: "rank"; title: Text; unit: Metric; rows: { label: string; sub?: string; v: number; href?: string }[]; note?: Text }
   | { kind: "score"; score: Score }
   | { kind: "grids"; rows: { place: Text; ci: number; at: string; iso2: string }[] }
   | { kind: "events"; rows: (Pick<HazardEvent, "id" | "kind" | "title" | "level" | "time" | "url" | "lat" | "lon"> & { within: number; sites: number; mw: number })[] };
