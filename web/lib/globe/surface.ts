@@ -83,7 +83,7 @@ void main() {
   float sum = 0.0, w = 0.0001;
   for (int i = 0; i < 6; i++) { sum += s[i] * u_w[i]; w += u_w[i]; }
   float good = 1.0 - sum / w;
-  float t = smoothstep(0.3, 0.95, good);
+  float t = clamp((good - 0.32) / 0.5, 0.0, 1.0);
   float al = u_alpha * land;
   color = vec4(texture(u_ramp, vec2(t, 0.5)).rgb * al, al);
 }`;
@@ -189,6 +189,9 @@ export class FieldLayer extends Base {
   private old: Loaded | null = null;
   private since = 0;
   private wanted = "";
+  get active() {
+    return this.wanted !== "";
+  }
   private suitTex: { a: WebGLTexture; b: WebGLTexture; c: WebGLTexture; ramp: WebGLTexture } | null = null;
   weights: number[] | null = null;
   onError: (src: string) => void = () => {};

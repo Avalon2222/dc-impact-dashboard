@@ -40,6 +40,7 @@ export class Engine {
   private lang = "en";
   private frontier: Map<number, number> | null = null;
   private live = true;
+  private suiting = false;
   private mounting: Promise<void> | null = null;
   calm = false;
   /** Peta sudah siap menerima perintah kamera. */
@@ -230,8 +231,7 @@ export class Engine {
     const L = LENS[lens];
     const f = L.fields.find((x) => x.id === fieldId) ?? L.fields[0] ?? null;
     this.field.show(f ? { src: f.src, ramp: L.ramp, lo: f.lo, hi: f.hi, gamma: f.gamma ?? 1, alpha: 0.8 } : null);
-    this.night.dark = f ? 0.26 : lens === "network" ? 0.6 : 0.68;
-    this.night.lamps = f ? 0.25 : 1;
+    this.mood(Boolean(f));
     this.flows.visible = lens === "network";
     this.map.setPaintProperty("cables", "line-opacity", lens === "network" ? 0.42 : 0);
     this.map.setPaintProperty("landings", "circle-opacity", lens === "network" ? 0.95 : 0);
@@ -245,12 +245,18 @@ export class Engine {
     this.field.onError = fn;
   }
 
+  /** Warnai daratan menurut kecocokan. Null mengembalikan tampilan lensa biasa. */
   setSuitability(w: number[] | null, ramp: string[]) {
     return this.ready.then(() => {
-      this.night.dark = w ? 0.25 : 0.8;
-      this.night.lamps = w ? 0.2 : 1;
+      this.suiting = Boolean(w);
+      this.mood();
       return this.field.showSuitability(w, ramp);
     });
+  }
+
+  private mood(field = this.field.active) {
+    this.night.dark = this.suiting || field ? 0.26 : this.lens === "network" ? 0.6 : 0.68;
+    this.night.lamps = this.suiting ? 0.12 : field ? 0.25 : 1;
   }
 
   private async loadCables() {
@@ -308,6 +314,26 @@ export class Engine {
       if (this.calm) this.map.jumpTo(v as CameraOptions);
       else this.map.flyTo({ ...v, curve: 1.42, speed: v.speed ?? 1.1, maxDuration: 5200, essential: true, ...(v.duration ? { duration: v.duration } : {}) });
     });
+  }
+
+  /** Arahkan kamera supaya sebagian besar titik ini terlihat. Lima persen yang paling pinggir diabaikan. */
+  fitSites(sites: { lat: number; lon: number }[], closest = 8.5) {
+    if (!sites.length) return;
+    const lat = sites.map((x) => x.lat).sort((a, b) => a - b);
+    // Pusat bujur dihitung di lingkaran, supaya kawasan yang melintasi garis tanggal tetap utuh.
+    const rad = Math.PI / 180, mid = Math.atan2(sites.reduce((a, x) => a + Math.sin(x.lon * rad), 0), sites.reduce((a, x) => a + Math.cos(x.lon * rad), 0)) / rad;
+    const lon = sites.map((x) => ((x.lon - mid + 540) % 360) - 180).sort((a, b) => a - b);
+    const q = (l: number[], p: number) => l[Math.min(l.length - 1, Math.floor(l.length * p))];
+    const span = Math.max(q(lat, 0.95) - q(lat, 0.05), (q(lon, 0.95) - q(lon, 0.05)) * 0.7, 0.5);
+    const low = window.innerWidth < 760 ? 1.05 : 2;
+    if (span > 95) {
+      // Tersebar ke lebih dari satu belahan bumi: hadapkan sisi yang paling banyak isinya.
+      const near = (a: { lat: number; lon: number }, b: { lat: number; lon: number }) => Math.sin(a.lat * rad) * Math.sin(b.lat * rad) + Math.cos(a.lat * rad) * Math.cos(b.lat * rad) * Math.cos((a.lon - b.lon) * rad);
+      const some = sites.length > 160 ? sites.filter((_, i) => i % Math.ceil(sites.length / 160) === 0) : sites;
+      const top = some.map((a) => ({ a, n: some.reduce((k, b) => k + Math.max(0, near(a, b)) ** 2, 0) })).sort((x, y) => y.n - x.n)[0].a;
+      return this.fly({ center: [top.lon, top.lat * 0.75], zoom: low });
+    }
+    return this.fly({ center: [mid + (q(lon, 0.05) + q(lon, 0.95)) / 2, (q(lat, 0.05) + q(lat, 0.95)) / 2], zoom: Math.min(closest, Math.max(low, Math.log2(300 / span) - (window.innerWidth < 760 ? 0.6 : 0))) });
   }
 
   /** Kamera yang digerakkan gulungan halaman, dipanggil setiap bingkai. */
