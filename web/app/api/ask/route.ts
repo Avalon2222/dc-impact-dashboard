@@ -1,5 +1,6 @@
 import type { AskBody, AskEvent, Card, Turn } from "@/lib/ask";
-import { allow, chat, hasAi, tidy, type Msg } from "@/lib/server/ai";
+import { allow, chat, hasAi, type Msg } from "@/lib/server/ai";
+import { tidyStream } from "@/lib/tidy";
 import { atlasData, metaData, siteDetail } from "@/lib/server/data";
 import { siteLines } from "@/lib/server/dossier";
 import { TOOLS, nextUp, plain, runTool } from "@/lib/server/tools";
@@ -62,17 +63,22 @@ export async function POST(req: Request) {
           },
           ...messages,
         ];
+        const clean = tidyStream(lang);
+        const say = (s: string) => {
+          if (!s) return;
+          wrote += s;
+          send({ t: "text", d: s });
+        };
         for (let round = 0; round < 4; round++) {
           let calls: Extract<Awaited<ReturnType<ReturnType<typeof chat>["next"]>>["value"], { calls: unknown }>["calls"] = [];
           let part = "";
           for await (const p of chat(chatLog, { tools: round < 3 ? TOOLS : undefined, signal: req.signal })) {
             if ("text" in p) {
-              const s = tidy(p.text);
-              part += s;
-              wrote += s;
-              send({ t: "text", d: s });
+              part += p.text;
+              say(clean.push(p.text));
             } else calls = p.calls;
           }
+          say(clean.end());
           if (!calls.length) break;
           chatLog.push({ role: "assistant", content: part || null, tool_calls: calls });
           for (const c of calls.slice(0, 4)) {

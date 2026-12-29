@@ -376,13 +376,13 @@ def main() -> None:
             if x["cincin"]:
                 jejak_gedung.append([i, x["tinggi"] or (x["lantai"] or 0) * 5 or None, [[[round(a, 5), round(z, 5)] for a, z in q] for q in x["cincin"]]])
 
-    ringkas_ke_web(ringkas, jejak_gedung, negara_l, a0, laporan, per)
+    ringkas_ke_web(ringkas, jejak_gedung, negara_l, a0, laporan, per, mentah)
     for n in range(PECAHAN):
         (SERVER / "detail" / f"{n:02d}.json").write_text(json.dumps(rinci.get(n, {}), ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     kabel(mentah)
 
 
-def ringkas_ke_web(s: list[dict], jg: list, negara_l: dict, a0, laporan: list[dict], per: str) -> None:
+def ringkas_ke_web(s: list[dict], jg: list, negara_l: dict, a0, laporan: list[dict], per: str, mentah: Path) -> None:
     ops = [o for o, _ in collections.Counter(x["op"] or "" for x in s).most_common()]
     io = {o: i for i, o in enumerate(ops)}
     neg = sorted({(x["iso2"], x["iso3"], x["country"]) for x in s})
@@ -401,7 +401,11 @@ def ringkas_ke_web(s: list[dict], jg: list, negara_l: dict, a0, laporan: list[di
     tulis(PUBLIK / "sites.json", {"asOf": HARI, "osm": per, "columns": kolom, "ops": ops, "countries": [[a, c, n] for a, c, n in neg], **kode, "rows": [baris(x) for x in s]})
     tulis(PUBLIK / "footprints.json", jg)
 
-    pop = {r["ISO_A2_EH"]: (int(r["POP_EST"]), r["CONTINENT"], r["SUBREGION"]) for _, r in a0.iterrows()}
+    # Satu kode negara bisa punya beberapa baris (pulau kecil, wilayah sengketa). Yang dipakai baris yang penduduknya terbanyak.
+    benua: dict[str, tuple] = {}
+    for _, r in a0.sort_values("POP_EST").iterrows():
+        benua[r["ISO_A2_EH"]] = (int(r["POP_EST"]), r["CONTINENT"], r["SUBREGION"])
+    warga = {r["country"]["id"]: int(r["value"]) for r in json.loads((mentah / "penduduk.json").read_text(encoding="utf-8"))[1] if r["value"]}
     cc = []
     for a, i3, n in neg:
         d = [x for x in s if x["iso2"] == a]
@@ -409,7 +413,7 @@ def ringkas_ke_web(s: list[dict], jg: list, negara_l: dict, a0, laporan: list[di
         g = negara_l.get(i3)
         mw = [x["mw"]["v"] for x in op if x["mw"]]
         cc.append({
-            "iso2": a, "iso3": i3, "name": n, "continent": pop.get(a, (0, "", ""))[1], "sub": pop.get(a, (0, "", ""))[2], "pop": pop.get(a, (0,))[0],
+            "iso2": a, "iso3": i3, "name": n, "continent": benua.get(a, (0, "", ""))[1], "sub": benua.get(a, (0, "", ""))[2], "pop": warga.get(a) or benua.get(a, (0,))[0] or None,
             "n": len(d), "operating": len(op), "construction": sum(x["status"] == "construction" for x in d), "planned": sum(x["status"] == "planned" for x in d),
             "mw": b(sum(mw), 0), "mwLo": b(sum(x["mw"].get("lo", x["mw"]["v"]) for x in op if x["mw"]), 0), "mwHi": b(sum(x["mw"].get("hi", x["mw"]["v"]) for x in op if x["mw"]), 0),
             "mwKnown": b(sum(x["mw"]["v"] for x in op if x["mw"] and x["mw"]["basis"] != "model"), 0), "sized": len(mw),

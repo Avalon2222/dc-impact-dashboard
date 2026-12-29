@@ -105,6 +105,3 @@ export function allow(req: Request, max = 12, per = 60_000): boolean {
   seen.set(who, hits);
   return true;
 }
-
-/** Tanda kutip sumber khas beberapa model tidak berarti apa-apa di sini. */
-export const tidy = (s: string) => s.replace(/【[^】]*】/g, "").replace(/ ?— ?/g, ", ").replace(/\u202f|\u00a0/g, " ").replace(/\u2011/g, "-");

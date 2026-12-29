@@ -26,6 +26,7 @@ const SETS: { name: string; url: string; use: Text; when: Text; terms: string }[
   { name: "NOAA IBTrACS", url: "https://www.ncei.noaa.gov/products/international-best-track-archive", use: { en: "Tracks of hurricane-strength cyclones", id: "Jejak siklon sekuat topan" }, when: { en: "1980 to 2026", id: "1980 sampai 2026" }, terms: "Public domain" },
   { name: "WRI Global Power Plant Database", url: "https://datasets.wri.org/datasets/global-power-plant-database", use: { en: "Large power plants nearby", id: "Pembangkit besar di sekitarnya" }, when: { en: "2021 release", id: "Rilis 2021" }, terms: "CC BY 4.0" },
   { name: "TeleGeography", url: "https://www.submarinecablemap.com", use: { en: "Submarine cables and landing points", id: "Kabel laut dan titik pendaratannya" }, when: { en: "2026", id: "2026" }, terms: "CC BY-NC-SA 3.0" },
+  { name: "World Bank", url: "https://data.worldbank.org/indicator/SP.POP.TOTL", use: { en: "Population of each country", id: "Jumlah penduduk tiap negara" }, when: { en: "2025", id: "2025" }, terms: "CC BY 4.0" },
   { name: "GeoNames", url: "https://www.geonames.org", use: { en: "City names and populations", id: "Nama kota dan jumlah penduduknya" }, when: { en: "2026", id: "2026" }, terms: "CC BY 4.0" },
   { name: "NASA Black Marble, Esri World Imagery, OpenFreeMap", url: "https://blackmarble.gsfc.nasa.gov", use: { en: "City lights, satellite close-ups and map tiles", id: "Lampu kota, citra satelit dekat, dan petak peta" }, when: { en: "Loaded as you browse", id: "Dimuat saat dibuka" }, terms: "See map credits" },
 ];

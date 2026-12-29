@@ -162,7 +162,7 @@ model PUE dari iklim yang dilatih dengan data Google serta diuji per kampus. Pan
 ## Data dan lisensi
 
 Kodenya berlisensi [MIT](LICENSE). Datanya mengikuti lisensi masing-masing sumber: OpenStreetMap (ODbL), Epoch AI,
-Data Center Atlas, WRI Aqueduct, Ember, Our World in Data, WorldPop, dan GeoNames (CC BY), WorldClim (nonkomersial),
+Data Center Atlas, WRI Aqueduct, Ember, Our World in Data, WorldPop, World Bank, dan GeoNames (CC BY), WorldClim (nonkomersial),
 TeleGeography (CC BY-NC-SA), serta USGS, NOAA, dan NASA (domain publik). Daftar lengkap dengan tautannya ada di
 [docs/METODE.md](docs/METODE.md#14-sumber-dan-lisensi).
 

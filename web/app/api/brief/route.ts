@@ -1,7 +1,8 @@
 import type { Cooling } from "@/lib/model";
 import { join, power } from "@/lib/format";
 import { reading } from "@/lib/reading";
-import { allow, chat, hasAi, tidy, type Msg } from "@/lib/server/ai";
+import { allow, chat, hasAi, type Msg } from "@/lib/server/ai";
+import { tidyStream } from "@/lib/tidy";
 import { countryByIso, operatorBySlug } from "@/lib/server/area";
 import { atlasData, siteDetail } from "@/lib/server/data";
 import { scoreAt } from "@/lib/server/ground";
@@ -62,11 +63,12 @@ export async function GET(req: Request) {
   ];
   const it = chat(messages, { max: 2000, temperature: 0.25, think: "medium" });
   // Tunggu potongan pertama supaya kegagalan masih bisa diganti ringkasan dari data.
+  const clean = tidyStream(id ? "id" : "en");
   let first: string;
   try {
     const r = await it.next();
     if (r.done || !("text" in r.value)) return plain();
-    first = tidy(r.value.text);
+    first = clean.push(r.value.text);
   } catch (e) {
     console.warn("brief:", e instanceof Error ? e.message : e);
     return plain();
@@ -76,7 +78,8 @@ export async function GET(req: Request) {
     async start(c) {
       c.enqueue(enc.encode(first));
       try {
-        for await (const x of it) if ("text" in x) c.enqueue(enc.encode(tidy(x.text)));
+        for await (const x of it) if ("text" in x) c.enqueue(enc.encode(clean.push(x.text)));
+        c.enqueue(enc.encode(clean.end()));
         c.close();
       } catch (e) {
         c.error(e);

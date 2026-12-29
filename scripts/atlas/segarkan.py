@@ -51,6 +51,7 @@ SUMBER = {
     MENTAH / "gppd.csv": ("https://raw.githubusercontent.com/wri/global-power-plant-database/master/output_database/global_power_plant_database.csv", 6000, "primary_fuel"),
     MENTAH / "cables.json": (f"{KABEL}/cable/cable-geo.json", 300, "FeatureCollection"),
     MENTAH / "landings.json": (f"{KABEL}/landing-point/landing-point-geo.json", 150, "FeatureCollection"),
+    MENTAH / "penduduk.json": ("https://api.worldbank.org/v2/country/all/indicator/SP.POP.TOTL?format=json&per_page=400&mrnev=1", 20, "SP.POP.TOTL"),
     MENTAH / "adm0.zip": (f"{BATAS}/ne_10m_admin_0_countries.zip", 3000, None),
     MENTAH / "adm1.zip": (f"{BATAS}/ne_10m_admin_1_states_provinces.zip", 8000, None),
 }

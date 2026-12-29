@@ -205,6 +205,7 @@ Lokasi baru yang belum dihitung `lingkungan.py` memakai nilai dari kisi 0,1 dera
 | [Our World in Data](https://github.com/owid/energy-data) | CC BY 4.0 |
 | [WorldPop](https://www.worldpop.org) | CC BY 4.0 |
 | [WRI Global Power Plant Database](https://datasets.wri.org/datasets/global-power-plant-database) | CC BY 4.0 |
+| [World Bank](https://data.worldbank.org/indicator/SP.POP.TOTL) | CC BY 4.0 |
 | [GeoNames](https://www.geonames.org) | CC BY 4.0 |
 | [MET Norway](https://api.met.no) | CC BY 4.0 |
 | [WorldClim 2.1](https://www.worldclim.org) | Bebas untuk pemakaian nonkomersial |
