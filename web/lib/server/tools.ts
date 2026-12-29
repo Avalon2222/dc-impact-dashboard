@@ -61,7 +61,7 @@ async function placeFilter(atlas: Atlas, place: string): Promise<{ filter: Filte
 const SORTS = ["mw", "plan", "gwh", "m3", "ci", "risk", "water", "flood", "heat", "quake", "storm", "drought"] as const;
 
 /** Satuan ikut besarnya, supaya angka atlas dan angka resmi terbaca dalam satuan yang sama. */
-const watts = (gwh: number) => (gwh >= 1000 ? `${Math.round(gwh / 10) / 100} TWh` : `${Math.round(gwh)} GWh`);
+const watts = (gwh: number | null) => (gwh === null ? null : gwh >= 1000 ? `${Math.round(gwh / 10) / 100} TWh` : `${Math.round(gwh)} GWh`);
 const SPOT = { mw: 0, gwh: 2, m3: 4 } as const;
 /** Batas bawah dan atas untuk sekelompok lokasi: jumlah batas tiap lokasinya, sama dengan cara menghitung total dunia. */
 export function bounds(list: Site[], b: Bounds, k: keyof typeof SPOT): [number, number] {
