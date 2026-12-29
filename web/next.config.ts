@@ -7,8 +7,7 @@ const config: NextConfig = {
   agentRules: false,
   experimental: { agentUpgrade: false },
   outputFileTracingIncludes: {
-    "/**": ["./data/**", "./public/data/sites.json"],
-    "/api/**": ["./public/data/grid/*.png", "./public/data/frontier.json"],
+    "/**": ["./data/**", "./assets/*.ttf", "./public/data/sites.json", "./public/data/frontier.json"],
   },
   async headers() {
     return [
