@@ -92,7 +92,7 @@ function footing(list: Site[]): string {
 }
 
 /** Peringatan kalau pertanyaannya menyentuh negara yang nilai airnya tidak bisa dipakai apa adanya. */
-const waterCaution = (iso: (string | undefined)[]) => { const k = iso.find((x) => x && WATER_BLIND[x]); return k ? { water_score_caution: `${WATER_BLIND[k].en} Say this whenever the answer mentions water stress there.` } : {}; };
+const waterCaution = (iso: (string | undefined)[]) => { const k = iso.find((x) => x && WATER_BLIND[x]); return k ? { water_score_caution: `${WATER_BLIND[k].en} So the water risk there is unknown to this atlas: say exactly that, and never call it low, zero or safe.` } : {}; };
 
 /** Nilai satu lokasi menurut urutan yang diminta, untuk kalimat pembuka jawaban tanpa AI. */
 const worth = (x: Site, k: SortKey, lang: Lang): string | null => {
@@ -103,8 +103,10 @@ const worth = (x: Site, k: SortKey, lang: Lang): string | null => {
 };
 
 /** Rata-rata tiap ancaman untuk sekelompok lokasi. Hanya enam ini yang dinilai atlas. */
+/** Negara yang nilai airnya menyesatkan: angkanya tidak diberikan ke model sama sekali. */
+const blindOnly = (list: Site[]) => list.length > 0 && list.every((s) => WATER_BLIND[s.iso2]);
 const hazards = (list: Site[], lang: Lang) =>
-  RISK_KEYS.map((k) => ({ k, v: list.flatMap((s) => (s[k] === null ? [] : [s[k]!])) }))
+  RISK_KEYS.filter((k) => k !== "water" || !blindOnly(list)).map((k) => ({ k, v: list.flatMap((s) => (s[k] === null ? [] : [s[k]!])) }))
     .filter((x) => x.v.length)
     .map((x) => ({ k: x.k, m: x.v.reduce((a, b) => a + b, 0) / x.v.length }))
     .sort((a, b) => b.m - a.m)
@@ -122,7 +124,7 @@ export function listing(atlas: Atlas, f: Filter, b: Bounds, lang: Lang): { all: 
       facts: {
         ...waterCaution([...(f.iso2 ?? []), ...(all.length <= 10 ? top.map((x) => x.iso2) : [])]),
         matching_sites: all.length, operating: by("operating"), under_construction: by("construction"), planned: by("planned"),
-        average_risk_0_100: s.risk === null ? null : r0(s.risk), sites_in_high_water_stress: `${s.stressed} of ${all.length}`, hazards_strongest_first: hazards(all, lang),
+        average_risk_0_100: s.risk === null ? null : r0(s.risk), ...(blindOnly(all) ? {} : { sites_in_high_water_stress: `${s.stressed} of ${all.length}` }), hazards_strongest_first: hazards(all, lang),
         // Total semua lokasi dipisah dari angka tiap lokasi, supaya total negara tidak ditempelkan ke satu gedung.
         totals_of_all_matching_sites_together: {
           ...(s.mw ? { power_running_now: say("mw", s.mw, lang), power_range: between("mw", bounds(all, b, "mw"), lang) } : {}),
@@ -135,7 +137,7 @@ export function listing(atlas: Atlas, f: Filter, b: Bounds, lang: Lang): { all: 
         sites: top.map((x) => ({
           id: x.id, name: x.name, operator: x.op || undefined, place: [x.city || x.admin, x.country].filter(Boolean).join(", "), status: x.status,
           power_running_now: x.mw ? say("mw", x.mw, lang) : "unknown", power_basis: x.mwBasis ?? undefined, power_planned: x.plan ? say("plan", x.plan, lang) : undefined,
-          electricity_used_a_year: x.gwh ? say("gwh", x.gwh, lang) : "unknown", water_used_a_year: x.m3 ? say("m3", x.m3, lang) : "unknown", risk: x.risk, water_stress: x.water,
+          electricity_used_a_year: x.gwh ? say("gwh", x.gwh, lang) : "unknown", water_used_a_year: x.m3 ? say("m3", x.m3, lang) : "unknown", risk: x.risk, water_stress: WATER_BLIND[x.iso2] ? "unknown" : x.water,
           ...(rest.sort && ["ci", "flood", "heat", "quake", "storm", "drought"].includes(rest.sort.key) ? { [rest.sort.key]: x[rest.sort.key as "ci"] } : {}),
         })),
       },
@@ -240,6 +242,8 @@ export async function runTool(name: string, a: Args, lang: Lang = "en"): Promise
       if (sort) f.sort = { key: sort as SortKey, dir: a.order === "asc" ? "asc" : "desc" };
       const lim = n1(a.limit);
       if (lim) f.limit = Math.max(1, Math.min(10, Math.round(lim)));
+      // Menyaring dengan nilai air yang tidak berlaku di negara itu selalu berakhir nol lokasi, jadi saringannya dilepas.
+      if (f.min?.water && f.iso2?.length && f.iso2.every((c) => WATER_BLIND[c])) delete f.min.water;
       const { out } = listing(atlas, f, await boundsData(), lang);
       const own = f.iso2?.length === 1 && !f.ops && !f.seg && !f.min && !f.text ? published((await countriesData()).find((c) => c.iso2 === f.iso2![0])) : undefined;
       return own ? { ...out, facts: { published_national_electricity: `${own} For any question about electricity in this country, give this figure and its source first, then the atlas estimate.`, ...(out.facts as object) } } : out;
@@ -310,7 +314,7 @@ function comparePlaces(atlas: Atlas, b: Bounds, places: { label: string; filter:
         electricity_used_a_year: say("gwh", measure(r.sites, "gwh"), lang), electricity_range: between("gwh", bounds(r.sites, b, "gwh"), lang),
         water_used_a_year: say("m3", measure(r.sites, "m3"), lang), water_range: between("m3", bounds(r.sites, b, "m3"), lang),
         certainty_of_totals: footing(r.sites), published_national_electricity: published(lands.find((c) => c.name === r.label || countryName(c.iso2, c.name, "id") === r.label)),
-        average_risk_0_100: r0(measure(r.sites, "risk")), hazards_strongest_first: hazards(r.sites, lang), grid_g_co2_per_kwh: r0(measure(r.sites, "ci")), sites_in_high_water_stress: `${measure(r.sites, "stressed")} of ${r.sites.length}`,
+        average_risk_0_100: r0(measure(r.sites, "risk")), hazards_strongest_first: hazards(r.sites, lang), grid_g_co2_per_kwh: r0(measure(r.sites, "ci")), ...(blindOnly(r.sites) ? { sites_in_high_water_stress: "unknown" } : { sites_in_high_water_stress: `${measure(r.sites, "stressed")} of ${r.sites.length}` }),
       })),
     },
     cards: (["mw", "m3", "risk", "ci"] as Metric[]).map((m) => ({ kind: "rank", title: METRIC[m], unit: m, rows: rows.map((r) => ({ label: r.label, v: measure(r.sites, m), sub: undefined })) })),
