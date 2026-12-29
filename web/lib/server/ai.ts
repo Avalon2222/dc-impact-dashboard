@@ -27,7 +27,7 @@ async function* lines(body: ReadableStream<Uint8Array>): AsyncGenerator<string> 
 }
 
 /** Satu putaran percakapan. Potongan teks dialirkan begitu datang, panggilan alat dikumpulkan sampai lengkap. */
-export async function* chat(messages: Msg[], opt: { tools?: unknown[]; max?: number; temperature?: number; signal?: AbortSignal }): AsyncGenerator<Piece> {
+export async function* chat(messages: Msg[], opt: { tools?: unknown[]; max?: number; temperature?: number; signal?: AbortSignal; think?: "low" | "medium" }): AsyncGenerator<Piece> {
   const key = process.env.GROQ_API_KEY;
   if (!key) throw new Error("tanpa kunci");
   let last: unknown = new Error("semua model sibuk");
@@ -40,7 +40,7 @@ export async function* chat(messages: Msg[], opt: { tools?: unknown[]; max?: num
         headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
         body: JSON.stringify({
           model, messages, stream: true, temperature: opt.temperature ?? 0.3, max_completion_tokens: opt.max ?? 900,
-          ...(model.startsWith("openai/") ? { reasoning_effort: "low", include_reasoning: false } : { reasoning_effort: "none" }),
+          ...(model.startsWith("openai/") ? { reasoning_effort: opt.think ?? "low", include_reasoning: false } : { reasoning_effort: "none" }),
           ...(opt.tools ? { tools: opt.tools, tool_choice: "auto" } : {}),
         }),
         signal: opt.signal ? AbortSignal.any([opt.signal, AbortSignal.timeout(28_000)]) : AbortSignal.timeout(28_000),

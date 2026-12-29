@@ -44,6 +44,9 @@ PUBLIK = AKAR / "web" / "public" / "data"
 SERVER = AKAR / "web" / "data"
 PECAHAN = 64
 
+# Alamat yang ditulis operator kadang memakai kota besar di negara bagian sebelah.
+KOTA_BETUL = {"colossus-2": "Southaven", "google-council-bluffs-east": "Council Bluffs"}
+
 # MW TI per 1.000 m2 tapak gedung: batas bawah, tengah, batas atas (persentil 10, 50, 90).
 # Dikalibrasi terhadap 138 kampus yang dayanya diketahui, lihat docs/METODE.md.
 KEPADATAN = {"cloud": (0.9, 2.3, 5.3), "ai": (1.0, 2.6, 6.8), "colo": (0.8, 2.4, 5.5), "telecom": (0.2, 0.7, 2.0), "other": (0.2, 0.7, 2.4)}
@@ -334,6 +337,8 @@ def main() -> None:
         g = negara_l.get(iso3)
         kode = str(prov["postal"])
         g_lokal = negbag_l.get(kode) if iso3 == "USA" else None
+        if iso3 == "USA" and kode == "DC":  # hampir semua listriknya dikirim dari negara bagian sekitarnya
+            prov_n, g_lokal = "Washington, D.C.", None
         ci = (g_lokal or g or {}).get("ci")
         kini, rencana = kapasitas(k)
         lap = cari_laporan(k, laporan)
@@ -348,7 +353,7 @@ def main() -> None:
         jl, jk = int(ddl.argmin()), int(dkt.argmin())
         det = {
             "id": k["id"], "name": k["nama"], "op": k["op"], "seg": k["seg"], "status": k["status"], "lat": k["lat"], "lon": k["lon"],
-            "approx": k["kasar"], "iso2": iso2, "iso3": iso3, "country": NAMA_NEGARA.get(c["NAME"], c["NAME"]), "admin": prov_n, "city": k["kota"], "street": k["jalan"],
+            "approx": k["kasar"], "iso2": iso2, "iso3": iso3, "country": NAMA_NEGARA.get(c["NAME"], c["NAME"]), "admin": prov_n, "city": KOTA_BETUL.get(k["id"], k["kota"]), "street": k["jalan"],
             "year": k["tahun"], "site": k["situs"], "note": k.get("catatan"), "area": round(luas), "land": sum(x["luas"] for x in k["lahan"]) or None,
             "mw": kini, "plan": rencana, "foot": jj, "risk": r, "grade": nilai,
             "env": {x: (int(e[x]) if x in ("p10", "p25", "p50", "q5", "q7", "c0", "c1") else b(e.get(x)) if isinstance(e.get(x), (int, float)) else e.get(x)) for x in
