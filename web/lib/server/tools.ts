@@ -94,6 +94,14 @@ function footing(list: Site[]): string {
 /** Peringatan kalau pertanyaannya menyentuh negara yang nilai airnya tidak bisa dipakai apa adanya. */
 const waterCaution = (iso: (string | undefined)[]) => { const k = iso.find((x) => x && WATER_BLIND[x]); return k ? { water_score_caution: `${WATER_BLIND[k].en} Say this whenever the answer mentions water stress there.` } : {}; };
 
+/** Nilai satu lokasi menurut urutan yang diminta, untuk kalimat pembuka jawaban tanpa AI. */
+const worth = (x: Site, k: SortKey, lang: Lang): string | null => {
+  if (k === "mw" || k === "plan" || k === "gwh" || k === "m3") return x[k] ? say(k, x[k]!, lang) : null;
+  if (k === "ci") return x.ci === null ? null : `${int(x.ci, lang)} g CO₂/kWh`;
+  if (k === "risk" || (RISK_KEYS as string[]).includes(k)) { const v = x[k as "risk"]; return v === null ? null : pick(riskWord(v), lang).toLowerCase(); }
+  return null;
+};
+
 /** Rata-rata tiap ancaman untuk sekelompok lokasi. Hanya enam ini yang dinilai atlas. */
 const hazards = (list: Site[], lang: Lang) =>
   RISK_KEYS.map((k) => ({ k, v: list.flatMap((s) => (s[k] === null ? [] : [s[k]!])) }))
@@ -114,7 +122,7 @@ export function listing(atlas: Atlas, f: Filter, b: Bounds, lang: Lang): { all: 
       facts: {
         ...waterCaution([...(f.iso2 ?? []), ...(all.length <= 10 ? top.map((x) => x.iso2) : [])]),
         matching_sites: all.length, operating: by("operating"), under_construction: by("construction"), planned: by("planned"),
-        average_risk_0_100: s.risk === null ? null : r0(s.risk), in_high_water_stress: s.stressed, hazards_strongest_first: hazards(all, lang),
+        average_risk_0_100: s.risk === null ? null : r0(s.risk), sites_in_high_water_stress: `${s.stressed} of ${all.length}`, hazards_strongest_first: hazards(all, lang),
         // Total semua lokasi dipisah dari angka tiap lokasi, supaya total negara tidak ditempelkan ke satu gedung.
         totals_of_all_matching_sites_together: {
           ...(s.mw ? { power_running_now: say("mw", s.mw, lang), power_range: between("mw", bounds(all, b, "mw"), lang) } : {}),
@@ -200,7 +208,7 @@ export const TOOLS = [
   }),
   fn("get_site", "Everything known about one data center.", { name: { type: "string", description: "Site id or name, with city or operator if known" } }, ["name"]),
   fn("rank", "Rank countries, operators or types by a metric.", { by: { type: "string", enum: ["country", "operator", "type"] }, metric: { type: "string", enum: ["n", "mw", "plan", "gwh", "m3", "stressed", "risk", "ci"] }, place, type, order: { type: "string", enum: ["desc", "asc"] }, limit: { type: "integer" } }, ["by", "metric"]),
-  fn("compare", "Compare 2 to 4 sites, or 2 to 4 places.", { items: { type: "array", items: { type: "string" } } }, ["items"]),
+  fn("compare", "Compare 2 to 4 sites, or 2 to 4 places, on power, electricity, water, risk and carbon. Always use this for a comparison question, never rank.", { items: { type: "array", items: { type: "string" } } }, ["items"]),
   fn("score_location", "Score a place for building a new data center: risks, grid carbon, cooling water, cable distance.", { place, mw: { type: "number" }, cooling: { type: "string", enum: ["evaporative", "hybrid", "dry"] } }, ["place"]),
   fn("live", "What is happening right now.", { topic: { type: "string", enum: ["grids", "hazards", "cloud", "total_use"] } }, ["topic"]),
 ];
@@ -302,7 +310,7 @@ function comparePlaces(atlas: Atlas, b: Bounds, places: { label: string; filter:
         electricity_used_a_year: say("gwh", measure(r.sites, "gwh"), lang), electricity_range: between("gwh", bounds(r.sites, b, "gwh"), lang),
         water_used_a_year: say("m3", measure(r.sites, "m3"), lang), water_range: between("m3", bounds(r.sites, b, "m3"), lang),
         certainty_of_totals: footing(r.sites), published_national_electricity: published(lands.find((c) => c.name === r.label || countryName(c.iso2, c.name, "id") === r.label)),
-        average_risk_0_100: r0(measure(r.sites, "risk")), hazards_strongest_first: hazards(r.sites, lang), grid_g_co2_per_kwh: r0(measure(r.sites, "ci")), sites_in_high_water_stress: measure(r.sites, "stressed"),
+        average_risk_0_100: r0(measure(r.sites, "risk")), hazards_strongest_first: hazards(r.sites, lang), grid_g_co2_per_kwh: r0(measure(r.sites, "ci")), sites_in_high_water_stress: `${measure(r.sites, "stressed")} of ${r.sites.length}`,
       })),
     },
     cards: (["mw", "m3", "risk", "ci"] as Metric[]).map((m) => ({ kind: "rank", title: METRIC[m], unit: m, rows: rows.map((r) => ({ label: r.label, v: measure(r.sites, m), sub: undefined })) })),
@@ -345,6 +353,8 @@ export async function plain(q: string, lang: Lang, about?: string): Promise<{ te
     const blind = f.min?.water ? f.iso2?.map((c) => WATER_BLIND[c]).find(Boolean) : undefined;
     if (!all.length) return { sure: u.sure, cards: [], text: `${id ? `Tidak ada data center yang cocok dengan ${name || "pencarian itu"}.` : `No data center matches ${name || "that search"}.`}${blind ? ` ${blind[lang]}` : ""}` };
     const parts = [id ? `Ada **${int(all.length, lang)}** data center yang cocok${name ? `: ${name}` : ""}.` : `**${int(all.length, lang)}** data centers match${name ? `: ${name}` : ""}.`];
+    const lead = f.sort && all.length > 1 ? all.slice(0, 3).flatMap((x) => { const v = worth(x, f.sort!.key, lang); return v ? [`[${x.name}](/site/${x.id}) (${v})`] : []; }) : [];
+    if (lead.length) parts.splice(0, 1, `${id ? (f.sort!.dir === "asc" ? "Yang terendah" : "Yang teratas") : f.sort!.dir === "asc" ? "Lowest first" : "Highest first"}: ${lead.join(", ")}.`, id ? `Itu dari **${int(all.length, lang)}** data center yang cocok${name ? `: ${name}` : ""}.` : `That is out of **${int(all.length, lang)}** matching data centers${name ? `: ${name}` : ""}.`);
     if (s.mw) parts.push(id ? `Yang beroperasi menjalankan sekitar ${join(power(s.mw, lang))}, dan dalam setahun memakai sekitar ${join(energy(s.gwh, lang))} listrik serta ${join(water(s.m3, lang))} air.` : `Those running today pull about ${join(power(s.mw, lang))}, and in a year they use around ${join(energy(s.gwh, lang))} of electricity and ${join(water(s.m3, lang))} of water.`);
     if (s.m3) {
       const [lo, hi] = bounds(all, b, "m3");

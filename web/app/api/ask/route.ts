@@ -1,6 +1,7 @@
 import type { AskBody, AskEvent, Card, Turn } from "@/lib/ask";
 import { allow, chat, hasAi, type Msg } from "@/lib/server/ai";
 import { tidyStream } from "@/lib/tidy";
+import { interpret } from "@/lib/interpret";
 import { atlasData, metaData, siteDetail } from "@/lib/server/data";
 import { siteLines } from "@/lib/server/dossier";
 import { TOOLS, nextUp, plain, runTool } from "@/lib/server/tools";
@@ -69,6 +70,14 @@ export async function POST(req: Request) {
           wrote += s;
           send({ t: "text", d: s });
         };
+        // Pertanyaan membandingkan tempat langsung diberi datanya, supaya model tidak menebak alat yang salah.
+        const u = interpret(q, atlas);
+        if (u.compare && u.places.length > 1) {
+          const args = { items: u.places.slice(0, 4).map((p) => p.label) }, r = await runTool("compare", args, lang);
+          send({ t: "step", text: STEP.compare[lang] });
+          r.cards?.forEach(show);
+          chatLog.push({ role: "assistant", content: null, tool_calls: [{ id: "awal", type: "function", function: { name: "compare", arguments: JSON.stringify(args) } }] }, { role: "tool", tool_call_id: "awal", content: JSON.stringify(r.facts).slice(0, 6500) });
+        }
         for (let round = 0; round < 4; round++) {
           let calls: Extract<Awaited<ReturnType<ReturnType<typeof chat>["next"]>>["value"], { calls: unknown }>["calls"] = [];
           let part = "";
