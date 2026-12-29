@@ -178,10 +178,39 @@ def siklon(mentah: Path) -> None:
     simpan("cyclones", np.kron(np.clip(hit.reshape(A.shape), 0, 254), np.ones((2, 2))))
 
 
+def jaringan(mentah: Path) -> None:
+    """Intensitas karbon listrik per negara (per negara bagian untuk AS) dan jarak ke pendaratan kabel laut."""
+    from perkaya import listrik
+
+    negara, negbag = listrik(mentah)
+    a0 = pyogrio.read_dataframe(f"/vsizip/{mentah}/adm0.zip", columns=["ISO_A3_EH"])
+    a1 = pyogrio.read_dataframe(f"/vsizip/{mentah}/adm1.zip", columns=["postal", "adm0_a3"])
+    bentuk = [(g, min(int(negara[k]["ci"] / 4), 254)) for g, k in zip(a0.geometry, a0["ISO_A3_EH"]) if k in negara]
+    bentuk += [(g, min(int(negbag[k]["ci"] / 4), 254)) for g, k, n in zip(a1.geometry, a1["postal"], a1["adm0_a3"]) if n == "USA" and k in negbag]
+    simpan("carbon", rasterize(bentuk, (H, W), transform=T, fill=KOSONG, dtype="uint8", all_touched=True))
+    d = json.loads((mentah / "landings.json").read_text(encoding="utf-8"))["features"]
+    q = np.array([f["geometry"]["coordinates"] for f in d])
+    A, B = kisi_kasar()
+    jarak, _ = cKDTree(xyz(q[:, 1], q[:, 0])).query(xyz(A.ravel(), B.ravel()), workers=-1)
+    km = 2 * 6371 * np.arcsin(jarak / 2).reshape(A.shape)
+    simpan("cable", np.kron(np.clip(np.round(km / 10), 0, 254), np.ones((2, 2))))
+
+
+def malam(mentah: Path) -> None:
+    """Cahaya kota dari NASA Black Marble 2016 (proyeksi Mercator, dijahit dari ubin GIBS)."""
+    a = np.array(Image.open(mentah / "night_merc.png").convert("RGB")).astype(float)
+    terang = a[..., 0] * 0.6 + a[..., 1] * 0.4
+    latar = np.clip(a[..., 2] - a[..., 0], 0, 60)  # laut dan daratan gelap kebiruan
+    v = np.clip((terang - 18 - latar * 0.4) / (255 - 18), 0, 1) ** 0.8 * 255
+    p = KELUAR.parent / "night.webp"
+    Image.fromarray(v.astype(np.uint8), "L").resize((4096, 4096)).save(p, quality=62, method=6)
+    print(f"  night {p.stat().st_size / 1024:.0f} KB")
+
+
 if __name__ == "__main__":
     mentah = Path(sys.argv[1])
     KELUAR.mkdir(parents=True, exist_ok=True)
-    langkah = {f.__name__: f for f in (aqueduct, iklim, penduduk, gempa, siklon)}
+    langkah = {f.__name__: f for f in (aqueduct, iklim, penduduk, gempa, siklon, jaringan, malam)}
     for nama in sys.argv[2:] or langkah:
         print(nama)
         langkah[nama](mentah)
@@ -202,5 +231,7 @@ if __name__ == "__main__":
             "quakes": "Earthquakes M5+ within 100 km since 1976",
             "quakes7": "Earthquakes M7+ within 150 km since 1976",
             "cyclones": "Hurricane-strength cyclones within 100 km since 1980",
+            "carbon": "Carbon intensity of the local grid, gCO2e per kWh / 4 (Ember, latest year)",
+            "cable": "Distance to the nearest submarine cable landing, km / 10",
         },
     }, indent=1), encoding="utf-8")

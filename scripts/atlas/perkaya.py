@@ -171,9 +171,6 @@ def kapasitas(k: dict) -> tuple[dict | None, dict | None]:
     if ep:
         if ep["mw_kini"] and not (kini and k["sumber"].count("kurasi")):
             kini = {"v": ep["mw_kini"], "basis": "analyst", "kind": "facility", "date": None, "url": "https://epoch.ai/data/data-centers"}
-            it = [t for t in ep["garis"] if t["it"] and t["mw"] and t["t"] <= HARI]
-            if it:
-                kini["it"] = it[-1]["it"]
         puncak = max((t["mw"] or 0 for t in ep["garis"]), default=0)
         if puncak > 1.15 * (kini["v"] if kini else 0) and not rencana:
             t = next(t for t in ep["garis"] if t["mw"] == puncak)
@@ -190,6 +187,9 @@ def kapasitas(k: dict) -> tuple[dict | None, dict | None]:
         lo, md, hi = KEPADATAN[k["seg"]]
         if k["seg"] in ("cloud", "colo", "ai") and luas < 4000:  # gedung kota kecil biasanya ruang lama
             lo, md, hi = lo * 0.5, md * 0.6, hi * 0.8
+        # Kampus besar punya jalan, gardu, dan gedung kantor di antara aulanya, jadi kepadatannya turun.
+        turun = (luas / 20000) ** -0.17 if luas > 20000 else 1.0
+        lo, md, hi = lo * turun, md * turun, hi * turun
         kini = {"v": rapi(luas * md / 1000), "lo": rapi(luas * lo / 1000), "hi": rapi(luas * hi / 1000), "basis": "model", "kind": "it", "date": None}
     return kini, rencana
 
@@ -226,8 +226,8 @@ def jejak(k: dict, kini: dict | None, e: dict, lap: list[dict], ci: int | None) 
     else:
         t = math.exp(0.176 * (wb if wb is not None else 10) - 3.74)  # tren 26 wilayah AWS, r = 0,75 pada skala log
         wue = (t * 0.2, t, min(max(t * 3, 0.6), 4.5))
-    if kini["kind"] == "it" or kini.get("it"):
-        it = kini.get("it") or kini["v"]
+    if kini["kind"] == "it":
+        it = kini["v"]
     else:
         it = kini["v"] / pue[1]
     lo, hi = kini.get("lo", it), kini.get("hi", it)
@@ -238,7 +238,8 @@ def jejak(k: dict, kini: dict | None, e: dict, lap: list[dict], ci: int | None) 
          "pueBasis": "reported" if pue_l else "model", "wueBasis": "reported" if wue_l else "model"}
     if ci:
         j["kt"] = [rapi(x * ci / 1000) for x in gwh]  # ribu ton CO2e
-    nyata = [r for r in lap if r["cakupan"] == "site"]
+    # Kampus AI tumbuh begitu cepat sehingga laporan tahun lalu tidak lagi menggambarkan ukurannya sekarang.
+    nyata = [r for r in lap if r["cakupan"] == "site"] if kini["basis"] != "analyst" else []
     if nyata and nyata[-1]["listrik_mwh"]:
         r = nyata[-1]
         g = r["listrik_mwh"] / 1000
@@ -267,6 +268,7 @@ def bukti(k: dict, kini: dict | None) -> str:
 
 def main() -> None:
     mentah = Path(sys.argv[1])
+    NAMA_NEGARA = {"United States of America": "United States", "Czechia": "Czech Republic", "Dem. Rep. Congo": "DR Congo", "Dominican Rep.": "Dominican Republic", "Bosnia and Herz.": "Bosnia and Herzegovina"}
     kampus = json.loads((CACHE / "gabungan.json").read_text(encoding="utf-8"))
     per, kampus = kampus["osm_per"], kampus["kampus"]
     negara_l, negbag_l = listrik(mentah)
@@ -333,13 +335,13 @@ def main() -> None:
         jl, jk = int(ddl.argmin()), int(dkt.argmin())
         det = {
             "id": k["id"], "name": k["nama"], "op": k["op"], "seg": k["seg"], "status": k["status"], "lat": k["lat"], "lon": k["lon"],
-            "approx": k["kasar"], "iso2": iso2, "iso3": iso3, "country": c["NAME"], "admin": prov_n, "city": k["kota"], "street": k["jalan"],
+            "approx": k["kasar"], "iso2": iso2, "iso3": iso3, "country": NAMA_NEGARA.get(c["NAME"], c["NAME"]), "admin": prov_n, "city": k["kota"], "street": k["jalan"],
             "year": k["tahun"], "site": k["situs"], "note": k.get("catatan"), "area": round(luas), "land": sum(x["luas"] for x in k["lahan"]) or None,
             "mw": kini, "plan": rencana, "foot": jj, "risk": r, "grade": nilai,
-            "env": {x: (b(e.get(x)) if isinstance(e.get(x), (int, float)) else e.get(x)) for x in
+            "env": {x: (int(e[x]) if x in ("p10", "p25", "p50", "q5", "q7", "c0", "c1") else b(e.get(x)) if isinstance(e.get(x), (int, float)) else e.get(x)) for x in
                     ("ws", "wsc", "wd", "sv", "iav", "gt", "rf", "cf", "dr", "ws30", "ws50", "ws50o", "ws50p", "p10", "p25", "p50", "wb", "tb",
                      "q5", "q7", "qmax", "c0", "c1", "cmax", "wba", "wbx", "tba", "kisi") if e.get(x) is not None},
-            "grid": {"scope": "state" if g_lokal else "country", "area": prov_n if g_lokal else c["NAME"], **{x: (g_lokal or g)[x] for x in ("y", "ci", "mix", "hist")}} if (g_lokal or g) else None,
+            "grid": {"scope": "state" if g_lokal else "country", "area": prov_n if g_lokal else NAMA_NEGARA.get(c["NAME"], c["NAME"]), **{x: (g_lokal or g)[x] for x in ("y", "ci", "mix", "hist")}} if (g_lokal or g) else None,
             "reports": [{"scope": x["cakupan"], "label": x["label"], "y": x["tahun"], "pue": x["pue"], "wue": x["wue"], "draw": x["air_ambil_m3"],
                          "used": x["air_konsumsi_m3"], "mwh": x["listrik_mwh"], "url": x["url"], "note": x["catatan"] or None} for x in lap],
             "plants": [{"name": pl["name"][j], "mw": b(float(pl["capacity_mw"][j]), 0), "fuel": pl["primary_fuel"][j], "km": round(float(d[j]))} for j in dekat_pl],

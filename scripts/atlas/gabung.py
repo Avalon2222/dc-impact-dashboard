@@ -479,8 +479,9 @@ def tambah_epoch(kampus: list[dict], kota: Kota) -> None:
         k["epoch"]["tautan"] = [{"judul": a[:140], "url": u} for a, u in tautan[:6]]
         if (k["epoch"]["mw_kini"] or 0) > 0:
             k["status"] = "operating"
-        elif k["status"] != "operating":
+        else:
             k["status"] = "construction"
+        k["kasar"] = lok["teliti"] == "kasar"
     print(f"Epoch AI: {len(pusat_data) - len(hilang)} kampus, tanpa koordinat: {hilang}")
 
 

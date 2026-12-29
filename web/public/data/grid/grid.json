@@ -17,6 +17,8 @@
   "people": "log10(people per km2 + 1) x 50",
   "quakes": "Earthquakes M5+ within 100 km since 1976",
   "quakes7": "Earthquakes M7+ within 150 km since 1976",
-  "cyclones": "Hurricane-strength cyclones within 100 km since 1980"
+  "cyclones": "Hurricane-strength cyclones within 100 km since 1980",
+  "carbon": "Carbon intensity of the local grid, gCO2e per kWh / 4 (Ember, latest year)",
+  "cable": "Distance to the nearest submarine cable landing, km / 10"
  }
 }
