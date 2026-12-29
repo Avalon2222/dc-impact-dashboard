@@ -7,3 +7,4 @@ venv/
 .DS_Store
 *-paket-data.zip
 *-semua-tabel.xlsx
+.cache/

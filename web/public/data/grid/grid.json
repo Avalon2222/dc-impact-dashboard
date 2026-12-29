@@ -1,0 +1,22 @@
+{
+ "width": 3600,
+ "height": 1800,
+ "step": 0.1,
+ "nodata": 255,
+ "layers": {
+  "stress": "Aqueduct 4.0 baseline water stress score x 50",
+  "stress30": "Aqueduct 4.0 projected water stress 2030, business as usual, score x 50",
+  "stress50": "Aqueduct 4.0 projected water stress 2050, business as usual, score x 50",
+  "season": "Aqueduct 4.0 seasonal variability score x 50",
+  "riverine": "Aqueduct 4.0 riverine flood risk score x 50",
+  "coastal": "Aqueduct 4.0 coastal flood risk score x 50",
+  "drought": "Aqueduct 4.0 drought risk score x 50",
+  "wetbulb": "Mean annual wet-bulb temperature, (C + 30) x 4",
+  "wetbulbmax": "Wet-bulb temperature of the hottest month, (C + 30) x 4",
+  "temp": "Mean annual air temperature, (C + 30) x 4",
+  "people": "log10(people per km2 + 1) x 50",
+  "quakes": "Earthquakes M5+ within 100 km since 1976",
+  "quakes7": "Earthquakes M7+ within 150 km since 1976",
+  "cyclones": "Hurricane-strength cyclones within 100 km since 1980"
+ }
+}
