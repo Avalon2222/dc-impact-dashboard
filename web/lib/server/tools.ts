@@ -76,6 +76,7 @@ export function bounds(list: Site[], b: Bounds, k: keyof typeof SPOT): [number, 
 const published = (c: Country | undefined) => (c?.ref ? `${officialLine(c.ref, "en")}${thin(c) ? " Open maps miss many sites in this country, so the atlas total is far too low: lead with the published figure." : ""}` : undefined);
 const names = (l: Country[], lang: Lang) => new Intl.ListFormat(lang === "id" ? "id" : "en", { type: "conjunction" }).format(l.map((c) => (lang === "id" ? countryName(c.iso2, c.name, lang) : c.name)));
 const holes = (lands: Country[]) => lands.filter(thin).sort((x, y) => y.ref!.twh - x.ref!.twh);
+const PUBLISHED_NOTE: Text = { en: "Published national figures where they exist, atlas estimates for the rest.", id: "Memakai angka nasional yang diumumkan kalau ada, sisanya perkiraan atlas." };
 const holesNote = (lands: Country[]): Text => ({ en: `These are atlas totals. Open maps miss many sites in ${names(holes(lands), "en")}, so those are too low.`, id: `Ini total di atlas. Banyak lokasi di ${names(holes(lands), "id")} belum terpetakan, jadi totalnya terlalu rendah.` });
 
 /** Seberapa kuat dasar angka totalnya, ditulis sebagai kalimat supaya model tidak menebak sendiri. */
@@ -128,15 +129,17 @@ export function rank(atlas: Atlas, by: "country" | "operator" | "type", metric: 
     const k = by === "country" ? s.iso2 : by === "operator" ? s.op : s.seg;
     if (k) groups.set(k, [...(groups.get(k) ?? []), s]);
   }
+  // Listrik nasional memakai angka yang diumumkan kalau ada, karena peta di sebagian negara masih bolong.
+  const land = (k: string, l: Site[]) => (by === "country" && metric === "gwh" ? lands.find((c) => c.iso2 === k && c.ref && c.n === l.length)?.ref : undefined);
   const rows = [...groups]
     .filter(([, l]) => (metric === "risk" || metric === "ci" ? l.length >= 3 : true))
-    .map(([k, l]) => ({ k, n: l.length, v: measure(l, metric), span: metric === "mw" || metric === "gwh" || metric === "m3" ? bounds(l, b, metric).map(Math.round) : undefined }))
+    .map(([k, l]) => ({ k, n: l.length, v: (land(k, l)?.twh ?? 0) * 1000 || measure(l, metric), ref: land(k, l), span: metric === "mw" || metric === "gwh" || metric === "m3" ? bounds(l, b, metric).map(Math.round) : undefined }))
     .sort((a, b) => (asc ? a.v - b.v : b.v - a.v))
     .slice(0, limit);
   const name = (k: string) => (by === "country" ? (atlas.countries.find((c) => c.iso2 === k)?.name ?? k) : by === "type" ? pick(SEG[k as Segment], "en") : k);
   return {
-    facts: { metric, by, rows: rows.map((r) => ({ name: name(r.k), ...(by === "country" ? { link: `/country/${r.k.toLowerCase()}` } : by === "operator" ? { link: `/operator/${slugify(r.k)}` } : {}), value: Math.round(r.v * 10) / 10, range: r.span, sites: r.n, ...(by === "country" && metric === "gwh" ? { published: published(lands.find((c) => c.iso2 === r.k)) } : {}) })), unit: { n: "sites", mw: "MW", plan: "MW", gwh: "GWh/year", m3: "cubic metres/year", stressed: "sites", risk: "0-100", ci: "gCO2/kWh" }[metric], ...(metric === "mw" || metric === "gwh" || metric === "m3" ? { certainty_of_totals: footing(sites), ...(by === "country" ? { gaps: `Open maps miss many sites in some countries. ${holes(lands).map((c) => `${c.name}: ${officialLine(c.ref!, "en")}`).join(" ")} Correct the order with these published figures and say so.` } : {}) } : {}) },
-    cards: rows.length > 1 ? [{ kind: "rank", title: METRIC[metric], unit: metric, rows: rows.map((r) => ({ label: name(r.k), v: r.v, href: by === "country" ? `/country/${r.k.toLowerCase()}` : by === "operator" ? `/operator/${slugify(r.k)}` : undefined, sub: by === "country" ? r.k : undefined })), ...(by === "country" && ["mw", "gwh", "m3"].includes(metric) && sites.length > 2500 && lands.length ? { note: holesNote(lands) } : {}) }] : [],
+    facts: { metric, by, rows: rows.map((r) => ({ name: name(r.k), ...(by === "country" ? { link: `/country/${r.k.toLowerCase()}` } : by === "operator" ? { link: `/operator/${slugify(r.k)}` } : {}), value: Math.round(r.v * 10) / 10, ...(r.ref ? { basis: `published by ${r.ref.by}, ${r.ref.y}` } : { basis: "atlas estimate", range: r.span }), sites_in_atlas: r.n })), unit: { n: "sites", mw: "MW", plan: "MW", gwh: "GWh/year", m3: "cubic metres/year", stressed: "sites", risk: "0-100", ci: "gCO2/kWh" }[metric], ...(metric === "mw" || metric === "gwh" || metric === "m3" ? { certainty_of_totals: footing(sites), ...(by === "country" && metric !== "gwh" && lands.length ? { gaps: pick(holesNote(lands), "en") } : {}) } : {}) },
+    cards: rows.length > 1 ? [{ kind: "rank", title: METRIC[metric], unit: metric, rows: rows.map((r) => ({ label: name(r.k), v: r.v, href: by === "country" ? `/country/${r.k.toLowerCase()}` : by === "operator" ? `/operator/${slugify(r.k)}` : undefined, sub: by === "country" ? r.k : undefined })), ...(by === "country" && ["mw", "gwh", "m3"].includes(metric) && sites.length > 2500 && lands.length ? { note: metric === "gwh" ? PUBLISHED_NOTE : holesNote(lands) } : {}) }] : [],
   };
 }
 

@@ -3,7 +3,7 @@ import { carbon, energy, fixed, int, join, people, power, water } from "../forma
 import { RISK, SEG, STATUS, countryName } from "../labels";
 import { RISK_KEYS, riskWord } from "../model";
 import { WORLD_CI, equivalents, reading, riskDetail } from "../reading";
-import { officialLine, thin } from "../official";
+import { KIND, thin, twhOf } from "../official";
 import type { Score } from "../score";
 import type { Atlas } from "../atlas";
 import { pick as tr, type Lang, type Text } from "../text";
@@ -61,8 +61,8 @@ export function countryLines(c: Country, atlas: Atlas, lang: Lang): string {
     `${id ? "Lokasi" : "Sites"}: ${int(c.n, lang)} (${int(c.operating, lang)} ${id ? "beroperasi" : "operating"}, ${int(c.construction, lang)} ${id ? "dibangun" : "under construction"}, ${int(c.planned, lang)} ${id ? "direncanakan" : "planned"}).`,
     c.mw ? `${id ? "Daya komputasi yang berjalan" : "Computing power running"}: ${id ? "sekitar" : "about"} ${join(power(c.mw, lang))} (${id ? "rentang" : "range"} ${join(power(c.mwLo, lang))} – ${join(power(c.mwHi, lang))}), ${c.mwKnown < c.mw / 2 ? (id ? "sebagian besar perkiraan" : "mostly estimated") : id ? "sebagian perkiraan" : "partly estimated"}.` : "",
     c.plan ? `${id ? "Tambahan yang direncanakan atau dibangun" : "More that is planned or being built"}: ${join(power(c.plan, lang))}${c.mw ? `, ${fixed(c.plan / c.mw, 1, lang)} ${id ? "kali yang berjalan sekarang" : "times what runs today"}` : ""}.` : "",
-    c.gwh ? `${id ? "Listrik data center setahun" : "Data center electricity a year"}: ${id ? "sekitar" : "about"} ${join(energy(c.gwh, lang))}${share ? `, ${fixed(share, share < 10 ? 1 : 0, lang)}% ${id ? "dari pemakaian listrik nasional" : "of all electricity used in the country"}` : ""}.` : "",
-    c.ref ? `${officialLine(c.ref, lang)}${thin(c) ? (id ? " Total atlas jauh lebih rendah karena banyak lokasi belum terpetakan, jadi pakai angka yang diumumkan ini untuk listrik nasional dan jangan simpulkan bebannya kecil." : " The atlas total is far lower because open maps miss many sites, so use this published figure for national electricity and do not conclude that the load is small.") : ""}` : "",
+    c.ref ? `${id ? "Listrik semua data center di negara ini dalam setahun" : "Electricity all data centers in this country use in a year"}: ${twhOf(c.ref, lang)} ${id ? "pada" : "in"} ${c.ref.y}, ${low(KIND[c.ref.kind], lang)} ${id ? "oleh" : "by"} ${c.ref.by}${c.ref.share ? `, ${fixed(c.ref.share, 1, lang)}% ${id ? "dari pemakaian listrik nasional" : "of all electricity used in the country"}` : ""}.${thin(c) ? (id ? " Atlas ini baru memetakan sebagian kecil lokasinya, jadi angka daya dan jumlah lokasi di atas jauh lebih kecil dari kenyataan. Katakan itu dengan jelas." : " This atlas has mapped only a small part of the sites, so the power and site counts above are far smaller than reality. Say so plainly.") : ` ${id ? "Hitungan atlas sendiri" : "The atlas's own estimate"}: ${span([c.gwhLo, c.gwh, c.gwhHi], energy, lang)}.`}` : "",
+    !c.ref && c.gwh ? `${id ? "Listrik data center setahun" : "Data center electricity a year"}: ${id ? "sekitar" : "about"} ${join(energy(c.gwh, lang))}${share ? `, ${fixed(share, share < 10 ? 1 : 0, lang)}% ${id ? "dari pemakaian listrik nasional" : "of all electricity used in the country"}` : ""}.` : "",
     c.grid ? `${id ? "Jaringan listrik" : "Grid"}: ${int(c.grid.ci, lang)} g CO₂/kWh, ${versus(c.grid.ci, id)}.` : "",
     `${id ? "Lokasi di daerah dengan tekanan air tinggi atau ekstrem" : "Sites where water stress is high or extreme"}: ${int(c.stressed, lang)} ${id ? "dari" : "of"} ${int(c.n, lang)}.`,
     c.risk !== null ? `${id ? "Risiko gabungan rata-rata" : "Average combined risk"}: ${low(riskWord(c.risk), lang)}.` : "",
