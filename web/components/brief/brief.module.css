@@ -1,0 +1,10 @@
+.brief { margin-top: 26px; border-radius: 16px; background: var(--brief, var(--ground)); transition: background-color var(--dusk) ease; }
+.brief button { display: flex; align-items: center; gap: 16px; width: 100%; padding: 16px 20px; border-radius: 16px; transition: background-color 0.18s; }
+.brief button:hover { background: var(--hover); }
+.brief button span { display: grid; gap: 1px; }
+.brief strong { font-size: 15.5px; font-weight: 600; }
+.brief small { font-size: 14px; line-height: 1.4; color: var(--ink-3); }
+.text { display: grid; gap: 12px; padding: 22px 24px 20px; font-size: 16px; line-height: 1.58; }
+.text ul { display: grid; gap: 7px; padding-left: 18px; list-style: disc; }
+.by { padding: 0 24px 18px; font-size: 13px; color: var(--ink-3); }
+@media print { .brief[data-state="idle"], .brief[data-state="failed"] { display: none; } }

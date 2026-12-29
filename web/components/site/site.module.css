@@ -133,6 +133,7 @@
 .links a:hover span:first-child { text-decoration: underline; }
 
 @media (max-width: 1019px) {
+  .stageTools { position: absolute; top: var(--gap); }
   .page { padding-top: calc(48svh - 0px); }
   .core { inset: var(--head) 0 auto 0; height: calc(48svh + 20px); }
   .panel { width: 100%; min-height: 0; padding: 26px 24px calc(56px + env(safe-area-inset-bottom)); border-left: 0; border-top: 1px solid var(--line); border-radius: 22px 22px 0 0; }

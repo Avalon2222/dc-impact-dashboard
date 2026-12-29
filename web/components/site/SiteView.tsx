@@ -15,6 +15,7 @@ import { REPO_URL } from "@/lib/site";
 import { useApp } from "@/lib/store";
 import { sunAltitude } from "@/lib/sun";
 import type { Basis, Range, SiteDetail } from "@/lib/types";
+import { Brief } from "../brief/Brief";
 import { Lines } from "../charts/Lines";
 import { MixBar } from "../charts/MixBar";
 import { Plan } from "../charts/Plan";
@@ -45,7 +46,7 @@ export function SiteView({ d, tz }: { d: SiteDetail; tz: string }) {
   const watch = useApp((s) => s.watch.includes(d.id));
   const compare = useApp((s) => s.compare);
   const atlas = useApp((s) => s.atlas);
-  const { toggleWatch, toggleCompare, say, set } = useApp.getState();
+  const { toggleWatch, toggleCompare, say } = useApp.getState();
   const light = useApp((s) => (s.theme === "auto" ? s.sunlit : s.theme));
   const [view, setView] = useState<"satellite" | "core">("satellite");
 
@@ -187,9 +188,11 @@ export function SiteView({ d, tz }: { d: SiteDetail; tz: string }) {
 
         <p className={css.lead}>{reading(d, lang).join(" ")}</p>
         {d.note && <p className={css.note}>{d.note}</p>}
-        <button type="button" className={css.askLine} onClick={() => set({ ask: { open: true, about: d.id } })}>
+        <button type="button" className={css.askLine} onClick={() => useApp.setState({ ask: { open: true, mode: "chat", about: d.id } })}>
           {t("Ask a question about this place", "Tanya sesuatu tentang tempat ini")}
         </button>
+
+        <Brief q={`site=${encodeURIComponent(d.id)}`} />
 
         <section className={css.figures} aria-label={t("Key figures", "Angka utama")}>
           <Big label={{ en: "Computing power", id: "Daya komputasi" }} q={d.mw ? power(d.mw.v, lang) : d.plan ? power(d.plan.v, lang) : null} basis={d.mw?.basis ?? d.plan?.basis ?? null}
@@ -348,7 +351,7 @@ function span(r: Range, f: (v: number) => Qty, t: ReturnType<typeof useT>): stri
   return a.unit === b.unit ? `${a.value} ${t("to", "sampai")} ${join(b)}` : `${join(a)} ${t("to", "sampai")} ${join(b)}`;
 }
 
-function Big({ label, q, basis, range, sub }: { label: Text; q: Qty | null; basis: Basis | null; range: string | null; sub: ReactNode }) {
+export function Big({ label, q, basis, range, sub }: { label: Text; q: Qty | null; basis: Basis | null; range: string | null; sub: ReactNode }) {
   const t = useT();
   const b = basis ? BASIS[basis] : null;
   return (
