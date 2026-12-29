@@ -56,6 +56,8 @@ export function runFilter(sites: Site[], f: Filter): Site[] {
 
 export function sortSites(sites: Site[], key: SortKey, dir: "asc" | "desc"): Site[] {
   const k = dir === "asc" ? 1 : -1;
+  // Indeks panas mentok di 100 untuk kota terpanas, jadi urutannya memakai suhu aslinya.
+  if (key === "heat") key = "wbx";
   return [...sites].sort((a, b) => {
     const x = a[key];
     const y = b[key];

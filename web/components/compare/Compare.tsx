@@ -51,7 +51,7 @@ const GROUPS: { name: Text; est?: boolean; rows: Row[] }[] = [
     rows: [
       { label: { en: "People within 25 km", id: "Penduduk dalam 25 km" }, v: (d) => (d.env.p25 as number | null | undefined) ?? null, text: (v, l) => people(v, l), plain: true },
       { label: { en: "Nearest cable landing", id: "Kabel laut terdekat" }, v: (d) => d.landing?.km ?? null, text: (v, l) => `${int(v, l)} km`, plain: true },
-      { label: { en: "Floor area", id: "Luas lantai" }, v: (d) => d.area || null, text: (v, l) => `${num(v, l)} m²`, plain: true },
+      { label: { en: "Building footprint", id: "Luas bangunan" }, v: (d) => d.area || null, text: (v, l) => `${num(v, l)} m²`, plain: true },
       { label: { en: "Opened", id: "Mulai beroperasi" }, v: (d) => d.year, text: (v) => String(v), plain: true },
     ],
   },

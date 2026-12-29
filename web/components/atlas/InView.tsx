@@ -3,14 +3,25 @@ import { useMemo, useState } from "react";
 import { getEngine } from "@/lib/globe/engine";
 import { isEmpty, sortSites, totals } from "@/lib/filter";
 import { energy, int, join, power, water } from "@/lib/format";
-import { useLang, useT } from "@/lib/i18n";
+import { useLang, useT, type Text } from "@/lib/i18n";
 import { describe } from "@/lib/interpret";
-import { LENS } from "@/lib/lenses";
+import type { SortKey } from "@/lib/filter";
+import type { LensId } from "@/lib/lenses";
 import { useApp } from "@/lib/store";
 import { Close, Filter as FilterIcon } from "../icons";
 import { Empty, Loading, SiteRow } from "../ui";
 import { FilterBox } from "./FilterBox";
 import css from "./atlas.module.css";
+
+/** Urutan daftar untuk tiap lensa, dan kalimat yang menyebutkannya. */
+const ORDER: Record<LensId, { key: SortKey; name: Text }> = {
+  power: { key: "mw", name: { en: "Largest first", id: "Dari yang terbesar" } },
+  water: { key: "water", name: { en: "Most water stress first", id: "Dari yang airnya paling diperebutkan" } },
+  carbon: { key: "ci", name: { en: "Dirtiest grid first, per kWh", id: "Dari listrik paling kotor, per kWh" } },
+  heat: { key: "wbx", name: { en: "Hottest first, average of the hottest month", id: "Dari yang terpanas, rata-rata bulan terpanas" } },
+  hazard: { key: "risk", name: { en: "Highest risk first", id: "Dari risiko tertinggi" } },
+  network: { key: "mw", name: { en: "Largest first", id: "Dari yang terbesar" } },
+};
 
 export function InView() {
   const t = useT();
@@ -28,7 +39,7 @@ export function InView() {
 
   const list = useMemo(() => (tab === "watch" ? (atlas?.sites ?? []).filter((s) => watch.includes(s.id)) : (inView ?? visible)), [tab, atlas, watch, inView, visible]);
   const sum = useMemo(() => totals(list), [list]);
-  const top = useMemo(() => sortSites(list, lens === "network" ? "mw" : (LENS[lens].key as "mw"), "desc").slice(0, 40), [list, lens]);
+  const top = useMemo(() => sortSites(list, ORDER[lens].key, "desc").slice(0, 40), [list, lens]);
   // Batang daya dibanding yang terbesar di daftar, dengan skala lurus dari nol.
   const byPower = lens === "power" || lens === "network";
   const most = Math.max(1, ...top.map((s) => s.mw ?? 0));
@@ -100,6 +111,7 @@ export function InView() {
                   : t("No data center in this part of the map. Turn the globe or loosen the filters.", "Tidak ada data center di bagian peta ini. Putar bola dunianya atau longgarkan saringan.")}
               </Empty>
             )}
+            {top.length > 1 && <p className={css.order}>{t(ORDER[lens].name)}</p>}
             {top.map((s) => (
               <SiteRow key={s.id} site={s} lens={lens} onHover={hover} bar={byPower ? (s.mw ?? 0) / most : undefined} />
             ))}

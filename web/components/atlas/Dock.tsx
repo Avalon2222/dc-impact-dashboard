@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { getEngine } from "@/lib/globe/engine";
-import { ago, dateText, int, join, num, power } from "@/lib/format";
+import { ago, dateText, join, num, power } from "@/lib/format";
 import { km } from "@/lib/geo";
 import { useLang, useT } from "@/lib/i18n";
 import { LENS, rampAt } from "@/lib/lenses";
@@ -176,7 +176,6 @@ function Buildout() {
 
 function WaterYears() {
   const t = useT();
-  const lang = useLang();
   const visible = useApp((s) => s.visible);
   const n = visible.length || 1;
   const today = visible.filter((s) => (s.water ?? 0) >= 60).length;
@@ -184,7 +183,7 @@ function WaterYears() {
   const people = visible.filter((s) => (s.water ?? 0) >= 80).length;
   return (
     <div className={css.facts}>
-      <Fact v={`${Math.round((today / n) * 100)}%`} s={t(`stand where water stress is already high (${int(today, lang)} sites)`, `berdiri di daerah yang tekanan airnya sudah tinggi (${int(today, lang)} lokasi)`)} />
+      <Fact v={`${Math.round((today / n) * 100)}%`} s={t("stand where water stress is already high", "berdiri di daerah yang tekanan airnya sudah tinggi")} />
       <Fact v={`${Math.round((people / n) * 100)}%`} s={t("stand where it is extreme", "berdiri di daerah yang tekanannya ekstrem")} />
       <Fact v={`${Math.round((later / n) * 100)}%`} s={t("will be in high stress by 2050", "akan berada di tekanan tinggi pada 2050")} />
     </div>

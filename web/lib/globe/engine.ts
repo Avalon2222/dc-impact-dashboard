@@ -265,6 +265,7 @@ export class Engine {
   setSuitability(w: number[] | null, ramp: string[]) {
     return this.ready.then(() => {
       this.suiting = Boolean(w);
+      this.map.setPaintProperty("water", "fill-color", w ? "#0B2B35" : "#1E5A66");
       this.mood();
       return this.field.showSuitability(w, ramp);
     });

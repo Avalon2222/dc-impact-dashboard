@@ -67,7 +67,7 @@ void main() {
 }`;
 
 const SUIT = `
-uniform sampler2D u_a, u_b, u_c, u_ramp;
+uniform sampler2D u_a, u_b, u_c, u_ramp, u_land;
 uniform float u_w[6];
 uniform float u_alpha;
 in vec2 v_m;
@@ -76,16 +76,43 @@ ${LATLON}
 void main() {
   vec2 p = lonlat(v_m);
   vec2 uv = vec2(p.x / (2.0 * PI) + 0.5, 0.5 - p.y / PI);
-  vec3 a = texture(u_a, uv).rgb, b = texture(u_b, uv).rgb, c = texture(u_c, uv).rgb;
-  float land = smoothstep(0.4, 0.6, c.b);
-  if (land < 0.01) discard;
+  // Garis pantainya dari medan jarak, jadi tetap tajam walau nilainya sendiri berupa kisi kasar.
+  float shore = texture(u_land, uv).r - 0.5;
+  float soft = clamp(fwidth(shore), 0.012, 0.25);
+  float land = smoothstep(-soft, soft, shore);
+  vec3 sea = vec3(0.043, 0.169, 0.208);
+  float sa = u_alpha * 0.9;
+  if (land < 0.004) { color = vec4(sea * sa, sa); return; }
+  // Hanya sel darat yang dirata-ratakan, supaya nilainya sampai ke tepi pantai.
+  ivec2 size = textureSize(u_c, 0);
+  vec2 g = uv * vec2(size);
+  ivec2 at = ivec2(floor(g));
+  vec3 a = vec3(0.0), b = vec3(0.0), c = vec3(0.0);
+  float n = 0.0;
+  for (int j = -1; j <= 1; j++) for (int i = -1; i <= 1; i++) {
+    ivec2 q = ivec2((at.x + i + size.x) % size.x, clamp(at.y + j, 0, size.y - 1));
+    vec3 cc = texelFetch(u_c, q, 0).rgb;
+    if (cc.b < 0.5) continue;
+    vec2 d = vec2(at + ivec2(i, j)) + 0.5 - g;
+    float k = max(0.0, 1.0 - dot(d, d) / 2.25);
+    k *= k;
+    a += texelFetch(u_a, q, 0).rgb * k;
+    b += texelFetch(u_b, q, 0).rgb * k;
+    c += cc * k;
+    n += k;
+  }
+  float known = smoothstep(0.002, 0.06, n);
+  if (n > 0.0) { a /= n; b /= n; c /= n; }
   float s[6] = float[6](a.r, b.b, b.g, max(a.g, max(a.b, b.r)), c.r, c.g);
   float sum = 0.0, w = 0.0001;
   for (int i = 0; i < 6; i++) { sum += s[i] * u_w[i]; w += u_w[i]; }
   float good = 1.0 - sum / w;
   float t = clamp((good - 0.32) / 0.5, 0.0, 1.0);
-  float al = u_alpha * land;
-  color = vec4(texture(u_ramp, vec2(t, 0.5)).rgb * al, al);
+  // Darat tanpa data (Greenland, pulau kecil) dibiarkan gelap, bukan diberi nilai karangan.
+  vec3 tone = mix(vec3(0.090, 0.137, 0.137), texture(u_ramp, vec2(t, 0.5)).rgb, known);
+  vec4 ground = vec4(tone, 1.0) * u_alpha;
+  color = mix(vec4(sea, 1.0) * sa, ground, land);
+  color.rgb += vec3(0.42, 0.62, 0.62) * (1.0 - smoothstep(0.0, 1.5, abs(shore) / max(fwidth(shore), 0.004))) * 0.34 * u_alpha;
 }`;
 
 const NIGHT = `
@@ -192,7 +219,7 @@ export class FieldLayer extends Base {
   get active() {
     return this.wanted !== "";
   }
-  private suitTex: { a: WebGLTexture; b: WebGLTexture; c: WebGLTexture; ramp: WebGLTexture } | null = null;
+  private suitTex: { a: WebGLTexture; b: WebGLTexture; c: WebGLTexture; ramp: WebGLTexture; land: WebGLTexture } | null = null;
   weights: number[] | null = null;
   onError: (src: string) => void = () => {};
 
@@ -245,9 +272,9 @@ export class FieldLayer extends Base {
   async showSuitability(weights: number[] | null, ramp: string[]) {
     this.weights = weights;
     if (weights && !this.suitTex) {
-      const [a, b, c] = await Promise.all(["a", "b", "c"].map((n) => bitmap(`/data/grid/siting-${n}.png`)));
-      const make = (x: ImageBitmap) => texture(this.gl, x, { mip: true, repeatX: true });
-      this.suitTex = { a: make(a), b: make(b), c: make(c), ramp: this.rampTexture(ramp) };
+      const [a, b, c, land] = await Promise.all(["siting-a", "siting-b", "siting-c", "land"].map((n) => bitmap(`/data/grid/${n}.png`)));
+      const make = (x: ImageBitmap) => texture(this.gl, x);
+      this.suitTex = { a: make(a), b: make(b), c: make(c), ramp: this.rampTexture(ramp), land: texture(this.gl, land, { internal: this.gl.R8, format: this.gl.RED, mip: true, repeatX: true }) };
     }
     this.map.triggerRepaint();
   }
@@ -259,7 +286,7 @@ export class FieldLayer extends Base {
       const p = this.suit.get(gl, args);
       gl.useProgram(p.p);
       setProjection(gl, p, args);
-      ([["u_a", this.suitTex.a], ["u_b", this.suitTex.b], ["u_c", this.suitTex.c], ["u_ramp", this.suitTex.ramp]] as const).forEach(([n, t], i) => {
+      ([["u_a", this.suitTex.a], ["u_b", this.suitTex.b], ["u_c", this.suitTex.c], ["u_ramp", this.suitTex.ramp], ["u_land", this.suitTex.land]] as const).forEach(([n, t], i) => {
         gl.activeTexture(gl.TEXTURE0 + i);
         gl.bindTexture(gl.TEXTURE_2D, t);
         gl.uniform1i(p.u(n), i);
