@@ -21,6 +21,9 @@ const json = <T,>(...parts: string[]) => once<T>(parts.join("/"), async () => JS
 export const atlasData = (): Promise<Atlas> => once("atlas", async () => decodeAtlas(JSON.parse(await readFile(path.join(ROOT, "public/data/sites.json"), "utf8"))));
 export const countriesData = () => json<Country[]>("data", "countries.json");
 export const operatorsData = () => json<Operator[]>("data", "operators.json");
+/** Batas bawah dan atas tiap lokasi yang berjalan: MW, GWh setahun, m³ setahun. */
+export type Bounds = Record<string, [number, number, number, number, number, number]>;
+export const boundsData = () => json<Bounds>("data", "ranges.json");
 export const metaData = () => json<Meta>("data", "meta.json");
 
 const TABLE = Array.from({ length: 256 }, (_, n) => {

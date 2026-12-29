@@ -14,6 +14,7 @@ Keluaran:
   web/public/data/cables.json      kabel laut dan titik pendaratannya
   web/data/detail/*.json           rincian per kampus, dibaca server
   web/data/countries.json, operators.json, frontier.json, meta.json
+  web/data/ranges.json             batas bawah dan atas daya, listrik, dan air tiap lokasi
 
     python scripts/atlas/perkaya.py /path/ke/data-mentah
 """
@@ -401,6 +402,9 @@ def ringkas_ke_web(s: list[dict], jg: list, negara_l: dict, a0, laporan: list[di
     tulis = lambda p, o: p.write_text(json.dumps(o, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")  # noqa: E731
     tulis(PUBLIK / "sites.json", {"asOf": HARI, "osm": per, "columns": kolom, "ops": ops, "countries": [[a, c, n] for a, c, n in neg], **kode, "rows": [baris(x) for x in s]})
     tulis(PUBLIK / "footprints.json", jg)
+    batas = lambda r: [b(r[0], 1), b(r[2], 1)] if r else [0, 0]  # noqa: E731
+    tulis(SERVER / "ranges.json", {x["id"]: [b(x["mw"].get("lo", x["mw"]["v"]), 1), b(x["mw"].get("hi", x["mw"]["v"]), 1), *batas(x["foot"]["gwh"]), *batas(x["foot"].get("m3"))]
+                                   for x in s if x["status"] == "operating" and x["mw"] and x["foot"]})
 
     # Satu kode negara bisa punya beberapa baris (pulau kecil, wilayah sengketa). Yang dipakai baris yang penduduknya terbanyak.
     benua: dict[str, tuple] = {}
