@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 
-export const UA = "landfall-atlas/1.0";
+export const UA = "aquarius-atlas/1.0";
 
 /** Ambil dengan batas waktu dan simpanan sebentar, supaya sumber publiknya tidak terbebani. */
 export async function get(url: string, opt: { revalidate?: number; timeout?: number; headers?: Record<string, string> } = {}): Promise<Response> {

@@ -42,6 +42,8 @@ export class Engine {
   private live = true;
   private mounting: Promise<void> | null = null;
   calm = false;
+  /** Peta sudah siap menerima perintah kamera. */
+  isUp = false;
 
   constructor() {
     this.ready = new Promise((r) => (this.resolve = r));
@@ -98,7 +100,8 @@ export class Engine {
     this.tidyCredits(el);
     this.wire();
     // Dipakai tes otomatis untuk menunggu dan mengatur kamera.
-    (window as unknown as { landfall?: unknown }).landfall = this;
+    (window as unknown as { aquarius?: unknown }).aquarius = this;
+    this.isUp = true;
     this.resolve();
   }
 
@@ -212,7 +215,7 @@ export class Engine {
       if (this.frontier && idle) continue;
       const rgb = power ? (idle ? ([176, 188, 184] as [number, number, number]) : rampAt(ramp, 0.12 + t * 0.88)) : IVORY;
       const r = 1.6 + t * 4.4;
-      features.push({ type: "Feature", geometry: { type: "Point", coordinates: [s.lon, s.lat] }, properties: { i: s.i, id: s.id, name: s.name, r, c: `rgb(${rgb.join(",")})`, mw: mw ?? 0 } });
+      features.push({ type: "Feature", geometry: { type: "Point", coordinates: [s.lon, s.lat] }, properties: { i: s.i, id: s.id, name: s.name.startsWith("Unnamed") ? "" : s.name, r, c: `rgb(${rgb.join(",")})`, mw: mw ?? 0 } });
       if (!idle) spires.push({ lat: s.lat, lon: s.lon, h: 3 + 118 * t ** 2.1, color: rgb, alpha: power ? 0.95 : 0.8 });
     }
     // Yang terbesar digambar paling akhir supaya tidak tertutup tetangganya.
@@ -307,8 +310,9 @@ export class Engine {
     });
   }
 
-  jump(v: View) {
-    this.map?.jumpTo(v);
+  /** Kamera yang digerakkan gulungan halaman, dipanggil setiap bingkai. */
+  pose(v: View, padding: PaddingOptions) {
+    this.map.jumpTo({ ...v, padding });
   }
 
   /** Kampus yang benar-benar terlihat: di sisi depan bola dan di dalam area yang tidak tertutup panel. */

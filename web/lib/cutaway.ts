@@ -162,14 +162,14 @@ export function cutaway(canvas: HTMLCanvasElement, d: SiteDetail, opt: { light: 
 
   // Matahari sungguhan pada jam ini. Malam memakai cahaya bulan yang lembut.
   const now = new Date(), alt = (Math.max(night ? 38 : 12, sunAltitude(now, d.lat, d.lon)) * Math.PI) / 180, az = ((night ? 215 : sunAzimuth(now, d.lat, d.lon)) * Math.PI) / 180;
-  const sun = new THREE.DirectionalLight(night ? 0x9db8d8 : 0xfff1da, night ? 1.15 : 3.1);
+  const sun = new THREE.DirectionalLight(night ? 0x9db8d8 : 0xfff1da, night ? 1.9 : 3.1);
   sun.position.set(Math.sin(az) * Math.cos(alt), Math.sin(alt), -Math.cos(az) * Math.cos(alt)).multiplyScalar(side * 2);
   sun.castShadow = true;
   sun.shadow.mapSize.set(2048, 2048);
   Object.assign(sun.shadow.camera, { left: -half * 1.45, right: half * 1.45, top: half * 1.45, bottom: -half * 1.45, near: side * 0.1, far: side * 5 });
   sun.shadow.bias = -0.0006;
   sun.shadow.normalBias = side * 0.0008;
-  scene.add(sun, new THREE.HemisphereLight(night ? 0x5f7890 : 0xdfeaf0, night ? 0x1b1a18 : 0x8a7f6c, night ? 0.75 : 1.35));
+  scene.add(sun, new THREE.HemisphereLight(night ? 0x86a0ba : 0xdfeaf0, night ? 0x1b1a18 : 0x8a7f6c, night ? 1.5 : 1.35));
   // Cahaya tambahan dari depan, supaya penampang tanahnya tetap terbaca.
   const front = new THREE.DirectionalLight(0xffffff, night ? 0.5 : 0.85);
   front.position.set(-0.35, 0.35, 1);
@@ -192,7 +192,7 @@ export function cutaway(canvas: HTMLCanvasElement, d: SiteDetail, opt: { light: 
   let top = 0, main: { x: number; z: number; h: number; a: number } = { x: 0, z: 0, h: 14, a: 0 };
   const lamps: number[] = [], roofs: { x: number; z: number; h: number; a: number }[] = [];
   d.buildings.forEach((b, i) => {
-    const h = Math.min(90, Math.max(7, b.h ?? (b.fl ? b.fl * 5.5 : 14))) * Math.max(1, side / 1400);
+    const h = Math.min(90, Math.max(7, b.h ?? (b.fl ? b.fl * 6 : b.m2 > 12000 ? 20 : 15))) * Math.max(1, side / 1400);
     const [outer, ...holes] = rings[i].map((r) => r.map(inside));
     if (outer.some(([x, z]) => Math.abs(x) > half || Math.abs(z) > half)) return;
     const s = new THREE.Shape(outer.map(([x, z]) => new THREE.Vector2(x, -z)));
@@ -290,7 +290,8 @@ export function cutaway(canvas: HTMLCanvasElement, d: SiteDetail, opt: { light: 
     well: new THREE.Vector3(wellX, -deep * 0.1, half),
   };
 
-  let raf = 0, dead = false, t0 = performance.now(), sway = !opt.calm, w = 0, h = 0;
+  const t0 = performance.now();
+  let raf = 0, dead = false, sway = !opt.calm, fresh = true, w = 0, h = 0;
   const place = () => {
     const el = canvas.parentElement!;
     if (el.clientWidth === w && el.clientHeight === h) return;
@@ -298,9 +299,12 @@ export function cutaway(canvas: HTMLCanvasElement, d: SiteDetail, opt: { light: 
     h = el.clientHeight;
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
-    const fit = side * (camera.aspect < 1.1 ? 2.9 / Math.max(0.55, camera.aspect) : 2.9);
+    const small = w < 1020;
+    controls.target.y = -deep * (small ? 0.1 : 0.34);
+    const fit = side * (small ? 3.3 : 2.6) * Math.max(1, 1.05 / camera.aspect);
     const o = camera.position.clone().sub(controls.target);
-    if (o.lengthSq() < 1) o.set(-0.46, 0.5, 0.9);
+    if (fresh) o.set(-0.46, 0.44, 0.9);
+    fresh = false;
     camera.position.copy(controls.target).addScaledVector(o.normalize(), fit);
     controls.minDistance = fit * 0.35;
     controls.maxDistance = fit * 1.4;
@@ -313,7 +317,7 @@ export function cutaway(canvas: HTMLCanvasElement, d: SiteDetail, opt: { light: 
     if (dead) return;
     raf = requestAnimationFrame(frame);
     if (document.hidden) return;
-    const t = opt.calm ? 0.4 : (n - t0) / 1000;
+    const t = opt.calm ? 0.4 : Math.max(0, n - t0) / 1000;
     place();
     if (sway) {
       const o = v3.copy(camera.position).sub(controls.target), flat = Math.hypot(o.x, o.z), a = start0 + Math.sin(t * 0.16) * 0.42;
@@ -361,7 +365,6 @@ export function cutaway(canvas: HTMLCanvasElement, d: SiteDetail, opt: { light: 
       m.color.set(0xffffff);
       m.needsUpdate = true;
     }
-    t0 = performance.now() - 1;
     opt.ready();
   });
 

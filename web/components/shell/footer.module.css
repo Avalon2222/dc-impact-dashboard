@@ -1,0 +1,11 @@
+.foot { border-top: 1px solid var(--line); }
+.in { display: grid; grid-template-columns: auto 1fr; gap: 24px 48px; align-items: center; max-width: 1240px; margin: 0 auto; padding: 40px clamp(20px, 5vw, 64px) calc(48px + env(safe-area-inset-bottom)); }
+.brand { display: flex; align-items: center; gap: 10px; font-size: 21px; font-weight: 680; font-stretch: 114%; letter-spacing: -0.012em; }
+.in nav { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 4px 24px; }
+.in nav a { display: inline-flex; align-items: center; min-height: 40px; font-size: 15px; color: var(--ink-2); text-decoration: none; }
+.in nav a:hover { color: var(--ink); text-decoration: underline; }
+.by { grid-column: 1 / -1; max-width: 92ch; font-size: 14px; line-height: 1.6; color: var(--ink-3); }
+@media (max-width: 760px) {
+  .in { grid-template-columns: 1fr; gap: 14px; padding-top: 32px; }
+  .in nav { justify-content: flex-start; }
+}

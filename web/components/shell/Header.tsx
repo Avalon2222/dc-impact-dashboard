@@ -39,9 +39,9 @@ export function Header() {
 
   return (
     <header className={css.head}>
-      <Link href="/" className={css.brand} aria-label="Landfall" onClick={() => setOpen(false)}>
+      <Link href="/" className={css.brand} aria-label="Aquarius" onClick={() => setOpen(false)}>
         <Mark />
-        <span>Landfall</span>
+        <span>Aquarius</span>
       </Link>
       <nav className={css.nav} aria-label={t("Main", "Utama")}>
         {NAV.map((n) => (

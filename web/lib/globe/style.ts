@@ -14,7 +14,7 @@ export function baseStyle(lang: string): StyleSpecification {
   const label = (color: string, halo = "rgba(8,24,28,.72)", w = 1.3) => ({ "text-color": color, "text-halo-color": halo, "text-halo-width": w, "text-halo-blur": 0.4 });
   return {
     version: 8,
-    name: "Landfall",
+    name: "Aquarius",
     projection: { type: "globe" },
     glyphs: "https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf",
     sources: {
@@ -26,6 +26,8 @@ export function baseStyle(lang: string): StyleSpecification {
         maxzoom: 12,
         attribution: '<a href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md">Terrain Tiles</a>',
       },
+      // Relief kasar yang selalu ada di bawah, supaya tidak ada petak bolong ketika kamera bergerak cepat.
+      far: { type: "raster-dem", tiles: ["https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png"], encoding: "terrarium", tileSize: 256, maxzoom: 4 },
       osm: { type: "vector", url: "https://tiles.openfreemap.org/planet", attribution: '<a href="https://openfreemap.org">OpenFreeMap</a> <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a>' },
       sat: {
         type: "raster",
@@ -45,6 +47,18 @@ export function baseStyle(lang: string): StyleSpecification {
     },
     layers: [
       { id: "sea", type: "background", paint: { "background-color": OCEAN } },
+      {
+        id: "relief-far",
+        type: "color-relief",
+        source: "far",
+        paint: {
+          "color-relief-color": [
+            "interpolate", ["linear"], ["elevation"],
+            -8000, "#0A2730", -5200, "#0F3640", -3600, "#15444F", -2000, "#1C5561", -800, "#276672", -200, "#3A7C86", -30, "#579399", -1, "#72A5A6",
+            0, "#8B9A7E", 120, "#97A184", 450, "#A8A98A", 1000, "#B3A685", 1900, "#A6917A", 3200, "#B1A296", 4600, "#D5CFC6", 5800, "#F2F0EB",
+          ],
+        },
+      } as never,
       {
         id: "relief",
         type: "color-relief",

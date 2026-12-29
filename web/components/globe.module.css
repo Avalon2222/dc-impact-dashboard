@@ -2,6 +2,8 @@
 .stage[data-hidden] { visibility: hidden; pointer-events: none; }
 .map { position: absolute !important; inset: 0; opacity: 0; transition: opacity 1.2s ease; }
 .stage[data-ready] .map { opacity: 1; }
+/* Di halaman depan, gulungan menggerakkan kamera, jadi petanya tidak menangkap sentuhan. */
+.stage[data-at="home"] { pointer-events: none; }
 .fail { position: absolute; inset: 0; display: grid; place-items: center; padding: 24px; text-align: center; color: var(--ink-2); }
 
 @media (max-width: 1019px) {

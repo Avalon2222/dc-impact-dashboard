@@ -47,13 +47,12 @@ export const LensNetwork = make(<><circle cx="6" cy="17" r="2.200" /><circle cx=
 
 export const LENS_ICON = { power: LensPower, water: LensWater, carbon: LensCarbon, heat: LensHeat, hazard: LensHazard, network: LensNetwork } as const;
 
-/** Tanda kecil Landfall: awan data menyentuh tanah. */
-export function Mark({ size = 22 }: { size?: number }) {
+/** Tanda Aquarius: tiga menara server berdiri di atas dua gelombang air. */
+export function Mark({ size = 24 }: { size?: number }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" aria-hidden="true">
-      <path d="M2.500 17.500h19" stroke="currentColor" strokeWidth="1.800" strokeLinecap="round" />
-      <path d="M7 17.500V11M12 17.500V4M17 17.500V8.500" stroke="currentColor" strokeWidth="2.600" strokeLinecap="butt" />
-      <path d="M9.500 21h5" stroke="currentColor" strokeWidth="1.800" strokeLinecap="round" />
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true">
+      <path d="M6.6 11.2V8.4M12 11.2V2.8M17.4 11.2V5.8" strokeWidth="2.7" />
+      <path d="M2.2 16.4 5.45 14l3.3 2.4L12 14l3.25 2.4 3.3-2.4 3.25 2.4M2.2 21.200 5.450 18.800l3.300 2.400L12 18.800l3.250 2.400 3.300-2.400 3.250 2.400" strokeWidth="1.900" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   );
 }

@@ -57,7 +57,7 @@ type Actions = {
 
 const keep = (k: string, v: unknown) => {
   try {
-    localStorage.setItem(`landfall.${k}`, JSON.stringify(v));
+    localStorage.setItem(`aquarius.${k}`, JSON.stringify(v));
   } catch {
     /* penyimpanan bisa dimatikan pengguna */
   }
@@ -146,7 +146,7 @@ export function loadAtlas(): Promise<Atlas> {
 export function restore() {
   const read = <T,>(k: string): T | null => {
     try {
-      const v = localStorage.getItem(`landfall.${k}`);
+      const v = localStorage.getItem(`aquarius.${k}`);
       return v ? (JSON.parse(v) as T) : null;
     } catch {
       return null;

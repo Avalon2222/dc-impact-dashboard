@@ -27,6 +27,15 @@ export function Cutaway({ d, light }: { d: SiteDetail; light: Light }) {
           calm: window.matchMedia("(prefers-reduced-motion: reduce)").matches,
           ready: () => setState("ready"),
           moved: (s) => {
+            // Dua label di atas balok digeser ke samping kalau saling menutup.
+            const a = tags.current.heat, b = tags.current.grid;
+            if (a && b) {
+              const [l, r, L, R] = s.heat.x <= s.grid.x ? [a, b, s.heat, s.grid] : [b, a, s.grid, s.heat];
+              const need = (l.firstElementChild as HTMLElement).offsetWidth / 2 + (r.firstElementChild as HTMLElement).offsetWidth / 2 + 8 - (R.x - L.x);
+              const push = Math.abs(L.y - R.y) < 58 && need > 0 ? need / 2 : 0;
+              l.style.setProperty("--dx", `${-push}px`);
+              r.style.setProperty("--dx", `${push}px`);
+            }
             for (const k of Object.keys(s) as Anchor[]) {
               const el = tags.current[k];
               if (!el) continue;
