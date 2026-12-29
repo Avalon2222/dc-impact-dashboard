@@ -10,6 +10,7 @@ Setiap angka membawa dasarnya sendiri:
 Keluaran:
   web/public/data/sites.json       daftar ringkas untuk peta, pencarian, dan tabel
   web/public/data/footprints.json  jejak gedung untuk peta
+  web/public/data/tabel/*.csv      tabel lokasi dan negara untuk dipakai di tempat lain
   web/public/data/cables.json      kabel laut dan titik pendaratannya
   web/data/detail/*.json           rincian per kampus, dibaca server
   web/data/countries.json, operators.json, frontier.json, meta.json
@@ -423,6 +424,7 @@ def ringkas_ke_web(s: list[dict], jg: list, negara_l: dict, a0, laporan: list[di
             "grid": g, "bbox": [min(x["lon"] for x in d), min(x["lat"] for x in d), max(x["lon"] for x in d), max(x["lat"] for x in d)],
         })
     tulis(SERVER / "countries.json", sorted(cc, key=lambda x: -x["n"]))
+    tabel(s, cc)
     oo = []
     for o, n in collections.Counter(x["op"] for x in s if x["op"]).most_common():
         d = [x for x in s if x["op"] == o]
@@ -457,6 +459,29 @@ def ringkas_ke_web(s: list[dict], jg: list, negara_l: dict, a0, laporan: list[di
     }
     tulis(SERVER / "meta.json", meta)
     print(json.dumps({k: v for k, v in meta.items() if k != "world"}, indent=1))
+
+
+def tabel(s: list[dict], cc: list[dict]) -> None:
+    """Dua tabel CSV siap pakai untuk dibuka di Excel, notebook, atau proyek lain."""
+    jenis = {"cloud": "cloud", "ai": "AI", "colo": "kolokasi", "telecom": "telekomunikasi", "other": "perusahaan/publik"}
+    status = {"operating": "beroperasi", "construction": "dibangun", "planned": "direncanakan"}
+    dasar = {"reported": "dilaporkan", "analyst": "analis", "mapped": "peta", "model": "perkiraan"}
+    f = lambda x, k: x["foot"] and x["foot"][k][1]  # noqa: E731
+    situs = [{
+        "nama": x["name"], "operator": x["op"], "jenis": jenis[x["seg"]], "status": status[x["status"]], "negara": x["country"], "wilayah": x["admin"], "kota": x["city"],
+        "lat": x["lat"], "lon": x["lon"], "tahun": x["year"], "mw": x["mw"] and x["mw"]["v"], "dasar_mw": x["mw"] and dasar[x["mw"]["basis"]], "mw_rencana": x["plan"] and x["plan"]["v"],
+        "listrik_gwh": f(x, "gwh"), "air_juta_liter": b(f(x, "m3") and f(x, "m3") / 1000, 1), "co2_g_kwh": x["grid"] and x["grid"]["ci"], "risiko": x["risk"]["total"], "risiko_air": x["risk"]["water"],
+        "bukti": x["grade"], "alamat": f"https://aquarius.adammucoffa.com/site/{x['id']}"} for x in sorted(s, key=lambda x: (-(x["mw"]["v"] if x["mw"] else 0), x["name"], x["id"]))]
+    negara = [{
+        "negara": c["name"], "benua": c["continent"], "penduduk": c["pop"], "jumlah": c["n"], "beroperasi": c["operating"], "dibangun": c["construction"], "direncanakan": c["planned"],
+        "mw": c["mw"], "mw_rencana": c["plan"], "listrik_gwh": c["gwh"], "persen_listrik_negara": b(c["gwh"] / c["grid"]["twh"] / 10, 2) if c["grid"] and c["grid"].get("twh") else None,
+        "co2_g_kwh": c["grid"] and c["grid"]["ci"], "risiko": c["risk"], "rawan_air": c["stressed"]} for c in sorted(cc, key=lambda x: -x["n"])]
+    (PUBLIK / "tabel").mkdir(exist_ok=True)
+    for nama, baris in (("data_center_dunia.csv", situs), ("data_center_negara.csv", negara)):
+        with open(PUBLIK / "tabel" / nama, "w", encoding="utf-8", newline="") as w:
+            t = csv.DictWriter(w, list(baris[0]), lineterminator="\n")
+            t.writeheader()
+            t.writerows(baris)
 
 
 def siput_op(o: str) -> str:
