@@ -60,6 +60,8 @@ async function placeFilter(atlas: Atlas, place: string): Promise<{ filter: Filte
 
 const SORTS = ["mw", "plan", "gwh", "m3", "ci", "risk", "water", "flood", "heat", "quake", "storm", "drought"] as const;
 
+/** Satuan ikut besarnya, supaya angka atlas dan angka resmi terbaca dalam satuan yang sama. */
+const watts = (gwh: number) => (gwh >= 1000 ? `${Math.round(gwh / 10) / 100} TWh` : `${Math.round(gwh)} GWh`);
 const SPOT = { mw: 0, gwh: 2, m3: 4 } as const;
 /** Batas bawah dan atas untuk sekelompok lokasi: jumlah batas tiap lokasinya, sama dengan cara menghitung total dunia. */
 export function bounds(list: Site[], b: Bounds, k: keyof typeof SPOT): [number, number] {
@@ -99,7 +101,7 @@ export function listing(atlas: Atlas, f: Filter, b: Bounds): { all: Site[]; out:
     out: {
       facts: {
         matching_sites: all.length, operating: by("operating"), under_construction: by("construction"), planned: by("planned"),
-        estimated_running_mw: r0(s.mw), running_mw_range: span("mw"), planned_mw: r0(all.reduce((a, x) => a + (x.plan ?? 0), 0)), estimated_electricity_gwh_per_year: r0(s.gwh), electricity_range: span("gwh"), estimated_water_million_litres_per_year: r0(s.m3 / 1000), water_range: span("m3", 1000),
+        estimated_running_mw: r0(s.mw), running_mw_range: span("mw"), planned_mw: r0(all.reduce((a, x) => a + (x.plan ?? 0), 0)), estimated_electricity_a_year: watts(s.gwh), electricity_range: span("gwh").map(watts), estimated_water_million_litres_per_year: r0(s.m3 / 1000), water_range: span("m3", 1000),
         certainty_of_totals: footing(all),
         average_risk_0_100: s.risk === null ? null : r0(s.risk), in_high_water_stress: s.stressed,
         top: top.map((x) => ({ id: x.id, name: x.name, operator: x.op || undefined, place: [x.city || x.admin, x.country].filter(Boolean).join(", "), status: x.status, mw: x.mw, mw_basis: x.mwBasis ?? undefined, plan_mw: x.plan ?? undefined, risk: x.risk, water_stress: x.water, ...(rest.sort && !["mw", "plan", "risk", "water"].includes(rest.sort.key) ? { [rest.sort.key]: x[rest.sort.key as "gwh"] } : {}) })),
@@ -258,7 +260,7 @@ export async function runTool(name: string, a: Args, lang: Lang = "en"): Promise
 function comparePlaces(atlas: Atlas, b: Bounds, places: { label: string; filter: Filter }[], lands: Country[]): Out {
   const rows = places.map((p) => ({ label: p.label, sites: runFilter(atlas.sites, p.filter) }));
   return {
-    facts: rows.map((r) => ({ place: r.label, sites: r.sites.length, estimated_mw: r0(measure(r.sites, "mw")), planned_mw: r0(measure(r.sites, "plan")), estimated_electricity_gwh_per_year: r0(measure(r.sites, "gwh")), estimated_water_million_litres_per_year: r0(measure(r.sites, "m3") / 1000), water_range: bounds(r.sites, b, "m3").map((v) => r0(v / 1000)), certainty_of_totals: footing(r.sites), published_national_electricity: published(lands.find((c) => c.name === r.label)), average_risk: r0(measure(r.sites, "risk")), grid_g_co2_per_kwh: r0(measure(r.sites, "ci")), in_high_water_stress: measure(r.sites, "stressed") })),
+    facts: rows.map((r) => ({ place: r.label, sites: r.sites.length, estimated_mw: r0(measure(r.sites, "mw")), planned_mw: r0(measure(r.sites, "plan")), estimated_electricity_a_year: watts(measure(r.sites, "gwh")), estimated_water_million_litres_per_year: r0(measure(r.sites, "m3") / 1000), water_range: bounds(r.sites, b, "m3").map((v) => r0(v / 1000)), certainty_of_totals: footing(r.sites), published_national_electricity: published(lands.find((c) => c.name === r.label)), average_risk: r0(measure(r.sites, "risk")), grid_g_co2_per_kwh: r0(measure(r.sites, "ci")), in_high_water_stress: measure(r.sites, "stressed") })),
     cards: (["mw", "m3", "risk", "ci"] as Metric[]).map((m) => ({ kind: "rank", title: METRIC[m], unit: m, rows: rows.map((r) => ({ label: r.label, v: measure(r.sites, m), sub: undefined })) })),
   };
 }
