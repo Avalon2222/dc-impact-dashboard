@@ -123,7 +123,7 @@ function measure(list: Site[], m: Metric): number {
   return m === "n" ? list.length : m === "stressed" ? list.filter((s) => (s.water ?? 0) >= 60).length : m === "risk" || m === "ci" ? mean(m) : add(m);
 }
 
-export function rank(atlas: Atlas, by: "country" | "operator" | "type", metric: Metric, sites: Site[], b: Bounds, limit = 8, asc = false, lands: Country[] = []): Out {
+export function rank(atlas: Atlas, by: "country" | "operator" | "type", metric: Metric, sites: Site[], b: Bounds, limit = 8, asc = false, lands: Country[] = [], lang: Lang = "en"): Out {
   const groups = new Map<string, Site[]>();
   for (const s of sites) {
     const k = by === "country" ? s.iso2 : by === "operator" ? s.op : s.seg;
@@ -136,9 +136,16 @@ export function rank(atlas: Atlas, by: "country" | "operator" | "type", metric: 
     .map(([k, l]) => ({ k, n: l.length, v: (land(k, l)?.twh ?? 0) * 1000 || measure(l, metric), ref: land(k, l), span: metric === "mw" || metric === "gwh" || metric === "m3" ? bounds(l, b, metric).map(Math.round) : undefined }))
     .sort((a, b) => (asc ? a.v - b.v : b.v - a.v))
     .slice(0, limit);
-  const name = (k: string) => (by === "country" ? (atlas.countries.find((c) => c.iso2 === k)?.name ?? k) : by === "type" ? pick(SEG[k as Segment], "en") : k);
+  const name = (k: string) => (by === "country" ? countryName(k, atlas.countries.find((c) => c.iso2 === k)?.name ?? k, lang) : by === "type" ? pick(SEG[k as Segment], "en") : k);
+  const per = metric === "gwh" ? 1000 : metric === "m3" ? 1e6 : 1, short = (v: number) => (v >= 100 ? Math.round(v) : Math.round(v * 100) / 100);
   return {
-    facts: { metric, by, rows: rows.map((r) => ({ name: name(r.k), ...(by === "country" ? { link: `/country/${r.k.toLowerCase()}` } : by === "operator" ? { link: `/operator/${slugify(r.k)}` } : {}), value: Math.round(r.v * 10) / 10, ...(r.ref ? { basis: `published by ${r.ref.by}, ${r.ref.y}` } : { basis: "atlas estimate", range: r.span }), sites_in_atlas: r.n })), unit: { n: "sites", mw: "MW", plan: "MW", gwh: "GWh/year", m3: "cubic metres/year", stressed: "sites", risk: "0-100", ci: "gCO2/kWh" }[metric], ...(metric === "mw" || metric === "gwh" || metric === "m3" ? { certainty_of_totals: footing(sites), ...(by === "country" && metric !== "gwh" && lands.length ? { gaps: pick(holesNote(lands), "en") } : {}) } : {}) },
+    facts: {
+      metric, by,
+      unit: { n: "sites", mw: "MW", plan: "MW", gwh: "TWh a year", m3: "million cubic metres a year", stressed: "sites", risk: "0-100", ci: "gCO2/kWh" }[metric],
+      rows: rows.map((r) => ({ name: name(r.k), ...(by === "country" ? { link: `/country/${r.k.toLowerCase()}` } : by === "operator" ? { link: `/operator/${slugify(r.k)}` } : {}), value: short(r.v / per), ...(r.ref ? { basis: `national figure published by ${r.ref.by} for ${r.ref.y}` } : r.span ? { basis: "atlas estimate", range: r.span.map((v) => short(v / per)) } : {}), sites_in_atlas: r.n })),
+      ...(rows.some((r) => r.ref) ? { certainty: "Rows with a published national figure are not atlas estimates: name the source of the leading one. Only rows marked as atlas estimate are uncertain." } : metric === "mw" || metric === "gwh" || metric === "m3" ? { certainty_of_totals: footing(sites) } : {}),
+      ...(by === "country" && (metric === "mw" || metric === "m3") && lands.length ? { gaps: pick(holesNote(lands), "en") } : {}),
+    },
     cards: rows.length > 1 ? [{ kind: "rank", title: METRIC[metric], unit: metric, rows: rows.map((r) => ({ label: name(r.k), v: r.v, href: by === "country" ? `/country/${r.k.toLowerCase()}` : by === "operator" ? `/operator/${slugify(r.k)}` : undefined, sub: by === "country" ? r.k : undefined })), ...(by === "country" && ["mw", "gwh", "m3"].includes(metric) && sites.length > 2500 && lands.length ? { note: metric === "gwh" ? PUBLISHED_NOTE : holesNote(lands) } : {}) }] : [],
   };
 }
@@ -200,7 +207,7 @@ export async function runTool(name: string, a: Args, lang: Lang = "en"): Promise
       if (lim) f.limit = Math.max(1, Math.min(10, Math.round(lim)));
       const { out } = listing(atlas, f, await boundsData());
       const own = f.iso2?.length === 1 && !f.ops && !f.seg && !f.min && !f.text ? published((await countriesData()).find((c) => c.iso2 === f.iso2![0])) : undefined;
-      return own ? { ...out, facts: { ...(out.facts as object), published_national_electricity: own } } : out;
+      return own ? { ...out, facts: { published_national_electricity: `${own} For any question about electricity in this country, give this figure and its source first, then the atlas estimate.`, ...(out.facts as object) } } : out;
     }
     case "get_site": {
       const [s, ...more] = findSites(atlas, str(a.name) ?? "");
@@ -212,7 +219,7 @@ export async function runTool(name: string, a: Args, lang: Lang = "en"): Promise
       const p = str(a.place), r = p ? await placeFilter(atlas, p) : null;
       const seg = one(a.type, ["cloud", "ai", "colo", "telecom", "other"] as const);
       const sites = runFilter(atlas.sites, { ...(r?.filter ?? {}), ...(seg ? { seg: [seg] } : {}) });
-      return rank(atlas, one(a.by, ["country", "operator", "type"] as const) ?? "country", one(a.metric, ["n", "mw", "plan", "gwh", "m3", "stressed", "risk", "ci"] as const) ?? "n", sites, await boundsData(), Math.max(2, Math.min(10, n1(a.limit) ?? 8)), a.order === "asc", await countriesData());
+      return rank(atlas, one(a.by, ["country", "operator", "type"] as const) ?? "country", one(a.metric, ["n", "mw", "plan", "gwh", "m3", "stressed", "risk", "ci"] as const) ?? "n", sites, await boundsData(), Math.max(2, Math.min(10, n1(a.limit) ?? 8)), a.order === "asc", await countriesData(), lang);
     }
     case "compare": {
       const items = (Array.isArray(a.items) ? a.items : []).map(str).filter((x): x is string => Boolean(x)).slice(0, 4);
