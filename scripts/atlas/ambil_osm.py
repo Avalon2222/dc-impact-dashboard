@@ -45,7 +45,7 @@ def main() -> int:
     for url in CERMIN:
         for _ in range(2):
             try:
-                r = requests.post(url, data={"data": KUERI}, timeout=200, headers={"User-Agent": "landfall-atlas/1.0"})
+                r = requests.post(url, data={"data": KUERI}, timeout=200, headers={"User-Agent": "aquarius-atlas/1.0"})
                 r.raise_for_status()
                 isi = r.json()
                 n = len(isi["elements"])

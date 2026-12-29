@@ -348,6 +348,9 @@ def tambah_atlas(kampus: list[dict], kota: Kota) -> None:
     situs: dict[str, list[dict]] = collections.defaultdict(list)
     for b in baris:
         situs[b["site_id"]].append(b)
+    # Beberapa titik di atlas itu hanya sampai tingkat kota. Posisinya diganti dengan titik yang sudah dicek di citra satelit.
+    titik = {b["nama"]: b for b in csv.DictReader(open(KURASI / "epoch_lokasi.csv", encoding="utf-8"))}
+    koreksi = {b["site_id"]: titik[b["nama_epoch"]] for b in csv.DictReader(open(KURASI / "koreksi_titik.csv", encoding="utf-8"))}
     cocok = baru = 0
     for daftar in situs.values():
         b = daftar[0]
@@ -370,6 +373,9 @@ def tambah_atlas(kampus: list[dict], kota: Kota) -> None:
             "jenis": "atlas",
         }
         kasar = b["geometry_scope_class"] in ("locality", "admin2", "approximate_site")
+        if b["site_id"] in koreksi:
+            k = koreksi[b["site_id"]]
+            lat, lon, kasar = float(k["lat"]), float(k["lon"]), k["teliti"] == "kasar"
         calon = []
         for k in kampus:
             if abs(k["lat"] - lat) > 0.03 or abs(k["lon"] - lon) > 0.05:
@@ -408,6 +414,15 @@ def tambah_atlas(kampus: list[dict], kota: Kota) -> None:
                 {"mw": o["base"], "jenis": o["metric"], "tahap": o["stage"], "tanggal": o["as_of_date"], "sumber": "atlas"}
             )
     print(f"Atlas terbuka: {cocok} lokasi dicocokkan, {baru} lokasi baru")
+
+
+def serap_sekitar(kampus: list[dict], k: dict, radius: float = 1.5) -> None:
+    """Gedung data center tanpa nama dan tanpa operator di dalam kampus AI raksasa adalah bagian dari kampus itu."""
+    for x in [x for x in kampus if x is not k and "epoch" not in x and not x["op"] and x["gedung"] and x["nama"].startswith("Unnamed")]:
+        if abs(x["lat"] - k["lat"]) < 0.02 and jarak_km(x["lat"], x["lon"], k["lat"], k["lon"]) < radius:
+            for kunci in ("gedung", "lahan", "osm", "bukti", "sumber", "mw_tag"):
+                k[kunci] = [*k[kunci], *(y for y in x[kunci] if y not in k[kunci])]
+            kampus.remove(x)
 
 
 def tambah_epoch(kampus: list[dict], kota: Kota) -> None:
@@ -449,7 +464,7 @@ def tambah_epoch(kampus: list[dict], kota: Kota) -> None:
         calon = [
             (jarak_km(k["lat"], k["lon"], lat, lon), i)
             for i, k in enumerate(kampus)
-            if abs(k["lat"] - lat) < 0.04 and abs(k["lon"] - lon) < 0.06 and (k["op"] == op or k["op"] is None or k["seg"] == "other" or lok["teliti"] == "gedung")
+            if abs(k["lat"] - lat) < 0.04 and abs(k["lon"] - lon) < 0.06 and (k["op"] == op or k["op"] is None or k["seg"] == "other" or lok["teliti"] == "gedung" or jarak_km(k["lat"], k["lon"], lat, lon) < 0.05)
             and "epoch" not in k
         ]
         calon = [c for c in calon if c[0] < (0.45 if lok["teliti"] == "gedung" else 2.2)
@@ -482,6 +497,8 @@ def tambah_epoch(kampus: list[dict], kota: Kota) -> None:
         else:
             k["status"] = "construction"
         k["kasar"] = lok["teliti"] == "kasar"
+        if lok["teliti"] == "gedung":
+            serap_sekitar(kampus, k)
     print(f"Epoch AI: {len(pusat_data) - len(hilang)} kampus, tanpa koordinat: {hilang}")
 
 
