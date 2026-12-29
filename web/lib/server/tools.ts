@@ -60,8 +60,10 @@ async function placeFilter(atlas: Atlas, place: string): Promise<{ filter: Filte
 
 const SORTS = ["mw", "plan", "gwh", "m3", "ci", "risk", "water", "flood", "heat", "quake", "storm", "drought"] as const;
 
-/** Satuan ikut besarnya, supaya angka atlas dan angka resmi terbaca dalam satuan yang sama. */
-const watts = (gwh: number | null) => (gwh === null ? null : gwh >= 1000 ? `${Math.round(gwh / 10) / 100} TWh` : `${Math.round(gwh)} GWh`);
+/** Angka sampai ke model sudah lengkap dengan satuannya, dalam bahasa jawabannya, supaya tidak ada yang salah baca juta jadi miliar. */
+const say = (k: "mw" | "plan" | "gwh" | "m3", v: number, lang: Lang) => join(k === "gwh" ? energy(v, lang) : k === "m3" ? water(v, lang) : power(v, lang));
+const between = (k: "mw" | "gwh" | "m3", [lo, hi]: [number, number], lang: Lang) => `${say(k, lo, lang)} ${lang === "id" ? "sampai" : "to"} ${say(k, hi, lang)}`;
+
 const SPOT = { mw: 0, gwh: 2, m3: 4 } as const;
 /** Batas bawah dan atas untuk sekelompok lokasi: jumlah batas tiap lokasinya, sama dengan cara menghitung total dunia. */
 export function bounds(list: Site[], b: Bounds, k: keyof typeof SPOT): [number, number] {
@@ -93,22 +95,24 @@ function footing(list: Site[]): string {
 const waterCaution = (iso: (string | undefined)[]) => { const k = iso.find((x) => x && WATER_BLIND[x]); return k ? { water_score_caution: `${WATER_BLIND[k].en} Say this whenever the answer mentions water stress there.` } : {}; };
 
 /** Ubah saringan jadi fakta ringkas dan satu kartu daftar. */
-export function listing(atlas: Atlas, f: Filter, b: Bounds): { all: Site[]; out: Out } {
+export function listing(atlas: Atlas, f: Filter, b: Bounds, lang: Lang): { all: Site[]; out: Out } {
   const { limit, ...rest } = f;
   const all = runFilter(atlas.sites, rest.sort ? rest : { ...rest, sort: { key: rest.status?.length && !rest.status.includes("operating") ? "plan" : "mw", dir: "desc" } });
   const s = totals(all), top = all.slice(0, Math.min(limit ?? 6, 10));
   const by = (k: Status) => all.filter((x) => x.status === k).length;
-  const span = (k: keyof typeof SPOT, per = 1) => bounds(all, b, k).map((v) => r0(v / per));
   return {
     all,
     out: {
       facts: {
         ...waterCaution([...(f.iso2 ?? []), ...(all.length <= 10 ? top.map((x) => x.iso2) : [])]),
         matching_sites: all.length, operating: by("operating"), under_construction: by("construction"), planned: by("planned"),
-        estimated_running_mw: r0(s.mw), running_mw_range: span("mw"), planned_mw: r0(all.reduce((a, x) => a + (x.plan ?? 0), 0)), estimated_electricity_a_year: watts(s.gwh), electricity_range: span("gwh").map(watts), estimated_water_million_litres_per_year: r0(s.m3 / 1000), water_range: span("m3", 1000),
+...(s.mw ? { power_running_now: say("mw", s.mw, lang), power_range: between("mw", bounds(all, b, "mw"), lang) } : {}),
+        ...(all.some((x) => x.plan) ? { power_planned: say("plan", all.reduce((a, x) => a + (x.plan ?? 0), 0), lang) } : {}),
+        ...(s.gwh ? { electricity_used_a_year: say("gwh", s.gwh, lang), electricity_range: between("gwh", bounds(all, b, "gwh"), lang) } : {}),
+        ...(s.m3 ? { water_used_a_year: say("m3", s.m3, lang), water_range: between("m3", bounds(all, b, "m3"), lang) } : {}),
         certainty_of_totals: footing(all),
         average_risk_0_100: s.risk === null ? null : r0(s.risk), in_high_water_stress: s.stressed,
-        top: top.map((x) => ({ id: x.id, name: x.name, operator: x.op || undefined, place: [x.city || x.admin, x.country].filter(Boolean).join(", "), status: x.status, mw: x.mw, mw_basis: x.mwBasis ?? undefined, plan_mw: x.plan ?? undefined, risk: x.risk, water_stress: x.water, ...(rest.sort && !["mw", "plan", "risk", "water"].includes(rest.sort.key) ? { [rest.sort.key]: x[rest.sort.key as "gwh"] } : {}) })),
+        top: top.map((x) => ({ id: x.id, name: x.name, operator: x.op || undefined, place: [x.city || x.admin, x.country].filter(Boolean).join(", "), status: x.status, mw: x.mw, mw_basis: x.mwBasis ?? undefined, plan_mw: x.plan ?? undefined, risk: x.risk, water_stress: x.water, ...(rest.sort && !["mw", "plan", "risk", "water"].includes(rest.sort.key) ? rest.sort.key === "gwh" || rest.sort.key === "m3" ? { [rest.sort.key === "gwh" ? "electricity_a_year" : "water_a_year"]: x[rest.sort.key] === null ? "unknown" : say(rest.sort.key, x[rest.sort.key]!, lang) } : { [rest.sort.key]: x[rest.sort.key as "gwh"] } : {}) })),
       },
       cards: all.length ? [all.length === 1 ? { kind: "site", id: all[0].id } : { kind: "sites", filter: f, n: all.length, ids: top.map((x) => x.id) }] : [],
     },
@@ -139,16 +143,16 @@ export function rank(atlas: Atlas, by: "country" | "operator" | "type", metric: 
   const land = (k: string, l: Site[]) => (by === "country" && metric === "gwh" ? lands.find((c) => c.iso2 === k && c.ref && c.n === l.length)?.ref : undefined);
   const rows = [...groups]
     .filter(([, l]) => (metric === "risk" || metric === "ci" ? l.length >= 3 : true))
-    .map(([k, l]) => ({ k, n: l.length, v: (land(k, l)?.twh ?? 0) * 1000 || measure(l, metric), ref: land(k, l), span: metric === "mw" || metric === "gwh" || metric === "m3" ? bounds(l, b, metric).map(Math.round) : undefined }))
+    .map(([k, l]) => ({ k, n: l.length, v: (land(k, l)?.twh ?? 0) * 1000 || measure(l, metric), ref: land(k, l), span: metric === "mw" || metric === "gwh" || metric === "m3" ? bounds(l, b, metric) : undefined }))
     .sort((a, b) => (asc ? a.v - b.v : b.v - a.v))
     .slice(0, limit);
   const name = (k: string) => (by === "country" ? countryName(k, atlas.countries.find((c) => c.iso2 === k)?.name ?? k, lang) : by === "type" ? pick(SEG[k as Segment], "en") : k);
-  const per = metric === "gwh" ? 1000 : metric === "m3" ? 1e6 : 1, short = (v: number) => (v >= 100 ? Math.round(v) : Math.round(v * 100) / 100);
+  const unit = metric === "mw" || metric === "plan" || metric === "gwh" || metric === "m3" ? metric : null;
   return {
     facts: {
       metric, by,
-      unit: { n: "sites", mw: "MW", plan: "MW", gwh: "TWh a year", m3: "million cubic metres a year", stressed: "sites", risk: "0-100", ci: "gCO2/kWh" }[metric],
-      rows: rows.map((r) => ({ name: name(r.k), ...(by === "country" ? { link: `/country/${r.k.toLowerCase()}` } : by === "operator" ? { link: `/operator/${slugify(r.k)}` } : {}), value: short(r.v / per), ...(r.ref ? { basis: `national figure published by ${r.ref.by} for ${r.ref.y}` } : r.span ? { basis: "atlas estimate", range: r.span.map((v) => short(v / per)) } : {}), sites_in_atlas: r.n })),
+      what: { n: "number of sites", mw: "computing power running now", plan: "power planned or being built", gwh: "electricity used a year", m3: "water used a year", stressed: "sites where water stress is high", risk: "average risk, 0 to 100", ci: "grid carbon, gCO2 per kWh" }[metric],
+      rows: rows.map((r) => ({ name: name(r.k), ...(by === "country" ? { link: `/country/${r.k.toLowerCase()}` } : by === "operator" ? { link: `/operator/${slugify(r.k)}` } : {}), value: unit ? say(unit, r.v, lang) : Math.round(r.v * 10) / 10, ...(r.ref ? { basis: `national figure published by ${r.ref.by} for ${r.ref.y}` } : r.span ? { basis: "atlas estimate", range: between(metric as "mw", r.span, lang) } : {}), sites_in_atlas: r.n })),
       ...(rows.some((r) => r.ref) ? { certainty: "Rows with a published national figure are not atlas estimates: name the source of the leading one. Only rows marked as atlas estimate are uncertain." } : metric === "mw" || metric === "gwh" || metric === "m3" ? { certainty_of_totals: footing(sites) } : {}),
       ...(by === "country" && (metric === "mw" || metric === "m3") && lands.length ? { gaps: pick(holesNote(lands), "en") } : {}),
     },
@@ -211,7 +215,7 @@ export async function runTool(name: string, a: Args, lang: Lang = "en"): Promise
       if (sort) f.sort = { key: sort as SortKey, dir: a.order === "asc" ? "asc" : "desc" };
       const lim = n1(a.limit);
       if (lim) f.limit = Math.max(1, Math.min(10, Math.round(lim)));
-      const { out } = listing(atlas, f, await boundsData());
+      const { out } = listing(atlas, f, await boundsData(), lang);
       const own = f.iso2?.length === 1 && !f.ops && !f.seg && !f.min && !f.text ? published((await countriesData()).find((c) => c.iso2 === f.iso2![0])) : undefined;
       return own ? { ...out, facts: { published_national_electricity: `${own} For any question about electricity in this country, give this figure and its source first, then the atlas estimate.`, ...(out.facts as object) } } : out;
     }
@@ -230,7 +234,7 @@ export async function runTool(name: string, a: Args, lang: Lang = "en"): Promise
     case "compare": {
       const items = (Array.isArray(a.items) ? a.items : []).map(str).filter((x): x is string => Boolean(x)).slice(0, 4);
       const areas = await Promise.all(items.map(async (i) => ({ i, u: interpret(i, atlas) })));
-      if (areas.length > 1 && areas.every((x) => x.u.places.length === 1 && !x.u.rest.length)) return comparePlaces(atlas, await boundsData(), areas.map((x) => ({ label: x.u.places[0].label, filter: { near: x.u.filter.near, admin: x.u.filter.admin, iso2: x.u.filter.iso2 } })), await countriesData());
+      if (areas.length > 1 && areas.every((x) => x.u.places.length === 1 && !x.u.rest.length)) return comparePlaces(atlas, await boundsData(), areas.map((x) => ({ label: x.u.places[0].label, filter: { near: x.u.filter.near, admin: x.u.filter.admin, iso2: x.u.filter.iso2 } })), await countriesData(), lang);
       const found = items.map((i) => findSites(atlas, i, 1)[0]).filter(Boolean);
       const ds = await Promise.all(found.map((s) => siteDetail(s.id)));
       return { facts: ds.map((d) => ({ id: d!.id, about: siteLines(d!, lang) })), cards: found.length > 1 ? [{ kind: "compare", ids: found.map((s) => s.id) }] : [] };
@@ -251,20 +255,39 @@ export async function runTool(name: string, a: Args, lang: Lang = "en"): Promise
       }
       if (a.topic === "hazards") {
         const e = await eventsNear();
-        return { facts: { active_events: e.length, most_relevant: e.slice(0, 6).map((x) => ({ title: x.title, kind: x.kind, level_1_3: x.level, data_centers_nearby: x.sites, within_km: x.within, mw_nearby: x.mw })) }, cards: e.length ? [{ kind: "events", rows: e.slice(0, 5) }] : [] };
+        return { facts: { active_events: e.length, most_relevant: e.slice(0, 6).map((x) => ({ title: x.title, kind: x.kind, level_1_3: x.level, data_centers_nearby: x.sites, within_km: x.within, power_nearby: say("mw", x.mw, lang) })) }, cards: e.length ? [{ kind: "events", rows: e.slice(0, 5) }] : [] };
       }
       if (a.topic === "cloud") return { facts: (await cloudNow()).providers.map((p) => ({ provider: p.name, state: p.state, incidents: p.incidents.slice(0, 3).map((i) => `${i.title} (${i.region})`) })) };
       const p = await pulseNow();
-      return { facts: { at: p.at, sites_counted: p.sites, electricity_mw: p.mw, water_litres_per_second: p.lps, co2_tonnes_per_hour: p.tph, share_of_power_on_live_grids_percent: p.liveShare } };
+      return { facts: { at: p.at, sites_counted: p.sites, electricity: say("mw", p.mw, lang), water_litres_per_second: p.lps, co2_tonnes_per_hour: p.tph, share_of_power_on_live_grids_percent: p.liveShare } };
     }
   }
   return { facts: { error: "Unknown tool" } };
 }
 
-function comparePlaces(atlas: Atlas, b: Bounds, places: { label: string; filter: Filter }[], lands: Country[]): Out {
-  const rows = places.map((p) => ({ label: p.label, sites: runFilter(atlas.sites, p.filter) }));
+/** Nama tempat dalam bahasa jawabannya. Daerah dan kota tetap memakai nama aslinya. */
+const local = (atlas: Atlas, label: string, lang: Lang) => { const c = atlas.countries.find((x) => x.name === label); return c ? countryName(c.iso2, c.name, lang) : label; };
+
+function comparePlaces(atlas: Atlas, b: Bounds, places: { label: string; filter: Filter }[], lands: Country[], lang: Lang): Out {
+  const rows = places.map((p) => ({ label: local(atlas, p.label, lang), sites: runFilter(atlas.sites, p.filter) }));
+  const cautions = rows.flatMap((r) => Object.values(waterCaution([r.sites[0]?.iso2])));
+  // Perbandingan "berapa kali lipat" dihitung di sini, karena model sering salah membagi.
+  const times = (m: "mw" | "gwh" | "m3") => {
+    const v = rows.map((r) => ({ label: r.label, v: measure(r.sites, m) })).sort((x, y) => y.v - x.v), top = v[0], low = v[v.length - 1];
+    return low?.v ? `${top.label}: ${Math.round((top.v / low.v) * 10) / 10} x ${low.label}` : undefined;
+  };
   return {
-    facts: rows.map((r) => ({ place: r.label, sites: r.sites.length, estimated_mw: r0(measure(r.sites, "mw")), planned_mw: r0(measure(r.sites, "plan")), estimated_electricity_a_year: watts(measure(r.sites, "gwh")), estimated_water_million_litres_per_year: r0(measure(r.sites, "m3") / 1000), water_range: bounds(r.sites, b, "m3").map((v) => r0(v / 1000)), certainty_of_totals: footing(r.sites), published_national_electricity: published(lands.find((c) => c.name === r.label)), average_risk: r0(measure(r.sites, "risk")), grid_g_co2_per_kwh: r0(measure(r.sites, "ci")), in_high_water_stress: measure(r.sites, "stressed"), ...waterCaution([r.sites[0]?.iso2]) })),
+    facts: {
+      ...(cautions.length ? { water_score_caution: cautions[0] } : {}),
+      largest_against_smallest: { power: times("mw"), electricity: times("gwh"), water: times("m3") },
+      places: rows.map((r) => ({
+        place: r.label, sites: r.sites.length, power_running_now: say("mw", measure(r.sites, "mw"), lang), power_planned: say("plan", measure(r.sites, "plan"), lang),
+        electricity_used_a_year: say("gwh", measure(r.sites, "gwh"), lang), electricity_range: between("gwh", bounds(r.sites, b, "gwh"), lang),
+        water_used_a_year: say("m3", measure(r.sites, "m3"), lang), water_range: between("m3", bounds(r.sites, b, "m3"), lang),
+        certainty_of_totals: footing(r.sites), published_national_electricity: published(lands.find((c) => c.name === r.label || countryName(c.iso2, c.name, "id") === r.label)),
+        average_risk_0_100: r0(measure(r.sites, "risk")), grid_g_co2_per_kwh: r0(measure(r.sites, "ci")), sites_in_high_water_stress: measure(r.sites, "stressed"),
+      })),
+    },
     cards: (["mw", "m3", "risk", "ci"] as Metric[]).map((m) => ({ kind: "rank", title: METRIC[m], unit: m, rows: rows.map((r) => ({ label: r.label, v: measure(r.sites, m), sub: undefined })) })),
   };
 }
@@ -285,8 +308,8 @@ export async function plain(q: string, lang: Lang, about?: string): Promise<{ te
     }
   }
   if (u.compare && u.places.length > 1) {
-    const r = comparePlaces(atlas, await boundsData(), u.places.slice(0, 4).map((p) => ({ label: p.label, filter: p.near ? { near: p.near } : { admin: p.admin, iso2: p.iso2 } })), await countriesData());
-    return { sure: true, cards: r.cards ?? [], text: id ? `Ini perbandingan ${u.places.map((p) => p.label).join(" dan ")} menurut daya, air, risiko, dan karbon.` : `Here is how ${u.places.map((p) => p.label).join(" and ")} compare on power, water, risk and carbon.` };
+    const r = comparePlaces(atlas, await boundsData(), u.places.slice(0, 4).map((p) => ({ label: p.label, filter: p.near ? { near: p.near } : { admin: p.admin, iso2: p.iso2 } })), await countriesData(), lang);
+    return { sure: true, cards: r.cards ?? [], text: id ? `Ini perbandingan ${u.places.map((p) => local(atlas, p.label, lang)).join(" dan ")} menurut daya, air, risiko, dan karbon.` : `Here is how ${u.places.map((p) => p.label).join(" and ")} compare on power, water, risk and carbon.` };
   }
   const named = u.sure ? [] : findSites(atlas, q.replace(/^(what|tell me|show me|apa|ceritakan|jelaskan)\b.*?\b(about|is|tentang|itu)\b/i, "").replace(/[?.!]+$/, ""), 3);
   if (named.length) {
@@ -301,7 +324,7 @@ export async function plain(q: string, lang: Lang, about?: string): Promise<{ te
     }
   }
   if (some) {
-    const b = await boundsData(), f = u.filter, { all, out } = listing(atlas, f, b), s = totals(all), name = describe({ ...f, sort: undefined }, lang, atlas).join(", ");
+    const b = await boundsData(), f = u.filter, { all, out } = listing(atlas, f, b, lang), s = totals(all), name = describe({ ...f, sort: undefined }, lang, atlas).join(", ");
     const blind = f.min?.water ? f.iso2?.map((c) => WATER_BLIND[c]).find(Boolean) : undefined;
     if (!all.length) return { sure: u.sure, cards: [], text: `${id ? `Tidak ada data center yang cocok dengan ${name || "pencarian itu"}.` : `No data center matches ${name || "that search"}.`}${blind ? ` ${blind[lang]}` : ""}` };
     const parts = [id ? `Ada **${int(all.length, lang)}** data center yang cocok${name ? `: ${name}` : ""}.` : `**${int(all.length, lang)}** data centers match${name ? `: ${name}` : ""}.`];
