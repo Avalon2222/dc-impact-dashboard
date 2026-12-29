@@ -1,7 +1,8 @@
-.legend { display: grid; gap: 7px; }
+.legend { display: grid; gap: 7px; container-type: inline-size; }
 .legend figcaption { font-size: 13px; color: var(--ink-3); }
 .legendBar { height: 8px; border-radius: 4px; }
-.legendTicks { display: flex; justify-content: space-between; font-size: 12.5px; color: var(--ink-2); }
+.legendTicks { display: flex; justify-content: space-between; font-size: 12.5px; white-space: nowrap; color: var(--ink-2); }
+@container (max-width: 150px) { .legendTicks span:not(:first-child, :last-child) { display: none; } }
 .legendLine { display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--ink-2); }
 .legendLine span { width: 26px; height: 3px; border-radius: 2px; }
 

@@ -112,7 +112,7 @@ export function AtlasView() {
     void e.whenReady().then(() => {
       if (gone) return;
       const wide = window.innerWidth >= 1020;
-      const padding = wide ? { left: 330, right: 372, top: 8, bottom: 130 } : { left: 0, right: 0, top: 0, bottom: 190 };
+      const padding = wide ? { left: 330, right: 372, top: 8, bottom: 130 } : { left: 0, right: 0, top: 0, bottom: window.innerHeight < 480 ? 104 : 190 };
       e.focus(null);
       const phone = window.innerWidth < 760;
       const home = { ...HOME, zoom: phone ? 1.05 : window.innerWidth < 1300 ? 2 : HOME.zoom };

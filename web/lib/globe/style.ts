@@ -10,7 +10,7 @@ const FONT = ["Noto Sans Regular"];
 const BOLD = ["Noto Sans Bold"];
 const nameOf = (lang: string) => ["coalesce", ["get", `name:${lang}`], ["get", "name:latin"], ["get", "name"]];
 
-export function baseStyle(lang: string): StyleSpecification {
+export function baseStyle(lang: string, origin: string): StyleSpecification {
   const label = (color: string, halo = "rgba(8,24,28,.72)", w = 1.3) => ({ "text-color": color, "text-halo-color": halo, "text-halo-width": w, "text-halo-blur": 0.4 });
   return {
     version: 8,
@@ -27,8 +27,9 @@ export function baseStyle(lang: string): StyleSpecification {
         attribution: '<a href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md">Terrain Tiles</a>',
       },
       // Relief kasar yang selalu ada di bawah, supaya tidak ada petak bolong ketika kamera bergerak cepat.
-      far: { type: "raster-dem", tiles: ["https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png"], encoding: "terrarium", tileSize: 256, maxzoom: 4 },
-      osm: { type: "vector", url: "https://tiles.openfreemap.org/planet", attribution: '<a href="https://openfreemap.org">OpenFreeMap</a> <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a>' },
+      // Ubinnya disimpan di situs ini sendiri, jadi benua langsung tampil sebelum ubin rinci datang.
+      far: { type: "raster-dem", tiles: [`${origin}/data/dem/{z}/{x}/{y}.webp`], encoding: "terrarium", tileSize: 256, maxzoom: 3, attribution: '<a href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md">Terrain Tiles</a>' },
+      osm: { type: "vector", url: "https://tiles.openfreemap.org/planet", attribution: '<a href="https://openfreemap.org">OpenFreeMap</a> <a href="https://www.openmaptiles.org/">© OpenMapTiles</a> <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a>' },
       sat: {
         type: "raster",
         tiles: ["https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"],
@@ -63,6 +64,7 @@ export function baseStyle(lang: string): StyleSpecification {
         id: "relief",
         type: "color-relief",
         source: "dem",
+        minzoom: 3,
         paint: {
           "color-relief-color": [
             "interpolate", ["linear"], ["elevation"],
@@ -75,10 +77,18 @@ export function baseStyle(lang: string): StyleSpecification {
       { id: "wood", type: "fill", source: "osm", "source-layer": "landcover", minzoom: 8, filter: ["==", ["get", "class"], "wood"], paint: { "fill-color": "#6F8A66", "fill-opacity": ["interpolate", ["linear"], ["zoom"], 8, 0, 10, 0.35] } },
       { id: "town", type: "fill", source: "osm", "source-layer": "landuse", minzoom: 8, filter: ["in", ["get", "class"], ["literal", ["residential", "commercial", "industrial"]]], paint: { "fill-color": "#C9C2B2", "fill-opacity": ["interpolate", ["linear"], ["zoom"], 8, 0, 10, 0.4] } },
       {
+        id: "shade-far",
+        type: "hillshade",
+        source: "far",
+        maxzoom: 4,
+        paint: { "hillshade-exaggeration": ["interpolate", ["linear"], ["zoom"], 3, 0.42, 4, 0], "hillshade-shadow-color": "#1C2A2B", "hillshade-highlight-color": "#FBF6EA", "hillshade-accent-color": "#38494A", "hillshade-illumination-direction": 315 },
+      },
+      {
         id: "shade",
         type: "hillshade",
         source: "dem",
-        paint: { "hillshade-exaggeration": ["interpolate", ["linear"], ["zoom"], 0, 0.42, 6, 0.36, 12, 0.22], "hillshade-shadow-color": "#1C2A2B", "hillshade-highlight-color": "#FBF6EA", "hillshade-accent-color": "#38494A", "hillshade-illumination-direction": 315 },
+        minzoom: 3,
+        paint: { "hillshade-exaggeration": ["interpolate", ["linear"], ["zoom"], 3, 0, 4, 0.4, 6, 0.36, 12, 0.22], "hillshade-shadow-color": "#1C2A2B", "hillshade-highlight-color": "#FBF6EA", "hillshade-accent-color": "#38494A", "hillshade-illumination-direction": 315 },
       },
       { id: "water", type: "fill", source: "osm", "source-layer": "water", minzoom: 5, paint: { "fill-color": "#1E5A66", "fill-opacity": ["interpolate", ["linear"], ["zoom"], 5, 0, 7, 0.9] } },
       { id: "river", type: "line", source: "osm", "source-layer": "waterway", minzoom: 6, paint: { "line-color": "#2D6F7C", "line-width": ["interpolate", ["linear"], ["zoom"], 6, 0.5, 13, 2], "line-opacity": 0.8 } },

@@ -142,7 +142,7 @@
 
   .lens, .view, .dockBox { position: static; width: auto; max-height: none; max-width: none; border: 0; border-radius: 0; box-shadow: none; background: none; }
   .lens { flex: none; padding: 0; overflow: visible; }
-  .lensTabs { display: flex; gap: 6px; padding: 0 16px; overflow-x: auto; scrollbar-width: none; }
+  .lensTabs { position: relative; display: flex; gap: 6px; padding: 0 16px; overflow-x: auto; scrollbar-width: none; }
   .lensTabs::-webkit-scrollbar { display: none; }
   .lensTabs button { flex: none; display: inline-flex; align-items: center; gap: 7px; min-height: 40px; padding: 0 14px 0 11px; border-radius: 999px; background: var(--panel-2); font-size: 14.5px; }
   .lensBody { gap: 10px 18px; padding: 13px 16px 0; }
@@ -161,6 +161,12 @@
   .controls button:nth-child(-n + 2) { display: none; }
   .controls button:nth-child(3) { border-top: 0; }
   .tip { display: none; }
+}
+/* Ponsel mendatar: lembarnya cukup setinggi pilihan lensa. */
+@media (max-width: 1019px) and (max-height: 480px) {
+  .ui { height: calc(128px + env(safe-area-inset-bottom)); }
+  .ui[data-snap="half"] { height: 76%; }
+  .ui[data-snap="peek"] .dockBox { visibility: hidden; }
 }
 
 .dockBox:empty { display: none; }

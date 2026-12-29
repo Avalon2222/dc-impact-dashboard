@@ -86,24 +86,33 @@ export function operatorLines(o: Operator, atlas: Atlas, lang: Lang): string {
     o.plan ? `${id ? "Direncanakan atau sedang dibangun" : "Planned or being built"}: ${join(power(o.plan, lang))}.` : "",
     `${id ? "Lokasi di daerah dengan tekanan air tinggi atau ekstrem" : "Sites where water stress is high or extreme"}: ${int(o.stressed, lang)} ${id ? "dari" : "of"} ${int(o.n, lang)}.`,
     o.risk !== null ? `${id ? "Risiko gabungan rata-rata" : "Average combined risk"}: ${low(riskWord(o.risk), lang)}.` : "",
-    p ? `${id ? "PUE yang dilaporkan sendiri" : "Its own published PUE"} (${id ? "listrik total dibagi listrik komputer, 1 berarti sempurna" : "total power divided by computing power, 1 is perfect"}), ${last}: ${fixed(p.lo.v, 2, lang)} (${p.lo.w}) – ${fixed(p.hi.v, 2, lang)} (${p.hi.w}).` : id ? "Operator ini tidak menerbitkan angka efisiensi per lokasi yang kami punya." : "We hold no published efficiency figures per site for this operator.",
-    w ? `${id ? "Air per kWh yang dilaporkan sendiri" : "Its own published water per kWh"}, ${last}: ${fixed(w.lo.v, 2, lang)} L (${w.lo.w}) – ${fixed(w.hi.v, 2, lang)} L (${w.hi.w}).` : "",
+    p ? `${id ? "PUE yang dilaporkan sendiri" : "Its own published PUE"} (${id ? "listrik total dibagi listrik komputer, 1 berarti sempurna" : "total power divided by computing power, 1 is perfect"}), ${last}: ${id ? "terbaik" : "best"} ${fixed(p.lo.v, 2, lang)} (${p.lo.w}), ${id ? "terburuk" : "worst"} ${fixed(p.hi.v, 2, lang)} (${p.hi.w}).` : id ? "Operator ini tidak menerbitkan angka efisiensi per lokasi yang kami punya." : "We hold no published efficiency figures per site for this operator.",
+    w ? `${id ? "Air per kWh yang dilaporkan sendiri" : "Its own published water per kWh"}, ${last}: ${id ? "terhemat" : "lowest"} ${fixed(w.lo.v, 2, lang)} L (${w.lo.w}), ${id ? "terboros" : "highest"} ${fixed(w.hi.v, 2, lang)} L (${w.hi.w}).` : "",
     `${id ? "Yang terbesar" : "The largest"}: ${biggest(mine, lang)}.`,
   ].filter(Boolean).join("\n");
 }
 
-export function placeLines(s: Score, mw: number, cooling: string, lang: Lang): string {
-  const id = lang === "id", c = { evaporative: { en: "evaporative (uses water)", id: "evaporatif (memakai air)" }, hybrid: { en: "hybrid (water only on hot days)", id: "hibrida (air hanya di hari panas)" }, dry: { en: "dry (almost no water, more power)", id: "kering (hampir tanpa air, listrik lebih banyak)" } }[cooling] ?? cooling;
+/** `others` berisi penilaian yang sama dengan pendingin lain, supaya saran desainnya punya angka. */
+export function placeLines(s: Score, mw: number, cooling: string, lang: Lang, others: Score[] = []): string {
+  const id = lang === "id", COOL = { evaporative: { en: "evaporative (uses water)", id: "evaporatif (memakai air)" }, hybrid: { en: "hybrid (water only on hot days)", id: "hibrida (air hanya di hari panas)" }, dry: { en: "dry (almost no water, more power)", id: "kering (hampir tanpa air, listrik lebih banyak)" } } as Record<string, { en: string; id: string }>, c = COOL[cooling] ?? cooling;
+  const total = s.risk.total ?? 50, r = (s.ci ?? WORLD_CI) / WORLD_CI, worst = RISK_KEYS.filter((k) => s.risk[k] !== null).sort((a, b) => s.risk[b]! - s.risk[a]!);
+  const fit = total >= 60 ? (id ? "kurang cocok" : "a poor fit") : total >= 40 ? (id ? "bisa, dengan kompromi" : "workable, with compromises") : id ? "cocok" : "a good fit";
+  const calm = worst.filter((k) => s.risk[k]! < 25).map((k) => low(RISK[k].name, lang));
+  const good = [r < 0.7 ? (id ? "listriknya jauh lebih bersih dari rata-rata dunia" : "its power is much cleaner than the world average") : "", calm.length >= 3 ? (id ? `hampir bebas dari ${calm.join(", ")}` : `almost no exposure to ${calm.join(", ")}`) : "", (s.cable ?? 1e9) < 60 ? (id ? "dekat dengan kabel laut" : "it is close to submarine cables") : "", s.near.n > 15 ? (id ? `sudah ada ${s.near.n} data center lain di sekitarnya, jadi ekosistemnya terbentuk` : `${s.near.n} other data centers nearby, so the ecosystem exists`) : ""].filter(Boolean)[0];
   return [
     `${id ? "Lokasi" : "Place"}: ${s.place ? `${s.place.km > 5 ? `${int(s.place.km, lang)} km ${id ? "dari" : "from"} ` : ""}${s.place.name}, ${id ? countryName(s.place.iso2, s.place.country, lang) : s.place.country}` : `${fixed(s.lat, 2, lang)}, ${fixed(s.lon, 2, lang)}`}.`,
     `${id ? "Rencana" : "Plan"}: ${join(power(mw, lang))} ${id ? "daya komputasi, pendinginan" : "of computing, cooling"} ${tr(c, lang)}.`,
     `${id ? "Risiko gabungan" : "Combined risk"}: ${low(riskWord(s.risk.total), lang)}. ${id ? `Lebih aman dari ${s.saferThan}% data center yang sudah ada.` : `Safer than ${s.saferThan}% of existing data centers.`}`,
+    `${id ? "Kesimpulan penilaian kami" : "Our verdict"}: ${fit}.`,
+    `${id ? "Alasan terkuat yang mendukung" : "Strongest point in favor"}: ${good ?? (id ? "tidak ada yang menonjol" : "nothing stands out")}.`,
+    worst[0] ? `${id ? "Alasan terkuat yang memberatkan" : "Strongest point against"}: ${low(RISK[worst[0]].name, lang)}, ${low(riskWord(s.risk[worst[0]]), lang)}.` : "",
     ...risks(s.risk, lang),
     typeof s.env.ws === "number" && typeof s.env.ws50 === "number" ? `${id ? "Tekanan air sekarang" : "Water stress today"} ${stress(s.env.ws, lang)}, ${id ? "proyeksi 2050" : "projected for 2050"} ${stress(s.env.ws50, lang)}.` : "",
     typeof s.env.wbx === "number" ? `${id ? "Suhu bola basah bulan terpanas" : "Wet-bulb temperature of the hottest month"}: ${fixed(s.env.wbx, 1, lang)} °C. ${s.env.wbx > 24 ? (id ? "Iklimnya lembap dan panas, pendinginan pasif sulit." : "The climate is hot and humid, so free cooling is rare.") : s.env.wbx < 17 ? (id ? "Udaranya sejuk, cocok untuk pendinginan tanpa mesin." : "The air is cool enough for free cooling most of the year.") : ""}` : "",
     s.env.q5 ? `${id ? "Gempa magnitudo 5 ke atas dalam 100 km sejak 1976" : "Earthquakes of magnitude 5 and up within 100 km since 1976"}: ${int(s.env.q5, lang)}.` : "",
     s.ci ? `${id ? "Jaringan listrik" : "Grid"}: ${int(s.ci, lang)} g CO₂/kWh, ${versus(s.ci, id)}.` : "",
     `${id ? "Dalam setahun" : "Over a year"}: ${join(energy(s.foot.gwh, lang))}, ${join(water(s.foot.m3 ?? 0, lang))} ${id ? "air" : "of water"}, ${join(carbon(s.foot.kt ?? 0, lang))} CO₂.`,
+    ...others.map((o) => `${id ? "Kalau pendinginnya" : "With cooling"} ${tr(COOL[o.cooling], lang)}: ${join(energy(o.foot.gwh, lang))}, ${join(water(o.foot.m3 ?? 0, lang))} ${id ? "air" : "of water"} ${id ? "setahun" : "a year"}.`),
     s.cable ? `${id ? "Titik pendaratan kabel laut terdekat" : "Nearest submarine cable landing"}: ${int(s.cable, lang)} km.` : "",
     `${id ? "Data center lain dalam 100 km" : "Other data centers within 100 km"}: ${int(s.near.n, lang)}.`,
   ].filter(Boolean).join("\n");

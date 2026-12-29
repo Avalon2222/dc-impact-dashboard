@@ -17,6 +17,7 @@ export function GlobeStage({ light }: { light: Light }) {
   const el = useRef<HTMLDivElement>(null);
   const [wanted, setWanted] = useState(show);
   const [state, setState] = useState<"wait" | "ready" | "failed">("wait");
+  const [drawn, setDrawn] = useState(false);
   const lang = useApp((s) => s.lang);
   const lens = useApp((s) => s.lens);
   const field = useApp((s) => s.field[s.lens]);
@@ -35,7 +36,11 @@ export function GlobeStage({ light }: { light: Light }) {
       calm: window.matchMedia("(prefers-reduced-motion: reduce)").matches,
       view: { center: [108, 14], zoom: phone ? 0.9 : 1.7, pitch: 0 },
     })
-      .then(() => setState("ready"))
+      .then(() => {
+        setState("ready");
+        return e.land();
+      })
+      .then(() => setDrawn(true))
       .catch(() => setState("failed"));
     loadAtlas().catch(() => {});
   }, [wanted]);
@@ -64,7 +69,7 @@ export function GlobeStage({ light }: { light: Light }) {
 
   if (!wanted) return null;
   return (
-    <div className={css.stage} data-at={path.split("/")[1] || "home"} data-hidden={!show || undefined} data-ready={state === "ready" || undefined}>
+    <div className={css.stage} data-at={path.split("/")[1] || "home"} data-hidden={!show || undefined} data-ready={(state === "ready" && drawn) || undefined}>
       <div ref={el} className={css.map} role="application" aria-label={t("Interactive globe of data centers", "Bola dunia interaktif berisi data center")} />
       {state === "failed" && (
         <p className={css.fail}>

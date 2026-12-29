@@ -50,6 +50,20 @@ export class Engine {
     this.ready = new Promise((r) => (this.resolve = r));
   }
 
+  /** Selesai begitu daratan sudah terlihat, supaya pengunjung tidak disambut bola biru polos. */
+  land(max = 3500) {
+    return new Promise<void>((done) => {
+      const look = () => {
+        if (!this.map.isSourceLoaded("far")) return;
+        this.map.off("sourcedata", look);
+        requestAnimationFrame(() => done());
+      };
+      this.map.on("sourcedata", look);
+      look();
+      setTimeout(done, max);
+    });
+  }
+
   whenReady() {
     return this.ready;
   }
@@ -72,7 +86,7 @@ export class Engine {
     this.flows.still = opt.calm;
     const map = new ml.Map({
       container: el,
-      style: baseStyle(opt.lang),
+      style: baseStyle(opt.lang, window.location.origin),
       ...opt.view,
       minZoom: 0.6,
       maxZoom: 18,
@@ -94,7 +108,7 @@ export class Engine {
     await new Promise<void>((r) => map.once("style.load", () => r()));
     this.halo.paper = opt.light === "day";
     map.addLayer(this.halo, "sea");
-    map.addLayer(this.field, "shade");
+    map.addLayer(this.field, "shade-far");
     map.addLayer(this.night, "cables");
     map.addLayer(this.flows, "landings");
     map.addLayer(this.spires, "picks");
@@ -117,7 +131,9 @@ export class Engine {
     const o = new MutationObserver(() => {
       if (!box.classList.contains("maplibregl-compact-show")) return;
       o.disconnect();
-      setTimeout(fold, 5000);
+      // Di layar kecil tulisan panjangnya menutupi peta, jadi langsung dilipat.
+      if (window.innerWidth < 900) fold();
+      else setTimeout(fold, 5000);
     });
     o.observe(box, { attributes: true, attributeFilter: ["class"] });
   }

@@ -45,9 +45,20 @@
 .state[data-state="issue"] { color: var(--bad); }
 .ghost { flex: none; width: 116px; height: 58px; border-radius: 12px; background: var(--panel-2); }
 
-@media (max-width: 1180px) {
+@media (min-width: 1020px) and (max-width: 1180px) {
   .buildout { grid-template-columns: 44px minmax(0, 1fr); row-gap: 10px; }
   .track { grid-column: 1 / -1; }
+}
+@media (max-width: 1019px) {
+  .buildout { grid-template-columns: 44px 112px minmax(0, 1fr); gap: 12px; }
+  .boText strong { font-size: 23px; }
+  .boText span { font-size: 12.5px; }
+  .track { height: 72px; }
+  .track svg, .track input { height: 52px; }
+  .track input::-webkit-slider-runnable-track, .track input::-webkit-slider-thumb { height: 52px; }
+  .track input::-moz-range-track, .track input::-moz-range-thumb { height: 52px; }
+  .years span:not(:nth-child(1), :nth-child(4), :last-child) { display: none; }
+  .years span:last-child { left: auto !important; right: 0; }
 }
 @media (max-width: 900px) {
   .facts { gap: 14px; }

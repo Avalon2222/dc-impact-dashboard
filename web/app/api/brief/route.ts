@@ -37,7 +37,8 @@ async function job(p: URLSearchParams, id: boolean): Promise<Job | null> {
     const cooling = (["evaporative", "hybrid", "dry"].includes(p.get("cooling") ?? "") ? p.get("cooling") : "evaporative") as Cooling;
     if (!(Math.abs(lat) <= 90 && Math.abs(lon) <= 180)) return null;
     const s = await scoreAt({ lat, lon, mw, load, cooling });
-    return s && { task: "Someone wants to build a data center here. Say plainly whether the place suits it, the biggest reason for and against, whether the chosen cooling fits the climate and the water supply, and what design change would help most.", facts: placeLines(s, mw, cooling, lang), plain: id ? `Risiko gabungan di sini ${s.risk.total} dari 100, lebih aman daripada ${s.saferThan}% data center yang sudah ada. Listrik setempat mengeluarkan ${s.ci} g CO₂ per kWh.` : `Combined risk here is ${s.risk.total} out of 100, safer than ${s.saferThan}% of existing data centers. The local grid emits ${s.ci} g of CO₂ per kWh.` };
+    const others = await Promise.all((["evaporative", "hybrid", "dry"] as Cooling[]).filter((c) => c !== cooling).map((c) => scoreAt({ lat, lon, mw, load, cooling: c })));
+    return s && { task: "Someone wants to build a data center here. Open with our verdict in plain words and the strongest point against, then the strongest point in favor. Next, say whether the chosen cooling fits the climate and the water supply, and what switching to another cooling would save in water and cost in electricity, using the figures given. End with the one thing to settle before buying land.", facts: placeLines(s, mw, cooling, lang, others.filter((x) => x !== null)), plain: id ? `Risiko gabungan di sini ${s.risk.total} dari 100, lebih aman daripada ${s.saferThan}% data center yang sudah ada. Listrik setempat mengeluarkan ${s.ci} g CO₂ per kWh.` : `Combined risk here is ${s.risk.total} out of 100, safer than ${s.saferThan}% of existing data centers. The local grid emits ${s.ci} g of CO₂ per kWh.` };
   }
   return null;
 }
@@ -54,12 +55,12 @@ export async function GET(req: Request) {
       role: "system",
       content:
         `You write for Aquarius, an atlas of the world's data centers. Write in ${id ? "Indonesian, relaxed but proper, never slang" : "English"}, 110 to 170 words in three or four short paragraphs, plain and concrete, for a smart reader with no technical background. ` +
-        "Work only from the facts in the user message. Copy figures and units exactly as written there, never convert, add up or invent one, and give the single central figure instead of the whole range unless the uncertainty matters. A fact that says a figure is estimated must sound estimated. Risks listed as low are not a concern: do not present them as a threat. If a fact is missing, leave the subject out instead of commenting on it. " +
+        "Work only from the facts in the user message. Copy figures and units exactly as written there, never convert, add up or invent one, and give the single central figure instead of the whole range unless the uncertainty matters. Never average a range: quote its ends. A fact that says a figure is estimated must sound estimated. Keep each risk at the level written: 'high' is not 'extreme'. Do not claim a cause, benefit or remedy that the facts do not support. Risks listed as low are not a concern: do not present them as a threat. If a fact is missing, leave the subject out instead of commenting on it. " +
         "Judge, do not just list: say what the figures mean together. Explain a technical term in a few words the first time. No headings, no bullet points, no dashes as punctuation, no closing summary, no investment recommendation, no mention of 'the facts' or 'the data provided'.",
     },
     { role: "user", content: `${j.task}\n\nFacts:\n${j.facts.slice(0, 7000)}` },
   ];
-  const it = chat(messages, { max: 2000, temperature: 0.4, think: "medium" });
+  const it = chat(messages, { max: 2000, temperature: 0.25, think: "medium" });
   // Tunggu potongan pertama supaya kegagalan masih bisa diganti ringkasan dari data.
   let first: string;
   try {

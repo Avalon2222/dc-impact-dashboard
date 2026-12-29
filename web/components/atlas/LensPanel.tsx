@@ -1,4 +1,5 @@
 "use client";
+import { useEffect, useRef } from "react";
 import { useT } from "@/lib/i18n";
 import { LENSES } from "@/lib/lenses";
 import { useApp } from "@/lib/store";
@@ -14,9 +15,16 @@ export function LensPanel() {
   const L = LENSES.find((l) => l.id === lens)!;
   const cur = L.fields.find((f) => f.id === field[lens]) ?? L.fields[0];
 
+  // Di ponsel deretan lensanya bisa digeser. Yang aktif selalu dibawa ke tengah.
+  const tabs = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const box = tabs.current, on = box?.querySelector<HTMLElement>("[aria-pressed=true]");
+    if (box && on && box.scrollWidth > box.clientWidth) box.scrollTo({ left: on.offsetLeft - (box.clientWidth - on.offsetWidth) / 2, behavior: "smooth" });
+  }, [lens]);
+
   return (
     <section className={css.lens} aria-label={t("Map lenses", "Lensa peta")}>
-      <div className={css.lensTabs} role="group">
+      <div className={css.lensTabs} role="group" ref={tabs}>
         {LENSES.map((l) => {
           const Icon = LENS_ICON[l.id];
           return (

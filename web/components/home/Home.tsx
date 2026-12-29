@@ -30,6 +30,14 @@ const at = (line: [string, number][], ms: number) => {
   return v;
 };
 
+/** Perbesaran supaya bola dunia berjari-jari `r` piksel pada tinggi peta `h`. Sudut pandang kameranya 36,87 derajat. */
+const zoomFor = (r: number, h: number, lat: number) => {
+  const d = 1.5 * h, big = (r * r) / d + Math.sqrt((r * r * r * r) / (d * d) + r * r);
+  return Math.log2((big * 2 * Math.PI * Math.cos((lat * Math.PI) / 180)) / 512);
+};
+const mixPad = (a: Pad, b: Pad, u: number): Pad => ({ left: a.left + (b.left - a.left) * u, right: a.right + (b.right - a.right) * u, top: 0, bottom: a.bottom + (b.bottom - a.bottom) * u });
+type Pad = { left: number; right: number; top: number; bottom: number };
+
 export function Home({ f }: { f: StoryFacts }) {
   const t = useT();
   const lang = useLang();
@@ -84,16 +92,16 @@ export function Home({ f }: { f: StoryFacts }) {
 
   useEffect(() => {
     const e = getEngine(), hero = f.hero;
-    let raf = 0, dead = false, p = -1, spin = 0, last = performance.now(), key = "", lens = -1, shown = true;
+    let raf = 0, dead = false, p = -1, spin = 0, last = performance.now(), key = "", lens = -1, shown = true, scrim = -1, faded = "";
     useApp.getState().setFilter({});
     const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-    const poses = (wide: boolean): Pose[] => {
-      const k = wide ? 0 : -0.75;
+    const poses = (big: boolean, first: number): Pose[] => {
+      const k = big ? 0 : -0.75;
       const v = (lon: number, lat: number, zoom: number, pitch = 0, bearing = 0): Pose => ({ center: [lon, lat], zoom: zoom + k, pitch, bearing });
       const n = target.current;
       return [
-        v(-72 + spin, 22, wide ? 2.15 : 1.75),
+        { ...v(-72 + spin, 22, 0), zoom: first },
         v(-77.49, 38.9, 9.9, 62, 24),
         v(hero.lon, hero.lat, 14.9, 56, -24),
         v(107.3, -6.7, 7.6, 46, -12),
@@ -109,7 +117,7 @@ export function Home({ f }: { f: StoryFacts }) {
       raf = requestAnimationFrame(frame);
       const dt = Math.min(80, now - last) / 1000;
       last = now;
-      const H = window.innerHeight, W = window.innerWidth, wide = W >= 900;
+      const H = window.innerHeight, W = window.innerWidth, wide = W >= 900 || (W > H && H < 560);
       const mid = seen.current.map((el) => {
         const r = el!.getBoundingClientRect();
         return r.top + r.height / 2 - H / 2;
@@ -151,9 +159,30 @@ export function Home({ f }: { f: StoryFacts }) {
       p = p < 0 || calm ? (calm ? near : goal) : p + (goal - p) * (1 - Math.exp(-dt * 5.5));
       if (Math.abs(goal - p) < 0.0004) p = goal;
       if (p < 1 && !calm) spin += dt * 1.6 * (1 - Math.min(1, p * 3));
-      const all = poses(wide), i = Math.min(all.length - 2, Math.floor(p)), v = between(all[i], all[i + 1], p - i);
-      const pad = wide ? { left: Math.min(560, W * 0.4), right: 0, top: 0, bottom: 0 } : { left: 0, right: 0, top: 0, bottom: Math.round(H * (p < 0.5 ? 0.46 : 0.42)) };
-      const k = `${v.center[0].toFixed(5)},${v.center[1].toFixed(5)},${v.zoom.toFixed(4)},${v.pitch.toFixed(2)},${W},${H}`;
+      // Judul tidak boleh tertimpa bola dunia: bolanya diberi ruang yang tersisa di samping atau di atas teks.
+      const top = seen.current[0]!, room = map.getContainer().clientHeight, text = top.firstElementChild as HTMLElement;
+      let r: number, pad0: Pad;
+      if (wide) {
+        const edge = top.offsetLeft + top.offsetWidth;
+        r = Math.min(room * 0.45, (W - edge - (W >= 900 ? 110 : 36)) / 2);
+        pad0 = { left: edge, right: W >= 900 ? 40 : 0, top: 0, bottom: 0 };
+      } else {
+        const free = text.offsetTop;
+        r = Math.max(70, Math.min((free + 26) / 2, W / 2 - 24));
+        pad0 = { left: 0, right: 0, top: 0, bottom: room - 2 * (r + Math.max(10, (free - 2 * r) / 2)) };
+        if (scrim !== free) {
+          scrim = free;
+          top.style.setProperty("--free", `${free}px`);
+        }
+      }
+      const gone = Math.min(1, Math.max(0, p * 2.4)).toFixed(2);
+      if (gone !== faded) {
+        faded = gone;
+        top.style.opacity = wide ? "" : String(1 - Number(gone));
+      }
+      const all = poses(W >= 900, zoomFor(r, room, 22)), i = Math.min(all.length - 2, Math.floor(p)), v = between(all[i], all[i + 1], p - i);
+      const pad = mixPad(pad0, wide ? { left: Math.min(560, W * (W >= 900 ? 0.4 : 0.5)), right: 0, top: 0, bottom: 0 } : { left: 0, right: 0, top: 0, bottom: H * 0.42 }, Math.min(1, p));
+      const k = `${v.center[0].toFixed(5)},${v.center[1].toFixed(5)},${v.zoom.toFixed(4)},${v.pitch.toFixed(2)},${Math.round(pad.left)},${Math.round(pad.bottom)},${W},${H}`;
       if (k !== key) {
         key = k;
         e.pose(v, pad);
