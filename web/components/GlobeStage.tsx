@@ -64,7 +64,7 @@ export function GlobeStage({ light }: { light: Light }) {
 
   if (!wanted) return null;
   return (
-    <div className={css.stage} data-hidden={!show || undefined} data-ready={state === "ready" || undefined}>
+    <div className={css.stage} data-at={path.split("/")[1] || "home"} data-hidden={!show || undefined} data-ready={state === "ready" || undefined}>
       <div ref={el} className={css.map} role="application" aria-label={t("Interactive globe of data centers", "Bola dunia interaktif berisi data center")} />
       {state === "failed" && (
         <p className={css.fail}>

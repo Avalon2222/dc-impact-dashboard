@@ -1,4 +1,4 @@
-import type { Text } from "./i18n";
+import type { Lang, Text } from "./i18n";
 import type { Basis, Grade, RiskKey, Segment, Status } from "./types";
 
 export const SEG: Record<Segment, Text> = {
@@ -48,3 +48,18 @@ export const FUELS: { id: string; name: Text; parts: number[] }[] = [
 ];
 
 export const foldMix = (mix: number[]) => FUELS.map((f) => Math.max(0, f.parts.reduce((a, i) => a + (mix[i] ?? 0), 0)));
+
+const THE = new Set(["US", "GB", "NL", "PH", "AE", "CZ", "BS", "DO", "MV", "CD", "CF", "GM", "KM", "SC", "SB", "MH", "VI", "VG", "KY", "FO"]);
+/** Nama negara di tengah kalimat Inggris: "in the United States". */
+export const inText = (iso2: string, name: string) => (THE.has(iso2) ? `the ${name}` : name);
+
+let idNames: Intl.DisplayNames | null = null;
+export function countryName(iso2: string, name: string, lang: Lang): string {
+  if (lang !== "id") return name;
+  try {
+    idNames ??= new Intl.DisplayNames(["id"], { type: "region" });
+    return idNames.of(iso2) ?? name;
+  } catch {
+    return name;
+  }
+}

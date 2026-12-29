@@ -222,7 +222,7 @@ export function AtlasView() {
       {tip && s && v && (
         <div className={css.tip} style={{ left: tip.x, top: tip.y }} data-flip={flip || undefined} aria-hidden="true">
           <strong>{s.name}</strong>
-          <span>{place(s)}</span>
+          <span>{place(s, lang)}</span>
           <span className={css.tipValue}>
             {v.color && <i style={{ background: v.color }} />}
             {v.text}

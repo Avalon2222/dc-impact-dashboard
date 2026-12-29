@@ -1,15 +1,12 @@
-import type { LiveGrid, PulseReply } from "../liveTypes";
+import { gridFor } from "../gridFor";
+import type { PulseReply } from "../liveTypes";
 import { efficiency } from "../model";
-import type { Site } from "../types";
 import { atlasData } from "./data";
 import { heatNow, sampleHeat } from "./gfs";
 import { liveGrids } from "./grids";
 
 /** Beban rata-rata yang dipakai untuk angka tahunan, lihat docs/METODE.md. */
 export const LOAD = 0.62;
-
-export const gridFor = (grids: LiveGrid[], s: Pick<Site, "iso2" | "admin">) =>
-  grids.find((g) => g.iso2 === s.iso2 && g.states?.includes(s.admin)) ?? grids.find((g) => g.iso2 === s.iso2 && !g.states);
 
 /** Listrik, air, dan emisi semua lokasi pada jam ini: daya terpasang x cuaca sekarang x jaringan listrik sekarang. */
 export async function pulseNow(): Promise<PulseReply> {

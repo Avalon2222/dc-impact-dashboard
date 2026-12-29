@@ -46,7 +46,7 @@ export function SiteRow({ site, lens, onHover, right, n, bar }: { site: Site; le
       {n !== undefined && <span className={css.rowN}>{n}</span>}
       <span className={css.rowMain}>
         <span className={css.rowName}>{site.name}</span>
-        <span className={css.rowSub}>{place(site)}</span>
+        <span className={css.rowSub}>{place(site, lang)}</span>
       </span>
       {right ?? (
         <span className={css.rowValue}>

@@ -78,6 +78,8 @@ export type GridInfo = {
   mix: number[];
   hist: [number, number][];
   twh?: number;
+  /** Tahun dan pemakaian listrik per orang, kWh setahun. */
+  person?: [number, number];
 };
 
 export type FrontierPoint = { t: string; mw: number | null; it: number | null; h100: number | null; usd: number | null; air: number | null; catatan: string | null };

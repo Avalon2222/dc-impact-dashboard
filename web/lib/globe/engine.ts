@@ -35,6 +35,7 @@ export class Engine {
   private footprintsLoaded = false;
   private spin = 0;
   private spinFrame = 0;
+  private around = false;
   private on: Partial<Handlers> = {};
   private lang = "en";
   private frontier: Map<number, number> | null = null;
@@ -94,13 +95,27 @@ export class Engine {
     map.addLayer(this.night, "cables");
     map.addLayer(this.flows, "landings");
     map.addLayer(this.spires, "picks");
-    // Mulai dalam keadaan ringkas; tombol "i" membukanya.
-    el.querySelector(".maplibregl-ctrl-attrib")?.classList.remove("maplibregl-compact-show");
-    el.querySelector("details.maplibregl-ctrl-attrib")?.removeAttribute("open");
+    this.tidyCredits(el);
     this.wire();
     // Dipakai tes otomatis untuk menunggu dan mengatur kamera.
     (window as unknown as { landfall?: unknown }).landfall = this;
     this.resolve();
+  }
+
+  /** Sumber peta tampil utuh beberapa detik, lalu mengecil jadi tombol "i". */
+  private tidyCredits(el: HTMLElement) {
+    const box = el.querySelector(".maplibregl-ctrl-attrib");
+    if (!box) return;
+    const fold = () => {
+      box.classList.remove("maplibregl-compact-show");
+      box.removeAttribute("open");
+    };
+    const o = new MutationObserver(() => {
+      if (!box.classList.contains("maplibregl-compact-show")) return;
+      o.disconnect();
+      setTimeout(fold, 5000);
+    });
+    o.observe(box, { attributes: true, attributeFilter: ["class"] });
   }
 
   private wire() {
@@ -321,6 +336,7 @@ export class Engine {
   /** Bola berputar pelan selama belum disentuh. Kecepatan dalam derajat per detik. */
   rotate(speed: number) {
     this.spin = this.calm ? 0 : speed;
+    this.around = false;
     cancelAnimationFrame(this.spinFrame);
     if (!this.spin) return;
     let t = performance.now();
@@ -329,12 +345,21 @@ export class Engine {
       const dt = Math.min(64, now - t);
       t = now;
       if (this.live && !this.map.isMoving()) {
-        const c = this.map.getCenter();
-        this.map.jumpTo({ center: [c.lng + (this.spin * dt) / 1000, c.lat] });
+        if (this.around) this.map.jumpTo({ bearing: this.map.getBearing() + (this.spin * dt) / 1000 });
+        else {
+          const c = this.map.getCenter();
+          this.map.jumpTo({ center: [c.lng + (this.spin * dt) / 1000, c.lat] });
+        }
       }
       this.spinFrame = requestAnimationFrame(step);
     };
     this.spinFrame = requestAnimationFrame(step);
+  }
+
+  /** Kamera mengitari satu lokasi pelan-pelan sampai peta disentuh. */
+  orbit(speed: number) {
+    this.rotate(speed);
+    this.around = true;
   }
 
   /** Jeda gambar ketika bola tidak terlihat, supaya baterai pengunjung hemat. */

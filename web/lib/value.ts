@@ -1,6 +1,7 @@
 import { fixed, join, num, power } from "./format";
 import type { Lang } from "./i18n";
 import { pick } from "./i18n";
+import { countryName } from "./labels";
 import { LENS, powerT, rampAt, type LensId } from "./lenses";
 import { riskWord } from "./model";
 import type { Site } from "./types";
@@ -36,4 +37,4 @@ export function lensValue(s: Site, lens: LensId, lang: Lang): { text: string; t:
   }
 }
 
-export const place = (s: { city: string; admin: string; country: string }) => [s.city || s.admin, s.country].filter(Boolean).join(", ");
+export const place = (s: { city: string; admin: string; country: string; iso2: string }, lang: Lang) => [s.city || s.admin, countryName(s.iso2, s.country, lang)].filter(Boolean).join(", ");

@@ -3,3 +3,7 @@
 .map { position: absolute !important; inset: 0; opacity: 0; transition: opacity 1.2s ease; }
 .stage[data-ready] .map { opacity: 1; }
 .fail { position: absolute; inset: 0; display: grid; place-items: center; padding: 24px; text-align: center; color: var(--ink-2); }
+
+@media (max-width: 1019px) {
+  .stage:is([data-at="site"], [data-at="country"], [data-at="operator"]) :global(.maplibregl-ctrl-bottom-left) { top: calc(48svh - 40px) !important; }
+}
