@@ -102,7 +102,7 @@ export async function POST(req: Request) {
           send({ t: "text", d: p.text });
         }
       }
-      send({ t: "end", by, next: nextUp(q, cards, lang, atlas) });
+      send({ t: "end", by, next: nextUp(q, cards, lang, atlas, about) });
       out.close();
     },
   });

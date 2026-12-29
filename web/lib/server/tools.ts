@@ -4,12 +4,12 @@ import { runFilter, totals, type Filter, type SortKey } from "../filter";
 import { energy, int, join, power, water } from "../format";
 import { km, slugify } from "../geo";
 import { describe, fold, interpret } from "../interpret";
-import { pick, type Lang, type Text } from "../i18n";
+import { pick, type Lang, type Text } from "../text";
 import { RISK, SEG, countryName } from "../labels";
 import { RISK_KEYS, riskWord, type Cooling } from "../model";
-import { reading, topRisk } from "../reading";
+import { reading, riskDetail } from "../reading";
 import type { Atlas } from "../atlas";
-import type { Segment, Site, Status } from "../types";
+import type { RiskKey, Segment, Site, Status } from "../types";
 import { atlasData, siteDetail } from "./data";
 import { placeLines, siteLines } from "./dossier";
 import { cloudNow } from "./cloud";
@@ -222,13 +222,15 @@ function comparePlaces(atlas: Atlas, places: { label: string; filter: Filter }[]
   };
 }
 
+const ASKED: [RiskKey, RegExp][] = [["water", /water|\bair\b/], ["flood", /flood|banjir|rob/], ["quake", /quake|gempa/], ["storm", /cyclone|hurricane|typhoon|storm|badai|siklon/], ["drought", /drought|kekeringan/], ["heat", /heat|\bhot\b|panas/]];
+
 /** Jawaban yang disusun langsung dari data, dipakai ketika model bahasa tidak tersedia. */
 export async function plain(q: string, lang: Lang, about?: string): Promise<{ text: string; cards: Card[]; sure: boolean }> {
   const atlas = await atlasData(), u = interpret(q, atlas), id = lang === "id", low = fold(q);
   const some = Object.keys(u.filter).length > 0;
   if (/\b(where|di ?mana|best place|tempat terbaik|lokasi terbaik)\b.*\b(build|bangun|put|taruh)\b/.test(low))
     return { sure: true, cards: [], text: id ? "Itu persis yang dikerjakan [studio lokasi](/siting): atur mana yang paling penting, lalu peta menunjukkan tempat yang paling cocok." : "That is exactly what the [siting studio](/siting) does: set what matters to you and the map shows where a new data center fits best." };
-  if (/\b(right now|live|saat ini|sekarang|hari ini|today)\b/.test(low) && (u.risk || /\b(threat|happening|event|kejadian|ancam)/.test(low)) && !u.places.length) {
+  if (/\b(right now|live|saat ini|sekarang|hari ini|today)\b/.test(low) && (u.risk || /threat|happening|event|kejadian|ancam|terjadi/.test(low)) && !u.places.length) {
     const r = await runTool("live", { topic: "hazards" }), c = r.cards?.[0];
     if (c?.kind === "events") {
       const hit = c.rows.filter((e) => e.sites > 0);
@@ -247,8 +249,8 @@ export async function plain(q: string, lang: Lang, about?: string): Promise<{ te
   if (about && !(some && u.sure)) {
     const d = await siteDetail(about);
     if (d) {
-      const k = topRisk(d);
-      return { sure: false, cards: [{ kind: "site", id: d.id }], text: [...reading(d, lang), k ? (id ? `Risiko terbesarnya ${pick(RISK[k].name, lang).toLowerCase()} (${pick(riskWord(d.risk[k]), lang).toLowerCase()}).` : `Its biggest exposure is ${pick(RISK[k].name, lang).toLowerCase()} (${pick(riskWord(d.risk[k]), lang).toLowerCase()}).`) : ""].join(" ") };
+      const k = ASKED.find(([, x]) => x.test(low))?.[0], lines = reading(d, lang);
+      return { sure: false, cards: [{ kind: "site", id: d.id }], text: k ? `${pick(RISK[k].name, lang)}: **${pick(riskWord(d.risk[k]), lang).toLowerCase()}**. ${riskDetail(k, d, lang)} ${lines[0]}` : lines.join(" ") };
     }
   }
   if (some) {
@@ -265,8 +267,8 @@ export async function plain(q: string, lang: Lang, about?: string): Promise<{ te
 }
 
 /** Tiga pertanyaan lanjutan yang pasti bisa dijawab. */
-export function nextUp(q: string, cards: Card[], lang: Lang, atlas: Atlas): string[] {
-  const id = lang === "id", out: string[] = [], c = cards[cards.length - 1];
+export function nextUp(q: string, cards: Card[], lang: Lang, atlas: Atlas, about?: string): string[] {
+  const id = lang === "id", out: string[] = [], c: Card | undefined = cards[cards.length - 1] ?? (about ? { kind: "site", id: about } : undefined);
   if (c?.kind === "site") {
     const s = atlas.byId.get(c.id);
     if (s) {

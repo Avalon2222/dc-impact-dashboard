@@ -1,13 +1,9 @@
 "use client";
 import { useCallback } from "react";
 import { useApp } from "./store";
+import { pick, type Lang, type Text } from "./text";
 
-export type Lang = "en" | "id";
-export type Text = string | { en: string; id: string };
-
-export function pick(text: Text, lang: Lang): string {
-  return typeof text === "string" ? text : text[lang];
-}
+export { pick, type Lang, type Text };
 
 /** `t("Power", "Daya")` atau `t({ en, id })`. */
 export function useT() {

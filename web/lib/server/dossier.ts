@@ -1,18 +1,17 @@
 import "server-only";
 import { carbon, energy, fixed, int, join, people, power, water } from "../format";
-import type { Lang, Text } from "../i18n";
 import { RISK, SEG, STATUS, countryName } from "../labels";
 import { RISK_KEYS, riskWord } from "../model";
 import { WORLD_CI, equivalents, reading, riskDetail } from "../reading";
 import type { Score } from "../score";
 import type { Atlas } from "../atlas";
+import { pick as tr, type Lang, type Text } from "../text";
 import type { Country, Operator, Site, SiteDetail } from "../types";
 
 /**
  * Bahan tulisan untuk model bahasa: kalimat yang angkanya sudah dibulatkan dan sudah diberi arti.
  * Model yang disodori angka mentah sering salah membaca skalanya.
  */
-const tr = (x: Text, lang: Lang) => (typeof x === "string" ? x : x[lang]);
 const low = (x: Text, lang: Lang) => tr(x, lang).toLowerCase();
 const span = (v: number[], f: (n: number, lang: Lang) => { value: string; unit: string }, lang: Lang) => `${join(f(v[1], lang))} (${lang === "id" ? "rentang" : "range"} ${join(f(v[0], lang))} – ${join(f(v[2], lang))})`;
 const versus = (ci: number, id: boolean) => {
