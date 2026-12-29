@@ -1,6 +1,6 @@
 import { carbon, energy, fixed, int, join, people, power, water } from "./format";
 import type { Lang, Text } from "./i18n";
-import { RISK, SEG, countryName, inText } from "./labels";
+import { RISK, SEG, WATER_BLIND, countryName, inText } from "./labels";
 import { RISK_KEYS, riskWord } from "./model";
 import type { RiskKey, SiteDetail } from "./types";
 
@@ -24,9 +24,10 @@ export function equivalents(d: SiteDetail, lang: Lang) {
 export function riskDetail(k: RiskKey, d: SiteDetail, lang: Lang): string {
   const e = d.env, id = lang === "id", n = (v: number | null | undefined, dp = 0) => (v === null || v === undefined ? "–" : fixed(v, dp, lang));
   const level = (v: number | null | undefined) => (v === null || v === undefined ? (id ? "tidak ada data" : "no data") : `${n(v, 1)} / 5`);
+  const blind = WATER_BLIND[d.iso2] ? ` ${WATER_BLIND[d.iso2][lang]}` : "";
   switch (k) {
     case "water":
-      return id ? `Indeks tekanan air ${level(e.ws)}. Makin tinggi, makin besar bagian air terbarukan yang sudah terpakai.` : `Water stress index ${level(e.ws)}. The higher it is, the more of the renewable supply is already spoken for.`;
+      return id ? `Indeks tekanan air ${level(e.ws)}. Makin tinggi, makin besar bagian air terbarukan yang sudah terpakai.${blind}` : `Water stress index ${level(e.ws)}. The higher it is, the more of the renewable supply is already spoken for.${blind}`;
     case "flood":
       return id ? `Banjir sungai ${level(e.rf)}, banjir rob ${level(e.cf)}.` : `River flooding ${level(e.rf)}, coastal flooding ${level(e.cf)}.`;
     case "heat":

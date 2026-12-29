@@ -5,7 +5,7 @@ import { energy, int, join, power, water } from "../format";
 import { km, slugify } from "../geo";
 import { describe, fold, interpret } from "../interpret";
 import { pick, type Lang, type Text } from "../text";
-import { RISK, SEG, countryName } from "../labels";
+import { RISK, SEG, WATER_BLIND, countryName } from "../labels";
 import { RISK_KEYS, riskWord, type Cooling } from "../model";
 import { officialLine, thin } from "../official";
 import { reading, riskDetail } from "../reading";
@@ -89,6 +89,9 @@ function footing(list: Site[]): string {
   return `${known >= 60 ? "Fair" : known + seen >= 60 ? "Moderate" : "Low"}. Electricity and water totals are always estimates. Of the running MW, ${known}% was published by operators, ${seen}% comes from analysts or mappers and ${100 - known - seen}% is modeled from building size. ${run.length - sized.length} of ${run.length} running sites have no figure and are not in the totals.`;
 }
 
+/** Peringatan kalau pertanyaannya menyentuh negara yang nilai airnya tidak bisa dipakai apa adanya. */
+const waterCaution = (iso: (string | undefined)[]) => { const k = iso.find((x) => x && WATER_BLIND[x]); return k ? { water_score_caution: `${WATER_BLIND[k].en} Say this whenever the answer mentions water stress there.` } : {}; };
+
 /** Ubah saringan jadi fakta ringkas dan satu kartu daftar. */
 export function listing(atlas: Atlas, f: Filter, b: Bounds): { all: Site[]; out: Out } {
   const { limit, ...rest } = f;
@@ -100,6 +103,7 @@ export function listing(atlas: Atlas, f: Filter, b: Bounds): { all: Site[]; out:
     all,
     out: {
       facts: {
+        ...waterCaution([...(f.iso2 ?? []), ...(all.length <= 10 ? top.map((x) => x.iso2) : [])]),
         matching_sites: all.length, operating: by("operating"), under_construction: by("construction"), planned: by("planned"),
         estimated_running_mw: r0(s.mw), running_mw_range: span("mw"), planned_mw: r0(all.reduce((a, x) => a + (x.plan ?? 0), 0)), estimated_electricity_a_year: watts(s.gwh), electricity_range: span("gwh").map(watts), estimated_water_million_litres_per_year: r0(s.m3 / 1000), water_range: span("m3", 1000),
         certainty_of_totals: footing(all),
@@ -260,7 +264,7 @@ export async function runTool(name: string, a: Args, lang: Lang = "en"): Promise
 function comparePlaces(atlas: Atlas, b: Bounds, places: { label: string; filter: Filter }[], lands: Country[]): Out {
   const rows = places.map((p) => ({ label: p.label, sites: runFilter(atlas.sites, p.filter) }));
   return {
-    facts: rows.map((r) => ({ place: r.label, sites: r.sites.length, estimated_mw: r0(measure(r.sites, "mw")), planned_mw: r0(measure(r.sites, "plan")), estimated_electricity_a_year: watts(measure(r.sites, "gwh")), estimated_water_million_litres_per_year: r0(measure(r.sites, "m3") / 1000), water_range: bounds(r.sites, b, "m3").map((v) => r0(v / 1000)), certainty_of_totals: footing(r.sites), published_national_electricity: published(lands.find((c) => c.name === r.label)), average_risk: r0(measure(r.sites, "risk")), grid_g_co2_per_kwh: r0(measure(r.sites, "ci")), in_high_water_stress: measure(r.sites, "stressed") })),
+    facts: rows.map((r) => ({ place: r.label, sites: r.sites.length, estimated_mw: r0(measure(r.sites, "mw")), planned_mw: r0(measure(r.sites, "plan")), estimated_electricity_a_year: watts(measure(r.sites, "gwh")), estimated_water_million_litres_per_year: r0(measure(r.sites, "m3") / 1000), water_range: bounds(r.sites, b, "m3").map((v) => r0(v / 1000)), certainty_of_totals: footing(r.sites), published_national_electricity: published(lands.find((c) => c.name === r.label)), average_risk: r0(measure(r.sites, "risk")), grid_g_co2_per_kwh: r0(measure(r.sites, "ci")), in_high_water_stress: measure(r.sites, "stressed"), ...waterCaution([r.sites[0]?.iso2]) })),
     cards: (["mw", "m3", "risk", "ci"] as Metric[]).map((m) => ({ kind: "rank", title: METRIC[m], unit: m, rows: rows.map((r) => ({ label: r.label, v: measure(r.sites, m), sub: undefined })) })),
   };
 }
@@ -298,7 +302,8 @@ export async function plain(q: string, lang: Lang, about?: string): Promise<{ te
   }
   if (some) {
     const b = await boundsData(), f = u.filter, { all, out } = listing(atlas, f, b), s = totals(all), name = describe({ ...f, sort: undefined }, lang, atlas).join(", ");
-    if (!all.length) return { sure: u.sure, cards: [], text: id ? `Tidak ada data center yang cocok dengan ${name || "pencarian itu"}.` : `No data center matches ${name || "that search"}.` };
+    const blind = f.min?.water ? f.iso2?.map((c) => WATER_BLIND[c]).find(Boolean) : undefined;
+    if (!all.length) return { sure: u.sure, cards: [], text: `${id ? `Tidak ada data center yang cocok dengan ${name || "pencarian itu"}.` : `No data center matches ${name || "that search"}.`}${blind ? ` ${blind[lang]}` : ""}` };
     const parts = [id ? `Ada **${int(all.length, lang)}** data center yang cocok${name ? `: ${name}` : ""}.` : `**${int(all.length, lang)}** data centers match${name ? `: ${name}` : ""}.`];
     if (s.mw) parts.push(id ? `Yang beroperasi menjalankan sekitar ${join(power(s.mw, lang))}, dan dalam setahun memakai sekitar ${join(energy(s.gwh, lang))} listrik serta ${join(water(s.m3, lang))} air.` : `Those running today pull about ${join(power(s.mw, lang))}, and in a year they use around ${join(energy(s.gwh, lang))} of electricity and ${join(water(s.m3, lang))} of water.`);
     if (s.m3) {
@@ -310,7 +315,7 @@ export async function plain(q: string, lang: Lang, about?: string): Promise<{ te
     if (s.stressed && !f.min?.water) parts.push(id ? `${int(s.stressed, lang)} di antaranya berada di daerah dengan tekanan air tinggi.` : `${int(s.stressed, lang)} of them stand where water stress is high.`);
     return { sure: u.sure, cards: out.cards ?? [], text: parts.join(" ") };
   }
-  return { sure: false, cards: [], text: id ? "Pertanyaan itu belum bisa dijawab dari data atlas. Coba tanya tentang satu tempat, satu operator, atau satu risiko, misalnya “data center di Singapura dengan tekanan air tinggi”." : "The atlas has no data to answer that. Try asking about a place, an operator or a risk, for example “data centers in Singapore with high water stress”." };
+  return { sure: false, cards: [], text: id ? "Pertanyaan itu belum bisa dijawab dari data atlas. Coba tanya tentang satu tempat, satu operator, atau satu risiko, misalnya “data center di Indonesia dengan tekanan air tinggi”." : "The atlas has no data to answer that. Try asking about a place, an operator or a risk, for example “data centers in Indonesia with high water stress”." };
 }
 
 /** Tiga pertanyaan lanjutan yang pasti bisa dijawab. */

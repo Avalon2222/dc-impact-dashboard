@@ -54,6 +54,11 @@ const THE = new Set(["US", "GB", "NL", "PH", "AE", "CZ", "BS", "DO", "MV", "CD",
 export const inText = (iso2: string, name: string) => (THE.has(iso2) ? `the ${name}` : name);
 
 let idNames: Intl.DisplayNames | null = null;
+/** Peta tekanan air menilai Singapura nol karena impor airnya tidak dihitung. Nilai itu tidak boleh dibaca sebagai "aman". */
+export const WATER_BLIND: Record<string, { en: string; id: string }> = {
+  SG: { en: "The water map rates Singapore as free of water stress, but it does not count that the country depends on imported, recycled and desalinated water. That score does not mean water is plentiful.", id: "Peta air menilai Singapura bebas tekanan air, padahal peta itu tidak menghitung ketergantungannya pada air impor, daur ulang, dan desalinasi. Nilai itu bukan berarti airnya melimpah." },
+};
+
 export function countryName(iso2: string, name: string, lang: Lang): string {
   if (lang !== "id") return name;
   try {

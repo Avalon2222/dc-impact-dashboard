@@ -6,7 +6,7 @@ import { km } from "@/lib/geo";
 import { getEngine } from "@/lib/globe/engine";
 import { useLang, useT, type Lang } from "@/lib/i18n";
 import { REGIONS } from "@/lib/interpret";
-import { RISK, countryName } from "@/lib/labels";
+import { RISK, WATER_BLIND, countryName } from "@/lib/labels";
 import { rampCss } from "@/lib/lenses";
 import { RISK_KEYS, efficiency, footprint, riskWord, type Cooling } from "@/lib/model";
 import type { Place, Score } from "@/lib/score";
@@ -455,6 +455,7 @@ function Result({ twh, found, at, w, mw, cooling, lang, close }: { twh?: Record<
           <dd>{s.cable === null ? "–" : s.cable < 15 ? t("Next door", "Sangat dekat") : `${int(s.cable, lang)} km`}</dd>
         </div>
       </dl>
+      {s.place && WATER_BLIND[s.place.iso2] && <p className={css.fine}>{t(WATER_BLIND[s.place.iso2])}</p>}
 
       <Brief key={`${at.lat},${at.lon},${mw},${cooling}`} q={`at=${at.lat},${at.lon}&mw=${mw}&cooling=${cooling}&load=${s.load}`} title={{ en: "Get a second opinion", id: "Minta pendapat kedua" }} what={{ en: "An AI weighs this place for you.", id: "AI menimbang tempat ini untuk Anda." }} />
 

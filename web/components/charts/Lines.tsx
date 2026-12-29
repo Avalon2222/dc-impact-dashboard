@@ -52,6 +52,16 @@ export function Lines({ title, series, x, y, ticks, height = 190, zero, step, ar
     setAt(xs.reduce((a, c) => (Math.abs(c - v) < Math.abs(a - v) ? c : a), xs[0]));
   };
   const left = at === null ? 0 : px(at);
+  // Label yang akan bertabrakan di layar sempit dijarangkan dengan jarak yang tetap rata.
+  const label = (v: number) => {
+    const w = x(v).length * 6.7, c = px(v), end = W - c < w / 2;
+    return { v, c, end, from: end ? c - w : c - w / 2, to: end ? c : c + w / 2 };
+  };
+  let every = 1, labels = ticks.map(label);
+  while (every < ticks.length && labels.some((l, i) => i > 0 && l.from < labels[i - 1].to + 8)) {
+    every++;
+    labels = ticks.filter((_, i) => i % every === 0).map(label);
+  }
 
   return (
     <figure className={css.chart}>
@@ -83,9 +93,9 @@ export function Lines({ title, series, x, y, ticks, height = 190, zero, step, ar
               </text>
             </g>
           ))}
-          {ticks.map((v) => (
-            <text key={v} x={px(v)} y={height - 6} className={css.tick} textAnchor={W - px(v) < 22 ? "end" : "middle"}>
-              {x(v)}
+          {labels.map((l) => (
+            <text key={l.v} x={l.c} y={height - 6} className={css.tick} textAnchor={l.end ? "end" : "middle"}>
+              {x(l.v)}
             </text>
           ))}
           {line && (
