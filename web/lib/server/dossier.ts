@@ -41,6 +41,7 @@ export function siteLines(d: SiteDetail, lang: Lang): string {
     f ? `${id ? "Listrik setahun" : "Electricity a year"}: ${span(f.gwh, energy, lang)}, ${id ? "perkiraan" : "estimated"}. ${eq.gwh ?? ""}.` : "",
     f?.m3 ? `${id ? "Air untuk pendinginan setahun" : "Cooling water a year"}: ${span(f.m3, water, lang)}, ${id ? "perkiraan" : "estimated"}. ${eq.m3 ?? ""}.` : "",
     f?.kt ? `CO₂ ${id ? "setahun" : "a year"}: ${span(f.kt, carbon, lang)}, ${id ? "perkiraan" : "estimated"}.` : "",
+    f ? `${id ? "Efisiensi" : "Efficiency"}: PUE ${fixed(f.pue[1], 2, lang)} (${id ? "listrik total dibagi listrik komputer" : "total power divided by computing power"}, ${f.pueBasis === "reported" ? (id ? "dilaporkan" : "published") : id ? "perkiraan" : "estimated"})${f.wue ? `, ${fixed(f.wue[1], 2, lang)} L ${id ? "air per kWh" : "of water per kWh"} (${f.wueBasis === "reported" ? (id ? "dilaporkan" : "published") : id ? "perkiraan" : "estimated"})` : ""}.` : "",
     d.grid ? `${id ? "Jaringan listrik" : "Grid"} (${d.grid.area ?? d.country}): ${int(d.grid.ci, lang)} g CO₂/kWh, ${versus(d.grid.ci, id)}.` : "",
     ...risks(d.risk, lang, (k) => riskDetail(k, d, lang)),
     typeof e.ws === "number" && typeof e.ws50 === "number" ? `${id ? "Tekanan air di sini sekarang" : "Water stress here today"} ${stress(e.ws, lang)}, ${id ? "proyeksi 2050" : "projected for 2050"} ${stress(e.ws50, lang)}.` : "",
@@ -102,7 +103,7 @@ export function placeLines(s: Score, mw: number, cooling: string, lang: Lang, ot
   return [
     `${id ? "Lokasi" : "Place"}: ${s.place ? `${s.place.km > 5 ? `${int(s.place.km, lang)} km ${id ? "dari" : "from"} ` : ""}${s.place.name}, ${id ? countryName(s.place.iso2, s.place.country, lang) : s.place.country}` : `${fixed(s.lat, 2, lang)}, ${fixed(s.lon, 2, lang)}`}.`,
     `${id ? "Rencana" : "Plan"}: ${join(power(mw, lang))} ${id ? "daya komputasi, pendinginan" : "of computing, cooling"} ${tr(c, lang)}.`,
-    `${id ? "Risiko gabungan" : "Combined risk"}: ${low(riskWord(s.risk.total), lang)}. ${id ? `Lebih aman dari ${s.saferThan}% data center yang sudah ada.` : `Safer than ${s.saferThan}% of existing data centers.`}`,
+    `${id ? "Risiko gabungan" : "Combined risk"}: ${low(riskWord(s.risk.total), lang)}. ${s.saferThan < 50 ? (id ? `${100 - s.saferThan}% data center yang sudah ada berdiri di tempat yang lebih aman.` : `${100 - s.saferThan}% of existing data centers stand in safer places.`) : id ? `Lebih aman dari ${s.saferThan}% data center yang sudah ada.` : `Safer than ${s.saferThan}% of existing data centers.`}`,
     `${id ? "Kesimpulan penilaian kami" : "Our verdict"}: ${fit}.`,
     `${id ? "Alasan terkuat yang mendukung" : "Strongest point in favor"}: ${good ?? (id ? "tidak ada yang menonjol" : "nothing stands out")}.`,
     worst[0] ? `${id ? "Alasan terkuat yang memberatkan" : "Strongest point against"}: ${low(RISK[worst[0]].name, lang)}, ${low(riskWord(s.risk[worst[0]]), lang)}.` : "",
