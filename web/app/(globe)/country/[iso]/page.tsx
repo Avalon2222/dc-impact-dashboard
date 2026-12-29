@@ -4,6 +4,7 @@ import { AreaView } from "@/components/area/AreaView";
 import { int, join, power } from "@/lib/format";
 import { inText } from "@/lib/labels";
 import { countryByIso } from "@/lib/server/area";
+import { share } from "@/lib/site";
 
 export const revalidate = 604800;
 export const generateStaticParams = () => [];
@@ -15,7 +16,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!c) return { title: "Country not found" };
   const title = `Data centers in ${inText(c.iso2, c.name)}`;
   const description = `${int(c.n)} data centers, about ${join(power(c.mw))} running today${c.plan ? ` and ${join(power(c.plan))} planned` : ""}. Power, water, carbon and risk for every one of them.`;
-  return { title, description, alternates: { canonical: `/country/${c.iso2.toLowerCase()}` }, openGraph: { title, description, url: `/country/${c.iso2.toLowerCase()}` } };
+  return { title, description, alternates: { canonical: `/country/${c.iso2.toLowerCase()}` }, openGraph: share(title, description, `/country/${c.iso2.toLowerCase()}`, true) };
 }
 
 export default async function Page({ params }: Props) {

@@ -5,7 +5,7 @@ import { SiteView } from "@/components/site/SiteView";
 import { join, power } from "@/lib/format";
 import { reading } from "@/lib/reading";
 import { siteDetail } from "@/lib/server/data";
-import { SITE_URL } from "@/lib/site";
+import { SITE_URL, share } from "@/lib/site";
 
 export const revalidate = 604800;
 export const generateStaticParams = () => [];
@@ -23,7 +23,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title: `${d.name}, ${where}`,
     description,
     alternates: { canonical: `/site/${d.id}` },
-    openGraph: { title: d.name, description: `${where}${d.mw ? `. ${join(power(d.mw.v))}` : ""}`, url: `/site/${d.id}` },
+    openGraph: share(d.name, `${where}${d.mw ? `. ${join(power(d.mw.v))}` : ""}`, `/site/${d.id}`, true),
   };
 }
 
